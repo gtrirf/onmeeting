@@ -31,6 +31,8 @@ The system shall keep standard REST operations within the proposed latency envel
 
 ### NFR-PERF-002 — Streaming and voice responsiveness
 
+> **Partially deferred (2026-11-27).** QT-02 (live microphone partial transcripts) stays in scope. QT-03 and QT-04 follow the deferred live voice Q&A (DEC-016, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
+
 The system shall meet the proposed streaming and voice latency envelopes in QT-02 through QT-04.
 
 - **Rationale** — Delays disrupt live conversations.
@@ -274,6 +276,8 @@ The system shall apply approved retention and deletion rules to sources, derived
 
 ### NFR-PRIV-005 — Shared voice audience privacy
 
+> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+
 The system shall authorize shared voice content for all intended listeners before retrieval and playback and reassess access on audience change.
 
 - **Rationale** — Spoken responses can disclose data beyond the requester’s permissions.
@@ -374,6 +378,8 @@ The system shall measure answer support and citation accuracy and verify uncerta
 - **Verification method** — Human rubric review plus citation navigation tests.
 
 ### NFR-AIQ-009 — Voice latency evaluation
+
+> **Deferred (2026-11-27).** Live voice Q&A is deferred to a later phase ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016). Until approval, the voice latency part of the original §6 evaluation is not covered.
 
 The system shall measure and report voice turn latency on representative answerable questions.
 

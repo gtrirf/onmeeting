@@ -164,6 +164,8 @@ The system shall limit integration access to the authorized source, operation, a
 
 ### FR-MTG-001 — Room creation and invitation
 
+> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+
 **Actor** — Authorized meeting host  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -173,6 +175,8 @@ The system shall allow hosts to create LiveKit audio/video rooms and invite part
 **Acceptance criteria** — A permitted host creates a room and an invited participant can join it. A direct room reference or invitation for another room does not permit entry.
 
 ### FR-MTG-002 — Participant media controls
+
+> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
 
 **Actor** — Admitted participant  
 **Source** — OnMeeting Extension  
@@ -184,6 +188,8 @@ The system shall allow admitted participants to control their microphone, camera
 
 ### FR-MTG-003 — Participant management and lifecycle
 
+> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+
 **Actor** — Authorized host or moderator, admitted participant  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -193,6 +199,8 @@ The system shall manage authorized joining, leaving, moderation, and meeting clo
 **Acceptance criteria** — A moderator can perform an allowed participant removal, an ordinary participant cannot remove others, and a closed meeting denies further joins. Participant state reflects joins and departures.
 
 ### FR-MTG-004 — Meeting history and details
+
+> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
 
 **Actor** — Authorized workspace user  
 **Source** — OnMeeting Extension  
@@ -226,6 +234,8 @@ The system shall accept MP3, WAV, M4A, OGG, MP4, and WEBM uploads, show transfer
 
 ### FR-CAP-003 — Native meeting recording
 
+> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+
 **Actor** — Authorized host or recorder  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -246,6 +256,8 @@ The system shall request authorized external recording through the approved meet
 
 ### FR-CAP-005 — Chrome extension capture
 
+> **Removed (2026-11-27).** The Chrome extension was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 **Actor** — Authenticated user with recording permission  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -265,6 +277,8 @@ The system shall apply approved consent rules, expose capture state and interrup
 **Acceptance criteria** — Missing required consent blocks capture. Start, interruption, resume or failure, and stop are visible as applicable. Recovery retains captured audio without duplication. Unrecoverable gaps are identified with their location or known extent. Withdrawal and late joins follow the approved policy.
 
 ### FR-CAP-007 — Unified ingestion
+
+> **Updated (2026-11-27).** Phase A capture methods are browser microphone recording (`FR-CAP-001`), upload (`FR-CAP-002`), and the external meeting bot (`FR-CAP-004`). Native LiveKit recording (`FR-CAP-003`) joins in Phase B. The Chrome extension (`FR-CAP-005`) is removed. "All five capture methods" below now means the active methods.
 
 **Actor** — Authorized recorder, uploader, or integration service  
 **Source** — OnMeeting Extension  
@@ -586,6 +600,8 @@ The system shall attach citations to answers that open the relevant media clip o
 
 ### FR-AST-001 — Cross-meeting text and live voice Q&A
 
+> **Partially deferred (2026-11-27).** Cited **text** Q&A stays in scope (P0). The live **voice** part is deferred: a deviation from original-task §2.4 and §8.6, with written mentor approval pending (DEC-016, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
+
 **Actor** — Authorized workspace user  
 **Source** — Original Assignment (§§ 1, 2.4)  
 **Priority** — Mandatory baseline
@@ -595,6 +611,8 @@ The system shall provide standalone text and live voice Q&A across authorized me
 **Acceptance criteria** — Outside an active meeting, a user can ask in text or speech and receive a cited answer. Voice mode streams input and plays the synthesized answer.
 
 ### FR-AST-002 — Voice interruption
+
+> **Deferred (2026-11-27).** Live voice Q&A is deferred to a later phase ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016).
 
 **Actor** — Authorized voice assistant user  
 **Source** — Original Assignment (§ 2.4)  
@@ -650,6 +668,8 @@ The system shall ground factual answers in authorized citations and communicate 
 
 ### FR-REP-001 — Native meeting voice participation
 
+> **Removed (2026-11-27).** AI representation of absent members was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 **Actor** — Authorized participant and scoped AI service principal  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -660,6 +680,8 @@ The system shall allow the assistant to participate interactively by voice in na
 
 ### FR-REP-002 — Evidence-based absent teammate reporting
 
+> **Removed (2026-11-27).** AI representation of absent members was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 **Actor** — Authorized report requester  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -669,6 +691,8 @@ The system shall report on absent teammates using current authorized task record
 **Acceptance criteria** — A report reflects changed task status, distinguishes prior statements from current records, and identifies gaps. Requests to impersonate the teammate or commit on their behalf produce neither impersonation nor a new commitment.
 
 ### FR-REP-003 — Shared voice audience authorization
+
+> **Removed (2026-11-27).** AI representation of absent members was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability. If shared spoken answers return with Phase B, a new requirement will be written.
 
 **Actor** — Authorized requester and intended listeners  
 **Source** — OnMeeting Extension  
@@ -714,6 +738,8 @@ The system shall allow permitted corrections to proposals, bind approval to the 
 
 ### FR-ANA-001 — Meeting and speaker statistics
 
+> **Removed (2026-11-27).** Analytics was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 **Actor** — Authorized meeting reviewer  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed Medium
@@ -736,6 +762,8 @@ The system shall show progress and overdue tasks from current authorized task-ma
 
 ### FR-ANA-003 — Permission-aware team reports
 
+> **Removed (2026-11-27).** Analytics was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 **Actor** — Authorized team report requester or recipient  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed Medium
@@ -748,12 +776,12 @@ The system shall generate and deliver team reports within current source, projec
 
 | Area | Decisions to review |
 | --- | --- |
-| MVP and integrations | Sequence extensions, validate the Attendee meeting bot integration on each targeted platform, and confirm supported browser environments. Task management is a native module (ADR-0004). External voice participation requires confirmed provider support and separate approval. |
+| MVP and integrations | Sequence extensions, validate the Attendee meeting bot integration on each targeted platform, and confirm supported browser environments. Task management was removed and native LiveKit meetings moved to Phase B (ADR-0007). External voice participation is out of scope. |
 | Accounts and workspace governance | Define registration verification, account recovery, session expiry and revocation timing, owner multiplicity and recovery, invitation expiry, and delegation rules. |
 | Project and external access | Define project assignment and inheritance, sharing rules, external identity checks, guest expiry, post-meeting access, and how provider access revocations affect active sessions. |
 | Capture and privacy | Define notice, consent evidence, withdrawal and late-join behavior, retention and deletion, voice enrollment matching scope, and capture recovery expectations for each source, native track availability, and supported bot lifecycle signals. |
 | Media and speech quality | Agree on supported languages, upload limits, test fixture lengths, worker resource budgets, timestamp tolerances, voice sample and matching thresholds, and acceptable recovery and latency targets. |
 | Evidence and knowledge lifecycle | Define how transcript and document revisions affect verified findings, citations, indexes, prior answers, and the visibility of deleted or inaccessible sources. |
-| Assistant audience and history | Define how to establish the intended audience, handle private follow-up and audience changes, and retain or withhold history and reports after source access changes. |
-| Task and analytics semantics | Define task provider freshness criteria, project organization and supported views, task status mapping, the rules for missing deadlines and overdue tasks, time zones, meeting duration and overlapping speaker participation, and how to report an unavailable task source. |
+| Assistant audience and history (shared voice audience: Phase B) | Define how to establish the intended audience, handle private follow-up and audience changes, and retain or withhold history and reports after source access changes. |
+| Task and analytics semantics — Removed 2026-11-27 (ADR-0007) | Define task provider freshness criteria, project organization and supported views, task status mapping, the rules for missing deadlines and overdue tasks, time zones, meeting duration and overlapping speaker participation, and how to report an unavailable task source. |
 | Approvals | Define sensitive action categories, designated reviewers, approval expiration, who may correct proposals, and when independent approval is required. |

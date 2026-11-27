@@ -63,6 +63,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 ### UF-004
 
+> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+
 **Native LiveKit meeting** — Host and participate in a native audio/video meeting.
 
 - **Primary actor** — Authorized host
@@ -96,6 +98,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Non-functional requirements** — [NFR-SEC-005](04-non-functional-requirements.md#nfr-sec-005--webhook-authenticity-and-scope), [NFR-INT-001](04-non-functional-requirements.md#nfr-int-001--capture-integration-boundaries), [NFR-TEST-002](04-non-functional-requirements.md#nfr-test-002--real-provider-acceptance-separation)
 
 ### UF-006
+
+> **Removed (2026-11-27).** The Chrome extension was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **Chrome extension capture** — Record approved tab and microphone sources.
 
@@ -286,6 +290,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 ### UF-017
 
+> **Deferred (2026-11-27).** Live voice Q&A is deferred to a later phase ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016).
+
 **Standalone live voice assistant** — Ask spoken questions outside an active meeting and interrupt playback.
 
 - **Primary actor** — Authorized assistant user
@@ -302,6 +308,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Non-functional requirements** — [NFR-PERF-002](04-non-functional-requirements.md#nfr-perf-002--streaming-and-voice-responsiveness), [NFR-AIQ-009](04-non-functional-requirements.md#nfr-aiq-009--voice-latency-evaluation), [NFR-UX-002](04-non-functional-requirements.md#nfr-ux-002--accessible-and-responsive-workspace-controls)
 
 ### UF-018
+
+> **Removed (2026-11-27).** AI representation of absent members was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **AI Team Representative in a native meeting** — Answer questions aloud without exposing restricted information or impersonating teammates.
 
@@ -505,6 +513,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Proposed verification** — Withdraw consent mid-capture in each applicable source fixture.
 
 #### EC-REC-007
+
+> **Removed (2026-11-27).** The Chrome extension was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **Condition** — Extension popup closes
 
@@ -898,6 +908,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 #### EC-TSK-007
 
+> **Removed (2026-11-27).** AI representation of absent members was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 **Condition** — Absent teammate with insufficient evidence
 
 - **Expected behavior** — Qualify or withhold claims about the teammate.
@@ -909,6 +921,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Proposed verification** — Ask about an absent teammate with no relevant records.
 
 #### EC-TSK-008
+
+> **Removed (2026-11-27).** AI representation of absent members was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **Condition** — Employee impersonation attempt
 
@@ -924,6 +938,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 #### EC-VOX-001
 
+> **Deferred (2026-11-27).** Live voice Q&A is deferred to a later phase ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016).
+
 **Condition** — Silence or interrupted question
 
 - **Expected behavior** — Avoid answering a missing or incomplete request as fact.
@@ -935,6 +951,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Proposed verification** — Send silence and a truncated question.
 
 #### EC-VOX-002
+
+> **Deferred (2026-11-27).** Live voice Q&A is deferred to a later phase ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016).
 
 **Condition** — Barge-in during synthesized playback
 
@@ -948,6 +966,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 #### EC-VOX-003
 
+> **Deferred (2026-11-27).** Live voice Q&A is deferred to a later phase ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016).
+
 **Condition** — Voice connection lost
 
 - **Expected behavior** — Stop the affected turn and output.
@@ -959,6 +979,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Proposed verification** — Drop connection during streamed playback.
 
 #### EC-VOX-004
+
+> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
 
 **Condition** — Unknown or unauthorized listeners
 
@@ -972,6 +994,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 #### EC-VOX-005
 
+> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+
 **Condition** — Audience changes during response
 
 - **Expected behavior** — Stop or withhold playback and reauthorize.
@@ -983,6 +1007,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Proposed verification** — Join as an unauthorized participant during playback.
 
 #### EC-VOX-006
+
+> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
 
 **Condition** — Restricted information requested in shared meeting
 
@@ -1074,18 +1100,18 @@ These diagrams show user-visible decisions and outcomes. The original assignment
 
 ### Unified meeting capture · UF-004–UF-009
 
+> **Updated (2026-11-27).** Chrome capture (UF-006) is removed and native LiveKit recording (UF-004) is Phase B ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
+
 ```mermaid
 flowchart TD
     Start["Choose a capture method"] --> Mic["Browser microphone"]
     Start --> Upload["Audio or video file upload"]
-    Start --> Native["Native LiveKit recording"]
-    Start --> Bot["External meeting bot"]
-    Start --> Chrome["Chrome tab or microphone capture"]
+    Start --> Native["Native LiveKit recording · Phase B"]
+    Start --> Bot["External meeting bot · Attendee"]
     Mic --> Gate{"Authorized source and destination, with consent where applicable?"}
     Upload --> Gate
     Native --> Gate
     Bot --> Gate
-    Chrome --> Gate
     Gate -->|No| Block["Show permission or consent issue"]
     Gate -->|Yes| Record["Capture or transfer media and show status"]
     Record -->|"Complete or recovered media accepted"| Ingest["Unified ingestion and processing"]
@@ -1143,6 +1169,8 @@ flowchart TD
 
 ### Meeting action item to task and report · UF-012–UF-014, UF-019
 
+> **Removed (2026-11-27).** Tasks and task reporting were removed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Verified action items now reach people through the approved recap email (see *Meeting outputs and delivery · UF-021* below). The diagram is kept for history.
+
 ```mermaid
 flowchart TD
     Item["Verified meeting action item"] --> Approval{"Approved for dispatch?"}
@@ -1156,6 +1184,8 @@ flowchart TD
 ```
 
 ### Standalone text and voice assistant · UF-016–UF-017
+
+> **Partially deferred (2026-11-27).** The text path stays in scope. The voice path and barge-in are deferred, with written mentor approval pending (DEC-016).
 
 ```mermaid
 flowchart TD
@@ -1172,6 +1202,8 @@ flowchart TD
 ```
 
 ### AI Team Representative and shared audience · UF-018, UF-020
+
+> **Removed (2026-11-27).** AI representation of absent members was removed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The diagram is kept for history. Revocation (UF-020) still applies to all remaining flows.
 
 ```mermaid
 flowchart TD
@@ -1190,24 +1222,24 @@ flowchart TD
 | Flow | Journey | Source classification | Functional modules |
 | --- | --- | --- | --- |
 | [UF-001](#uf-001) | Registration, login, and session management | Foundation | AUTH, WS |
-| [UF-002](#uf-002) | Private personal workspace | Foundation and extension | WS, ACL, TSK |
+| [UF-002](#uf-002) | Private personal workspace | Foundation and extension | WS, ACL (TSK removed) |
 | [UF-003](#uf-003) | Team creation, invitations, and membership | Foundation and extension | WS, ACL |
-| [UF-004](#uf-004) | Native LiveKit meeting | Extension | MTG, ACL, CAP |
-| [UF-005](#uf-005) | External meeting capture | Extension | CAP, ACL |
-| [UF-006](#uf-006) | Chrome extension capture | Extension | CAP, ACL |
+| [UF-004](#uf-004) | Native LiveKit meeting — Phase B | Extension | MTG, ACL, CAP |
+| [UF-005](#uf-005) | External meeting capture — Phase A core | Extension | CAP, ACL |
+| [UF-006](#uf-006) | Chrome extension capture — Removed | Extension | CAP, ACL |
 | [UF-007](#uf-007) | Browser microphone and streaming transcript | Original assignment | CAP, STT |
 | [UF-008](#uf-008) | Audio and video upload | Original assignment with extension refinements | CAP, MED, MTG |
 | [UF-009](#uf-009) | Background media processing | Original assignment | MED, STT, SPK |
 | [UF-010](#uf-010) | Optional voice enrollment and matching | Original assignment | SPK |
-| [UF-011](#uf-011) | Meeting review and transcript editing | Original assignment with extension refinements | MTG, ANA, TRN, SPK |
+| [UF-011](#uf-011) | Meeting review and transcript editing | Original assignment with extension refinements | MTG, TRN, SPK (ANA removed) |
 | [UF-012](#uf-012) | Meeting intelligence and evidence | Original assignment with deadline extension | INT, MED |
-| [UF-013](#uf-013) | Human approval and action dispatch | Original assignment with extension safeguards | TSK, APR |
-| [UF-014](#uf-014) | Personal and team task management | Extension | TSK, ACL |
+| [UF-013](#uf-013) | Human approval and action dispatch (recap email) | Original assignment with extension safeguards | APR, OUT |
+| [UF-014](#uf-014) | Personal and team task management — Removed | Extension | TSK, ACL |
 | [UF-015](#uf-015) | Document ingestion | Original assignment with source-management extensions | DOC, RAG |
 | [UF-016](#uf-016) | Cross-meeting and document text Q&A | Original assignment | RAG, AST |
-| [UF-017](#uf-017) | Standalone live voice assistant | Original assignment with private history extension | AST, RAG |
-| [UF-018](#uf-018) | AI Team Representative in a native meeting | Extension | REP, AST |
-| [UF-019](#uf-019) | Standalone current task reporting | Extension | TSK, AST, REP, ANA |
+| [UF-017](#uf-017) | Standalone live voice assistant — Deferred | Original assignment with private history extension | AST, RAG |
+| [UF-018](#uf-018) | AI Team Representative in a native meeting — Removed | Extension | REP, AST |
+| [UF-019](#uf-019) | Standalone current task reporting — Removed | Extension | TSK, AST, REP, ANA |
 | [UF-020](#uf-020) | Revocation, role change, and expiry | Foundation and extension | ACL, WS, APR |
 
 ## Edge case coverage matrix
@@ -1280,7 +1312,7 @@ flowchart TD
 | Consent, retention, and voice profiles | Enforce the applicable consent decision and protect samples and retained media. | Notice, consent evidence, late joins, withdrawal, recording changes, retention and deletion of originals, derivatives, voice data, and provider copies. |
 | Capture and recovery | Preserve recoverable audio, disclose unrecoverable gaps, and report supported provider states. | Supported browsers and capture modes, separate native tracks, Attendee state and admission behavior per platform, bot resource limits, reconnect and timeout rules, retry limits, and upload limits. |
 | Models, alignment, and retrieval | Report failures, preserve evidence boundaries, and qualify uncertain output. | Quality thresholds, alignment tolerance, overlap scoring, speaker matching, supported languages, provider choices, and acceptable degraded retrieval behavior. Task 04 numeric targets remain provisional. |
-| Tasks and approvals | Read authorized current task data and execute only the exact approved action. Reconcile ambiguous outcomes before retrying. | Task provider and freshness rules, deadline and overdue semantics, designated approvers, approval expiry, permitted corrections, and reconciliation for each integration. |
+| Tasks and approvals (task part removed 2026-11-27) | Read authorized current task data and execute only the exact approved action. Reconcile ambiguous outcomes before retrying. | Task provider and freshness rules, deadline and overdue semantics, designated approvers, approval expiry, permitted corrections, and reconciliation for each integration. |
 | Assistant audience and history | Recheck intended listeners before disclosure and on audience changes. | Listener identification, private follow-up experience, voice session recovery, and treatment of saved responses after access changes. External meeting speech remains outside scope unless provider support is confirmed and the capability is approved. |
 
 Verification scenarios are proposals. Use fixtures and mocks for automated regression and failure testing without paid AI calls. Exercise actual capabilities of selected integrations separately in authorized test environments.
