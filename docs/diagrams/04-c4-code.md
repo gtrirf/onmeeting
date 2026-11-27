@@ -8,7 +8,7 @@ Structurizr DSL has no code-level view, so these diagrams exist only here, in Me
 
 | Diagram | Component (from [Level 3](03-c4-components.md)) | Guarantee it protects |
 | --- | --- | --- |
-| 1. Approval and execution | Integration Worker: Approval Graph, Recheck, Ledger, Executor | No action runs without approval, and none runs twice |
+| 1. Approval and execution | Integration Worker: Approval Graph, Recheck, Ledger, Executor | No recap email is sent without approval, and none is sent twice |
 | 2. Evidence-verified findings | AI Worker: Outcome Extraction, Evidence Verification, Finding Persistence | Nothing becomes confirmed without transcript evidence |
 | 3. Meeting bot port | Integration Worker: Attendee Adapter, Bot State Tracker, Recording Importer | Attendee is replaceable, and one capture means one bot |
 
@@ -53,7 +53,6 @@ classDiagram
         <<interface>>
         +execute(payload, idempotency_key) Outcome
     }
-    class TaskActionExecutor
     class EmailActionExecutor
     class MockActionExecutor
     class ApprovalStatus {
@@ -80,7 +79,6 @@ classDiagram
     ExecutionLedger --> ActionExecution : claims once
     ActionExecution --> ExecutionStatus
     ExecutionLedger --> ActionExecutor : calls
-    ActionExecutor <|.. TaskActionExecutor
     ActionExecutor <|.. EmailActionExecutor
     ActionExecutor <|.. MockActionExecutor
 ```

@@ -1,6 +1,7 @@
 /*
  * OnMeeting C4 model — Level 1 (System Context), Level 2 (Containers), Level 3 (Components).
  * Phase 2 draft for review. Kept deliberately simple; layout flows top to bottom.
+ * Scope: Phase A (ADR-0007). Elements tagged "Later" are Phase B or deferred.
  * Documentation pages: ../01-c4-system-context.md, ../02-c4-container.md, ../03-c4-components.md
  * The code level follows later.
  */
@@ -13,39 +14,38 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         # People (docs/requirements/02-user-roles.md section 3)
         owner = person "Owner" "Workspace governance."
         admin = person "Admin" "Members and settings."
-        pm = person "Project Manager" "Projects, tasks, reports."
-        member = person "Member" "Meetings, review, tasks."
+        pm = person "Project Manager" "Projects and recap approvals."
+        member = person "Member" "Meetings and review."
         guest = person "Guest" "Invited, limited access."
 
         # OnMeeting
-        onmeeting = softwareSystem "OnMeeting" "Meeting capture and transcripts, evidence-verified meeting intelligence, task management, cited AI assistant." {
+        onmeeting = softwareSystem "OnMeeting" "Meeting bot capture, transcripts with speakers, evidence-verified summary, transcript file and summary audio, approved recap email, cited Q&A." {
 
             group "Clients" {
-                webApp = container "Web Application" "Meeting workspace, approvals, tasks, assistant." "React + Vite + TypeScript" "Web Browser"
-                extension = container "Chrome Extension" "Browser tab and microphone capture (P2)." "TypeScript" "Later"
+                webApp = container "Web Application" "Meeting workspace, outputs, approvals, text assistant." "React + Vite + TypeScript" "Web Browser"
             }
 
             proxy = container "Reverse Proxy" "TLS, routing, WebSocket upgrade." "Product open" "Open"
 
             group "Backend - FastAPI" {
-                api = container "API Application" "REST, auth, meetings, approvals, tasks, documents, webhooks." "Python, FastAPI" {
+                api = container "API Application" "REST, auth, meetings, outputs, approvals, documents, webhooks." "Python, FastAPI" {
                     aRouters = component "API Routers" "REST endpoints and webhook endpoints." "FastAPI"
                     aAuth = component "Authentication and Authorization" "Session check, workspace and resource permissions. Used by every module." "Python module" "Shared"
                     group "Domain Modules" {
                         aUsers = component "Users and Workspaces" "Accounts, workspaces, members, invitations." "Python module"
-                        aMeetings = component "Meetings and Recordings" "Meetings, LiveKit rooms, capture requests, uploads, consent." "Python module"
+                        aMeetings = component "Meetings and Recordings" "Meetings, bot capture requests, uploads, consent. LiveKit rooms in Phase B." "Python module"
                         aTranscripts = component "Transcripts and Speakers" "Transcript revisions, edits, speaker rename and merge." "Python module"
                         aDocuments = component "Documents" "Document upload and status." "Python module"
                         aSearch = component "Search and Chat History" "Authorized hybrid search, saved conversations." "Python module"
                         aFindings = component "AI Findings" "Verified and proposed findings, stale marks." "Python module"
-                        aApprovals = component "Approvals" "Proposals, decisions, audit trail." "Python module"
-                        aTasks = component "Task Management" "Personal and team tasks, projects, comments." "Python module"
+                        aApprovals = component "Approvals" "Recap email proposals, decisions, audit trail." "Python module"
+                        aOutputs = component "Meeting Outputs" "Transcript file, summary audio, authorized downloads." "Python module"
                         aWebhooks = component "Integration Webhooks" "Verifies and deduplicates Attendee and LiveKit events." "Python module"
                         aJobs = component "Job Management" "Starts background jobs and shows their status." "Python module, Celery client"
                     }
                     aRepos = component "Data Access - Repositories" "Workspace-scoped database and storage access." "SQLAlchemy" "Shared"
                 }
-                realtime = container "Realtime Gateway" "Live recording and voice assistant WebSockets." "Python, FastAPI WebSockets" {
+                realtime = container "Realtime Gateway" "Live recording and text assistant WebSockets. Voice deferred." "Python, FastAPI WebSockets" {
                     rWs = component "WebSocket Handler" "Accepts recording and assistant connections." "FastAPI WebSockets"
                     rSession = component "Session and Authorization" "User, workspace, consent, listener audience." "Python module" "Shared"
                     group "Live Recording" {
@@ -55,22 +55,22 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
                         rFinalizer = component "Recording Finalizer" "Completes the recording and starts processing." "Python module" "Persistence"
                         rCaptions = component "Live Captions" "Streaming STT partial transcripts." "Python module"
                     }
-                    group "Assistant - Text and Voice" {
-                        rInput = component "Voice Input" "VAD and STT for speech, or text messages." "Python module"
+                    group "Assistant - Text (voice deferred)" {
+                        rInput = component "Question Input" "Text questions. VAD and STT for speech are deferred." "Python module"
                         rOrchestrator = component "Assistant Orchestrator" "Routes the question and builds a cited answer." "LangGraph"
-                        rTools = component "Retrieval and Task Tools" "Authorized RAG search and current task reads." "Python module"
-                        rTts = component "TTS Streaming" "Speaks the answer sentence by sentence." "Python module"
-                        rBargeIn = component "Barge-in Controller" "Stops playback and cancels the turn when the user speaks." "Python module"
+                        rTools = component "Retrieval Tools" "Authorized hybrid search over meetings and documents." "Python module"
+                        rTts = component "TTS Streaming" "Deferred: speaks the answer sentence by sentence." "Python module" "Later"
+                        rBargeIn = component "Barge-in Controller" "Deferred: stops playback when the user speaks." "Python module" "Later"
                     }
                     rGateway = component "AI Provider Gateway" "Chooses local or company AI per capability and data policy." "Python module" "Shared"
                 }
-                meetingAgent = container "Meeting Agent" "AI participant in LiveKit rooms (P1)." "Python, LiveKit Agents (candidate)" "Later"
+                meetingAgent = container "Meeting Agent" "Phase B: AI participant in LiveKit rooms." "Python, LiveKit Agents (candidate)" "Later"
             }
 
             group "Data" {
-                database = container "Database" "Application data, tasks, vectors, LangGraph checkpoints." "PostgreSQL + pgvector" "Data"
+                database = container "Database" "Application data, vectors, LangGraph checkpoints." "PostgreSQL + pgvector" "Data"
                 broker = container "Message Broker" "Celery jobs, cache, signals." "Redis" "Data"
-                objectStorage = container "Object Storage" "Original media, documents, recordings." "S3-compatible, product open" "Data,Open"
+                objectStorage = container "Object Storage" "Original media, documents, recordings, output files." "S3-compatible, product open" "Data,Open"
             }
 
             group "Background Workers - Celery" {
@@ -85,13 +85,17 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
                     mPersist = component "Transcript Persistence" "Saves the transcript revision and starts AI jobs." "Python module" "Persistence"
                     mGateway = component "AI Provider Gateway" "Chooses local or company AI per capability and data policy." "Python module" "Shared"
                 }
-                aiWorker = container "AI Worker" "Meeting Intelligence graph, RAG indexing." "Python, Celery, LangGraph" {
+                aiWorker = container "AI Worker" "Meeting Intelligence graph, output files, RAG indexing." "Python, Celery, LangGraph" {
                     iJob = component "AI Job Handler" "Takes intelligence and indexing jobs." "Celery task"
                     group "Meeting Intelligence" {
                         iGraph = component "LangGraph Orchestrator" "Runs the graph with PostgreSQL checkpoints." "LangGraph"
                         iExtract = component "Outcome Extraction" "Decisions, action items, risks, questions, summary." "Python module"
                         iVerify = component "Evidence Verification" "Checks quote, speaker, timestamp, and meaning." "Python module"
                         iFindings = component "Finding Persistence" "Saves findings and creates approval proposals." "Python module" "Persistence"
+                    }
+                    group "Meeting Outputs" {
+                        iExport = component "Transcript Export" "Writes the JSON transcript file per revision." "Python module" "Persistence"
+                        iAudio = component "Summary Audio" "Synthesizes the MP3 summary with TTS." "Python module, FFmpeg" "Persistence"
                     }
                     group "RAG Indexing" {
                         iParser = component "Source Parser" "Reads documents and transcript revisions." "Python module"
@@ -101,13 +105,13 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
                     }
                     iGateway = component "AI Provider Gateway" "Chooses local or company AI per capability and data policy." "Python module" "Shared"
                 }
-                integrationWorker = container "Integration Worker" "Approved actions, Attendee bots, recording import." "Python, Celery, HTTPX" {
+                integrationWorker = container "Integration Worker" "Approved recap email, Attendee bots, recording import." "Python, Celery, HTTPX" {
                     gJob = component "Integration Job Handler" "Takes approval and meeting bot jobs." "Celery task"
                     group "Action Approval" {
                         gGraph = component "Approval Graph" "Pauses for a human decision and resumes after restart." "LangGraph"
                         gRecheck = component "Permission and Payload Recheck" "Approver rights, exact approved version." "Python module"
                         gLedger = component "Execution Ledger" "One execution per approved action." "Python module"
-                        gExecutor = component "Action Executor" "Creates tasks, sends approved email." "Python module" "Persistence"
+                        gExecutor = component "Recap Email Sender" "Sends the approved recap once." "Python module" "Persistence"
                     }
                     group "Meeting Bots" {
                         gAttendee = component "Attendee Adapter" "Creates bots with a deduplication key." "HTTPX"
@@ -122,10 +126,10 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         }
 
         # External systems
-        livekit = softwareSystem "LiveKit" "Native video meetings and recording (Egress). Self-hosted." "External"
+        livekit = softwareSystem "LiveKit" "Phase B: native video meetings and recording (Egress). Self-hosted." "External,Later"
         attendee = softwareSystem "Attendee" "External meeting bot. Self-hosted, Elastic License 2.0. Validation pending." "External"
         aiApis = softwareSystem "Company AI APIs" "Hosted LLM, STT, TTS, embeddings. Optional, policy permitting." "External,Open"
-        email = softwareSystem "Email Service" "Invitations and approved recaps. Provider open." "External,Open"
+        email = softwareSystem "Email Service" "Approved recap emails. Provider open (DEC-014)." "External"
         platforms = softwareSystem "Google Meet / Zoom / MS Teams" "External meeting platforms." "External"
 
         # Level 1 relationships
@@ -134,10 +138,10 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         pm -> onmeeting "Uses"
         member -> onmeeting "Uses"
         guest -> onmeeting "Uses"
-        onmeeting -> livekit "Rooms, tokens, recordings"
+        onmeeting -> livekit "Phase B: rooms, tokens, recordings" "" "Later"
         onmeeting -> attendee "REST API (HTTPX), receives signed webhooks"
         onmeeting -> aiApis "AI requests" "" "Optional"
-        onmeeting -> email "Sends email" "" "Optional"
+        onmeeting -> email "Sends approved recaps"
         attendee -> platforms "Bot joins and records"
 
         # Level 2 relationships, top to bottom
@@ -146,11 +150,9 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         pm -> webApp "Uses" "HTTPS"
         member -> webApp "Uses" "HTTPS"
         guest -> webApp "Uses" "HTTPS"
-        member -> extension "Captures browser meetings"
 
         webApp -> proxy "Calls" "HTTPS, WebSocket"
-        extension -> proxy "Streams capture" "HTTPS, WebSocket"
-        webApp -> livekit "Meeting media" "WebRTC"
+        webApp -> livekit "Phase B: meeting media" "WebRTC" "Later"
 
         proxy -> api "Routes" "REST"
         proxy -> realtime "Routes" "WebSocket"
@@ -158,11 +160,11 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         api -> database "Reads and writes" "SQL"
         api -> broker "Enqueues jobs" "Celery"
         api -> objectStorage "Stores media and documents" "S3 API"
-        api -> livekit "Rooms and tokens"
+        api -> livekit "Phase B: rooms and tokens" "" "Later"
         realtime -> objectStorage "Writes recording chunks" "S3 API"
         realtime -> localAi "Streaming STT, TTS, LLM"
         realtime -> aiApis "Hosted AI" "HTTPS" "Optional"
-        meetingAgent -> livekit "Joins rooms" "WebRTC"
+        meetingAgent -> livekit "Phase B: joins rooms" "WebRTC" "Later"
 
         broker -> mediaWorker "Delivers jobs" "Celery"
         broker -> aiWorker "Delivers jobs" "Celery"
@@ -170,17 +172,18 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         scheduler -> broker "Schedules sweeps" "Celery beat"
 
         mediaWorker -> localAi "Batch STT, diarization"
-        aiWorker -> localAi "LLM, embeddings, rerank"
+        aiWorker -> localAi "LLM, embeddings, rerank, TTS"
+        aiWorker -> objectStorage "Reads documents, stores output files" "S3 API"
         aiWorker -> aiApis "Hosted AI" "HTTPS" "Optional"
         integrationWorker -> attendee "Bots and recordings" "REST API, HTTPX"
-        integrationWorker -> email "Sends approved email" "" "Optional"
+        integrationWorker -> email "Sends approved recap" "SMTP or email API"
         attendee -> api "Bot state events" "Signed webhooks"
-        livekit -> objectStorage "Egress uploads recordings" "S3 API"
+        livekit -> objectStorage "Phase B: Egress uploads recordings" "S3 API" "Later"
 
         # Level 3 - API Application
         webApp -> aRouters "Calls through the proxy" "HTTPS"
         attendee -> aRouters "Bot state events" "Signed webhooks"
-        livekit -> aRouters "Room and recording events" "Signed webhooks"
+        livekit -> aRouters "Phase B: room and recording events" "Signed webhooks" "Later"
         aRouters -> aAuth "Every request"
         aAuth -> aUsers "Allowed requests"
         aAuth -> aMeetings "Allowed requests"
@@ -189,7 +192,7 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         aAuth -> aSearch "Allowed requests"
         aAuth -> aFindings "Allowed requests"
         aAuth -> aApprovals "Allowed requests"
-        aAuth -> aTasks "Allowed requests"
+        aAuth -> aOutputs "Allowed requests"
         aAuth -> aWebhooks "Verified events"
         aAuth -> aJobs "Allowed requests"
         aUsers -> aRepos "Uses"
@@ -199,13 +202,13 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         aSearch -> aRepos "Uses"
         aFindings -> aRepos "Uses"
         aApprovals -> aRepos "Uses"
-        aTasks -> aRepos "Uses"
+        aOutputs -> aRepos "Uses"
         aWebhooks -> aRepos "Uses"
         aJobs -> aRepos "Uses"
         aRepos -> database "SQL"
         aRepos -> objectStorage "S3 API"
         aJobs -> broker "Enqueues jobs" "Celery"
-        aMeetings -> livekit "Rooms and tokens"
+        aMeetings -> livekit "Phase B: rooms and tokens" "" "Later"
 
         # Level 3 - Realtime Gateway
         webApp -> rWs "Connects through the proxy" "WebSocket"
@@ -221,13 +224,12 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         rOrchestrator -> rTts "Answer text"
         rTts -> rBargeIn "Playback"
         rCaptions -> rGateway "Streaming STT"
-        rInput -> rGateway "VAD and STT"
         rOrchestrator -> rGateway "LLM"
         rTts -> rGateway "TTS"
         rSession -> database "Permissions" "SQL"
         rBuffer -> objectStorage "Stores chunks" "S3 API"
         rFinalizer -> broker "Starts media job" "Celery"
-        rTools -> database "Hybrid search, tasks" "SQL, pgvector"
+        rTools -> database "Hybrid search" "SQL, pgvector"
         rGateway -> localAi "Local inference"
         rGateway -> aiApis "Hosted AI" "HTTPS" "Optional"
 
@@ -252,6 +254,11 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         broker -> iJob "AI job" "Celery"
         iJob -> iGraph "Meeting intelligence job"
         iJob -> iParser "Indexing job"
+        iJob -> iExport "Export job"
+        iFindings -> iAudio "Summary text"
+        iExport -> objectStorage "JSON transcript" "S3 API"
+        iAudio -> iGateway "TTS"
+        iAudio -> objectStorage "MP3 summary" "S3 API"
         iGraph -> iExtract "Transcript revision"
         iExtract -> iVerify "Proposed findings"
         iVerify -> iFindings "Verified or unverified"
@@ -279,8 +286,8 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
         gBotState -> gImporter "Recording ready"
         gGraph -> database "Checkpoints, decisions" "SQL"
         gLedger -> database "Execution records" "SQL"
-        gExecutor -> database "Creates tasks" "SQL"
-        gExecutor -> email "Sends approved email" "" "Optional"
+        gExecutor -> database "Records delivery" "SQL"
+        gExecutor -> email "Sends approved recap" "SMTP or email API"
         gAttendee -> attendee "Creates bots, polls state" "REST API, HTTPX"
         gImporter -> attendee "Downloads recording" "HTTPS"
         gImporter -> objectStorage "Stores original" "S3 API"
@@ -382,6 +389,10 @@ workspace "OnMeeting" "AI-powered meeting and team intelligence platform (AI-APP
             }
             relationship "Optional" {
                 style dashed
+            }
+            relationship "Later" {
+                style dotted
+                color #f59e0b
             }
         }
     }

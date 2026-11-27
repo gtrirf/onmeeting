@@ -2,9 +2,9 @@
 
 Phase 2 draft for review
 
-These diagrams open five containers from the [container diagram](02-c4-container.md) and show their main internal parts. The other containers (web app, extension, proxy, scheduler, meeting agent, data stores) are simple or off-the-shelf and have no component view. The source model is [`structurizr/workspace.dsl`](structurizr/workspace.dsl). Each section names its Structurizr view key.
+These diagrams open five containers from the [container diagram](02-c4-container.md) and show their main internal parts. The other containers (web app, proxy, scheduler, data stores, and the Phase B meeting agent) are simple or off-the-shelf and have no component view. Scope is Phase A ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The source model is [`structurizr/workspace.dsl`](structurizr/workspace.dsl). Each section names its Structurizr view key.
 
-Colors: blue-dark is a shared part used by everything above it, green is the step that saves the result, and grey is an outside container or system. In the Structurizr views, a dashed line means optional, such as company AI APIs.
+Colors: blue-dark is a shared part used by everything above it, green is the step that saves the result, and grey is an outside container or system. In the Structurizr views, a dashed line means optional, such as company AI APIs, and an orange dotted line means Phase B or deferred.
 
 ## 1. API Application
 
@@ -27,7 +27,7 @@ flowchart TB
             end
             subgraph C2[" "]
                 direction TB
-                findings["AI Findings"] ~~~ approvals["Approvals"] ~~~ tasks["Task Management"] ~~~ webhooks["Integration Webhooks"] ~~~ jobs["Job Management"]
+                findings["AI Findings"] ~~~ approvals["Approvals"] ~~~ outputs["Meeting Outputs"] ~~~ webhooks["Integration Webhooks"] ~~~ jobs["Job Management"]
             end
         end
         repos["<b>Data Access — Repositories</b><br/>Workspace-scoped"]
@@ -46,7 +46,7 @@ flowchart TB
     classDef shared fill:#1e3a8a,stroke:#3b82f6,color:#ffffff
     classDef ext fill:#64748b,stroke:#475569,color:#ffffff
     classDef store fill:#1e293b,stroke:#475569,color:#ffffff
-    class users,meetings,transcripts,documents,search,findings,approvals,tasks,webhooks,jobs,routers comp
+    class users,meetings,transcripts,documents,search,findings,approvals,outputs,webhooks,jobs,routers comp
     class auth,repos shared
     class fe,hooks ext
     class data store
@@ -77,12 +77,12 @@ flowchart TB
             recovery --> finalizer["Recording Finalizer<br/>Starts media processing"]
             buffer --> captions["Live Captions<br/>Streaming STT partials"]
         end
-        subgraph Voice["Assistant — Text and Voice"]
+        subgraph Voice["Assistant — Text (voice deferred)"]
             direction TB
-            input["Voice Input<br/>VAD and STT, or text"] --> orchestrator["Assistant Orchestrator<br/>LangGraph"]
-            orchestrator --> tools["Retrieval and Task Tools<br/>Authorized RAG, current tasks"]
-            orchestrator --> tts["TTS Streaming"]
-            tts --> barge["Barge-in Controller<br/>Stops playback when the user speaks"]
+            input["Question Input<br/>Text; speech input deferred"] --> orchestrator["Assistant Orchestrator<br/>LangGraph"]
+            orchestrator --> tools["Retrieval Tools<br/>Authorized hybrid search"]
+            orchestrator --> tts["TTS Streaming<br/>Deferred"]
+            tts --> barge["Barge-in Controller<br/>Deferred"]
         end
         gateway["<b>AI Provider Gateway</b><br/>Local or company AI per data policy"]
         ws --> session
@@ -104,7 +104,9 @@ flowchart TB
     classDef persist fill:#14532d,stroke:#22c55e,color:#ffffff
     classDef ext fill:#64748b,stroke:#475569,color:#ffffff
     classDef store fill:#1e293b,stroke:#475569,color:#ffffff
-    class ws,chunk,buffer,recovery,captions,input,orchestrator,tools,tts,barge comp
+    classDef later fill:#334155,stroke:#f59e0b,color:#ffffff,stroke-width:2px,stroke-dasharray:2 3
+    class ws,chunk,buffer,recovery,captions,input,orchestrator,tools comp
+    class tts,barge later
     class session,gateway shared
     class finalizer persist
     class fe,ai ext
@@ -112,7 +114,7 @@ flowchart TB
 ```
 
 - The recording buffer acknowledges only chunks it has stored, so a reconnect resends just the missing ones.
-- The assistant answers both text and voice. Barge-in stops playback and cancels the running turn.
+- The assistant answers text questions with citations. Voice output and barge-in are deferred, with written mentor approval pending (DEC-016).
 
 ## 3. Media Worker
 
@@ -160,7 +162,7 @@ flowchart TB
 
 ## 4. AI Worker
 
-View `AiWorkerComponents`. Two jobs: meeting intelligence and RAG indexing.
+View `AiWorkerComponents`. Three jobs: meeting intelligence, output files, and RAG indexing.
 
 ```mermaid
 flowchart TB
@@ -175,6 +177,10 @@ flowchart TB
             extract --> verify["Evidence Verification<br/>Quote, speaker, timestamp, meaning"]
             verify --> findings["Finding Persistence<br/>Findings and approval proposals"]
         end
+        subgraph OUT["Meeting Outputs"]
+            direction TB
+            export["Transcript Export<br/>JSON per revision"] --> audio["Summary Audio<br/>TTS to MP3"]
+        end
         subgraph RAG["RAG Indexing"]
             direction TB
             parser["Source Parser<br/>Documents and transcripts"] --> chunking["Chunking Service"]
@@ -183,8 +189,10 @@ flowchart TB
         end
         gateway["<b>AI Provider Gateway</b>"]
         job --> MI
+        job --> OUT
         job --> RAG
         MI --> gateway
+        OUT --> gateway
         RAG --> gateway
     end
 
@@ -202,17 +210,18 @@ flowchart TB
     classDef store fill:#1e293b,stroke:#475569,color:#ffffff
     class job,migraph,extract,verify,parser,chunking,embed comp
     class gateway shared
-    class findings,index persist
+    class findings,index,export,audio persist
     class ai ext
     class redis,data store
 ```
 
 - A finding becomes **verified** only after evidence verification passes. Failed findings stay visible as unverified.
-- Action items become approval proposals. Nothing is executed here.
+- Verified action items go into the recap email proposal. Nothing is sent from here.
+- Summary audio is synthesized from the stored summary text, which is kept next to the MP3 ([ADR-0008](../adr/0008-meeting-output-files.md)).
 
 ## 5. Integration Worker
 
-View `IntegrationWorkerComponents`. The only place where external side effects happen: approved actions and Attendee meeting bots.
+View `IntegrationWorkerComponents`. The only place where external side effects happen: the approved recap email and Attendee meeting bots.
 
 ```mermaid
 flowchart TB
@@ -225,7 +234,7 @@ flowchart TB
             direction TB
             aprgraph["Approval Graph<br/>LangGraph pause and resume"] --> recheck["Permission and Payload Recheck"]
             recheck --> ledger["Execution Ledger<br/>One execution per approval"]
-            ledger --> executor["Action Executor<br/>Create task, send email"]
+            ledger --> executor["Recap Email Sender<br/>Send once"]
         end
         subgraph BOT["Meeting Bots"]
             direction TB
@@ -253,5 +262,5 @@ flowchart TB
     class redis,data store
 ```
 
-- An action runs only if the approver still has rights and the action is exactly the approved version. The ledger prevents a second execution.
+- A recap is sent only if the approver still has rights and the email is exactly the approved version. The ledger prevents a second send.
 - An imported recording enters the same Media Worker pipeline as uploads.
