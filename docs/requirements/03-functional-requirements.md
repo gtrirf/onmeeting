@@ -24,7 +24,7 @@ Actor labels assume the applicable workspace, project, resource, audience, and a
 
 The system shall register a user with a unique account identity.
 
-**Acceptance criteria** — A valid registration creates one account and its personal workspace. Repeating registration with the same configured identity creates neither a second account nor a second workspace.
+**Acceptance criteria** — A valid registration creates one account. No workspace is created automatically ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)). Repeating registration with the same configured identity creates no second account.
 
 ### FR-AUTH-002 — Login and authenticated identity
 
@@ -50,6 +50,8 @@ The system shall enforce session validity and support logout.
 
 ### FR-WS-001 — Personal workspace
 
+> **Superseded by `FR-WS-002` (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** There is no automatic personal workspace. A workspace that only its creator belongs to is private by construction. The text below is kept for traceability.
+
 **Actor** — Registered user  
 **Source** — OnMeeting Extension  
 **Priority** — Required foundation
@@ -59,6 +61,8 @@ The system shall provide exactly one private personal workspace per registered a
 **Acceptance criteria** — A newly registered user can open their personal workspace. Attempting to add another human or access it as an administrator of a team workspace is denied.
 
 ### FR-WS-002 — Team workspaces and switching
+
+> **Updated (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Any registered user can create workspaces and becomes their Owner. A workspace may stay single-member (private) or become shared through invitations. Priority: P0.
 
 **Actor** — Registered user  
 **Source** — OnMeeting Extension  
@@ -70,6 +74,8 @@ The system shall allow users to create and join multiple team workspaces and swi
 
 ### FR-WS-003 — Invitations and membership lifecycle
 
+> **Updated (2026-11-28).** Only an Owner issues invitations and manages memberships. The Admin role is removed ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+
 **Actor** — Workspace Owner or delegated Admin, invited user  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -80,6 +86,8 @@ The system shall support issuing, accepting, and revoking team invitations and a
 
 ### FR-WS-004 — Proposed ownership safeguards
 
+> **Updated (2026-11-28).** With Admin removed, the rules are: every workspace keeps at least one Owner, and the last Owner must transfer ownership or delete the workspace before leaving ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+
 **Actor** — Workspace Owner or Admin  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -89,6 +97,8 @@ The system shall enforce the proposed ownership safeguards when changing team ow
 **Acceptance criteria** — Each team retains at least one owner. A sole owner cannot leave before transferring ownership, and an administrator cannot promote themselves to owner.
 
 ### FR-WS-005 — Minimum team membership provisioning
+
+> **Updated (2026-11-28).** The authorized administrator is the workspace Owner ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
 
 **Actor** — Authorized team workspace administrator  
 **Source** — OnMeeting Extension  
@@ -112,6 +122,8 @@ The system shall enforce user and team boundaries for recordings, transcripts, p
 
 ### FR-ACL-002 — Workspace roles and per-resource checks
 
+> **Updated (2026-11-28).** Roles are Owner and Member. Example: a user who is an Owner in one workspace and a Member in another receives different privileges in each ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+
 **Actor** — Workspace member or scoped service principal  
 **Source** — OnMeeting Extension  
 **Priority** — Required foundation
@@ -122,6 +134,8 @@ The system shall authorize actions using the acting identity, workspace membersh
 
 ### FR-ACL-003 — Project Manager scope
 
+> **Removed (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Projects are labels, not permission scopes, so the Project Manager role is removed. The text below is kept for traceability.
+
 **Actor** — Project Manager  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -131,6 +145,8 @@ The system shall limit Project Manager privileges to assigned projects and expli
 **Acceptance criteria** — A manager assigned to project A can perform granted actions there. The same actions in project B are denied until explicitly granted, and the grant does not confer team administration.
 
 ### FR-ACL-004 — Guest and external participant access
+
+> **Deferred to Phase B (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Guests and external participants matter for native LiveKit meetings, which are Phase B. External participants in bot-captured meetings are not OnMeeting users.
 
 **Actor** — Guest member, external meeting participant, authorized inviter  
 **Source** — OnMeeting Extension  
@@ -858,7 +874,7 @@ The system shall generate and deliver team reports within current source, projec
 | --- | --- |
 | MVP and integrations | Sequence extensions, validate the Attendee meeting bot integration on each targeted platform, and confirm supported browser environments. Task management was removed and native LiveKit meetings moved to Phase B (ADR-0007). External voice participation is out of scope. |
 | Accounts and workspace governance | Define registration verification, account recovery, session expiry and revocation timing, owner multiplicity and recovery, invitation expiry, and delegation rules. |
-| Project and external access | Define project assignment and inheritance, sharing rules, external identity checks, guest expiry, post-meeting access, and how provider access revocations affect active sessions. |
+| Project and external access (project scope removed, guests Phase B, 2026-11-28) | Define project assignment and inheritance, sharing rules, external identity checks, guest expiry, post-meeting access, and how provider access revocations affect active sessions. |
 | Capture and privacy | Define notice, consent evidence, withdrawal and late-join behavior, retention and deletion, voice enrollment matching scope, and capture recovery expectations for each source, native track availability, and supported bot lifecycle signals. |
 | Media and speech quality | Agree on supported languages, upload limits, test fixture lengths, worker resource budgets, timestamp tolerances, voice sample and matching thresholds, and acceptable recovery and latency targets. |
 | Evidence and knowledge lifecycle | Define how transcript and document revisions affect verified findings, citations, indexes, prior answers, and the visibility of deleted or inaccessible sources. |

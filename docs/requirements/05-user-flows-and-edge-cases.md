@@ -12,6 +12,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 ### UF-001
 
+> **Updated (2026-11-28).** Registration creates only the account. The user then creates or is invited to a workspace ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+
 **Registration, login, and session management** — Establish an authenticated identity and open its workspace.
 
 - **Primary actor** — Prospective or registered user
@@ -29,6 +31,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 ### UF-002
 
+> **Superseded by UF-003 (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** There is no automatic personal workspace. A workspace that only its creator belongs to stays private.
+
 **Private personal workspace** — Keep an individual’s recordings, conversations, and tasks private.
 
 - **Primary actor** — Registered user
@@ -45,6 +49,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Non-functional requirements** — [NFR-SEC-002](04-non-functional-requirements.md#nfr-sec-002--workspace-and-resource-isolation), [NFR-PRIV-002](04-non-functional-requirements.md#nfr-priv-002--voice-profiles-and-private-personal-tasks)
 
 ### UF-003
+
+> **Updated (2026-11-28).** This flow now covers creating any workspace. It stays private until the Owner invites someone. Roles are Owner and Member. Delegated Admin, Project Manager scope, and Guest membership no longer apply ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
 
 **Team creation, invitations, and membership** — Create a team and give invitees scoped access.
 
@@ -347,6 +353,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 ### UF-020
 
+> **Updated (2026-11-28).** The administrator is the workspace Owner. Guest and meeting grants are Phase B ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+
 **Revocation, role change, and expiry** — Stop protected access when its authorization changes.
 
 - **Primary actor** — Authorized administrator or grant owner
@@ -432,6 +440,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Proposed verification** — Revoke membership during playback and while execution is queued.
 
 #### EC-AUTH-005
+
+> **Deferred to Phase B (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Guest and external meeting grants return with native LiveKit meetings.
 
 **Condition** — Guest or external grant expires
 
@@ -1292,8 +1302,8 @@ flowchart TD
 | Flow | Journey | Source classification | Functional modules |
 | --- | --- | --- | --- |
 | [UF-001](#uf-001) | Registration, login, and session management | Foundation | AUTH, WS |
-| [UF-002](#uf-002) | Private personal workspace | Foundation and extension | WS, ACL (TSK removed) |
-| [UF-003](#uf-003) | Team creation, invitations, and membership | Foundation and extension | WS, ACL |
+| [UF-002](#uf-002) | Private personal workspace — Superseded by UF-003 | Foundation and extension | WS, ACL (TSK removed) |
+| [UF-003](#uf-003) | Workspace creation, invitations, and membership | Foundation and extension | WS, ACL |
 | [UF-004](#uf-004) | Native LiveKit meeting — Phase B | Extension | MTG, ACL, CAP |
 | [UF-005](#uf-005) | External meeting capture — Phase A core | Extension | CAP, ACL |
 | [UF-006](#uf-006) | Chrome extension capture — Removed | Extension | CAP, ACL |

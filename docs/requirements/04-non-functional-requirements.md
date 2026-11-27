@@ -184,6 +184,8 @@ The system shall enforce authenticated identity and current session validity on 
 
 ### NFR-SEC-002 — Workspace and resource isolation
 
+> **Updated (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Personal workspaces and project-scoped permissions no longer exist. Isolation is enforced by workspace membership: a single-member workspace is the user boundary, and a shared workspace is the team boundary.
+
 The system shall enforce resource and workspace boundaries for direct and derived access, including personal workspaces and project-scoped permissions.
 
 - **Rationale** — An authorized role in one workspace grants no access to another user’s private resources.

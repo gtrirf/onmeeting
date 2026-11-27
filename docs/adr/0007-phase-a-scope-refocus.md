@@ -51,7 +51,7 @@ After a mentor review, the developer narrowed OnMeeting to one platform built ar
 | AI representation of absent members | `FR-REP-001`–`FR-REP-003`, `UF-018`, `EC-TSK-007`, `EC-TSK-008` |
 | Analytics | `FR-ANA-001`, `FR-ANA-003` |
 
-Requirement IDs are never deleted or renumbered. Removed items keep their text with a status note. The Project Manager role stays as an approver role, with no task duties.
+Requirement IDs are never deleted or renumbered. Removed items keep their text with a status note. The Project Manager role stays as an approver role, with no task duties. (Later removed on 2026-11-28 by [ADR-0010](0010-simplified-workspaces-and-roles.md), which keeps only the Owner and Member roles.)
 
 ## Consequences
 
