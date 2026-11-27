@@ -12,7 +12,8 @@ This document elaborates the accepted direction in [ADR-0001](../adr/0001-modula
 | Separate worker processes | The same codebase starts additional entrypoints for batch, integration, and scheduled work, each consuming its own queues. |
 | Independent AI inference | Local models run in separate containers, selected per capability by configuration. Cloud providers are reached through the same ports. |
 | Independent external services | LiveKit (server and Egress) runs as its own deployment. Attendee runs as an independently deployed, self-hosted meeting bot service ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)). |
-| Native task management | Tasks are an internal module backed by OnMeeting's PostgreSQL ([ADR-0004](../adr/0004-native-tasks-module.md)). No external task system is deployed. |
+| Task management | **Removed (2026-11-27, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).** ADR-0004 is superseded. Verified action items are delivered in the approved recap email. |
+| Phase A and Phase B | Phase A delivers external meeting bot capture, live microphone, upload, verified intelligence, output files, and delivery. Native LiveKit meetings are Phase B and must not be blocked by Phase A. |
 | Single repository, Docker Compose | One repository contains application code, configuration, and Compose files for the three-week delivery. |
 | No premature microservices | Extraction requires an operational reason recorded in a new ADR. |
 
@@ -23,12 +24,12 @@ This document elaborates the accepted direction in [ADR-0001](../adr/0001-modula
 | `web` | Frontend codebase | Browser application | Static or SSR |
 | `proxy` | Reverse proxy image (candidate: Nginx, Caddy, or Traefik) | TLS, routing, WebSocket upgrade, protected media delivery | Edge |
 | `api` | OnMeeting backend | FastAPI REST, authentication, authorization, approval decisions, job submission | Interactive request and response |
-| `realtime` | OnMeeting backend, separate entrypoint | Live recording ingest WebSocket and voice assistant WebSocket sessions, including turn control and barge-in | Real-time and latency-sensitive |
+| `realtime` | OnMeeting backend, separate entrypoint | Live recording ingest WebSocket and cited text assistant sessions. Voice turns and barge-in are deferred (DEC-016). | Real-time and latency-sensitive |
 | `worker-media` | OnMeeting backend | Media validation, normalization, segmentation, batch STT and diarization orchestration, alignment | Batch, long-running |
 | `worker-ai` | OnMeeting backend | Meeting Intelligence graph, document parsing and indexing, re-verification after revisions | Batch, model-bound |
-| `worker-integrations` | OnMeeting backend | Approval execution (including approved task creation in the native Tasks module), Attendee bot lifecycle, recording import, and reconciliation, LiveKit Egress completion handling | Side-effect and external I/O |
+| `worker-integrations` | OnMeeting backend | Approval execution (approved recap email), Attendee bot lifecycle, recording import, and reconciliation, LiveKit Egress completion handling | Side-effect and external I/O |
 | `scheduler` | OnMeeting backend | Periodic sweeps: stale-job recovery, approval resume reconciliation, provider reconciliation, retention, and checkpoint pruning | Periodic |
-| `meeting-agent` (P1) | OnMeeting backend, using LiveKit Agents as a candidate | AI participant in native rooms, with audience checks before speech | Real-time media session |
+| `meeting-agent` (Phase B) | OnMeeting backend, using LiveKit Agents as a candidate | AI participant in native rooms, with audience checks before speech | Real-time media session |
 | `postgres` | PostgreSQL image | Application data, pgvector, LangGraph checkpoints ([ADR-0005](../adr/0005-core-technology-stack.md)) | Data |
 | `redis` | Redis | Celery broker, cache, coordination and cancellation signals. Not a source of truth. | Data |
 | `object-storage` | S3-compatible store (open, see ADR-0005) | Original media, documents, derived audio, Egress outputs | Data |
@@ -49,11 +50,12 @@ Separating `realtime` from `api` is proposed because voice turns and live captur
 | Transcripts and speakers | Transcript revisions, segments, speaker labels, voice profiles | Revision reads, edit commands, speaker mapping |
 | Meeting intelligence | Finding sets, findings, verification records | Findings by revision, staleness updates |
 | Approvals and actions | Approval requests, decisions, execution ledger, audit events | Proposal creation, decision recording, execution status |
-| Tasks | Projects, personal and team tasks, comments, activity history, source links to action items | Authorized task queries for views, reports, and AI tools. Approved task creation through the execution ledger. |
+| Tasks | **Removed (2026-11-27).** | — |
+| Outputs and delivery | Transcript files, summary audio, recap email requests | Output generation and authorized download, approval-gated email sending ([ADR-0008](../adr/0008-meeting-output-files.md), [ADR-0009](../adr/0009-output-delivery.md)) |
 | Knowledge and retrieval | Documents, chunks, index generations | Authorized hybrid search with citations |
-| Assistant and voice | Conversations, turns, voice session state | Turn execution and streaming |
+| Assistant | Conversations and turns. Voice session state is deferred. | Turn execution and streaming |
 | AI provider gateway | Provider registry, policies, usage records | Capability ports (ADR-0002) |
-| Integrations | LiveKit adapter and the meeting bot port with the Attendee adapter (Recall.ai and Vexa as alternatives), webhook inbox, future optional task export adapters | Verified inbound events and outbound client calls |
+| Integrations | LiveKit adapter and the meeting bot port with the Attendee adapter (Recall.ai and Vexa as alternatives), email sender port, webhook inbox | Verified inbound events and outbound client calls |
 | Observability and audit | Correlation, metrics, audit log helpers | Cross-cutting utilities |
 
 Proposed boundary rules:
@@ -70,7 +72,7 @@ Proposed boundary rules:
 flowchart LR
     Browser["Browser and web app"] --> Proxy["proxy"]
     Proxy --> API["api: FastAPI REST"]
-    Proxy --> RT["realtime: recording and voice WebSockets"]
+    Proxy --> RT["realtime: recording and assistant WebSockets"]
     subgraph Backend["OnMeeting modular monolith: one codebase, several entrypoints"]
         API
         RT
@@ -78,7 +80,7 @@ flowchart LR
         WA["worker-ai"]
         WI["worker-integrations"]
         SCH["scheduler"]
-        MA["meeting-agent, P1"]
+        MA["meeting-agent, Phase B"]
     end
     subgraph Data["Data services"]
         PG[("postgres")]
@@ -122,8 +124,8 @@ flowchart LR
 
 - One repository holding backend, frontend, deployment, and documentation. Within the backend, the module boundaries in Section 3 map to top-level packages.
 - One primary Compose file for the core stack: `web`, `proxy`, `api`, `realtime`, workers, `scheduler`, `postgres`, `redis`, and `object-storage`.
-- **Compose profiles** for optional groups, such as `local-ai` for inference containers, `livekit` for the LiveKit server and Egress, and `agent` for the P1 meeting agent. Each delivery mode then starts only what it needs.
-- **Tasks** need no extra containers. They are part of the backend and the main database ([ADR-0004](../adr/0004-native-tasks-module.md)).
+- **Compose profiles** for optional groups, such as `local-ai` for inference containers, `livekit` for the LiveKit server and Egress, and `agent` for the Phase B meeting agent. Each delivery mode then starts only what it needs.
+- **Email** needs no container in development: a mock sender is used. The real provider is open (DEC-014).
 - **Attendee** runs from its own development Compose project, with its own PostgreSQL and Redis, on a separate resource pool. Its default Celery mode kills bots on restart and can mix audio between bots in one worker, so development runs one bot per worker. Webhooks require an `https://` URL, so local development needs a tunnel or locally trusted TLS, or recorded-event replay. Automated tests use the mock provider (`NFR-TEST-001`). See [Attendee meeting bot integration](03-attendee-meeting-bot-integration.md).
 
 ## 7. Future Extraction Paths
@@ -147,7 +149,7 @@ The following should remain in the monolith unless a strong reason appears: iden
 | --- | --- |
 | Process model and isolation | `NFR-PERF-002`, `NFR-PERF-003`, `NFR-PERF-004`, `NFR-SCALE-001`, `NFR-SCALE-002`, `NFR-COST-002` |
 | Modularity and deployment | `NFR-MAINT-001`, `NFR-MAINT-002`, `NFR-PORT-001`, `NFR-PORT-002` |
-| Integrations and tasks | `FR-MTG-001`, `FR-CAP-003`, `FR-CAP-004`, `FR-TSK-001`, `FR-TSK-004`, `FR-TSK-005`, `FR-REP-001`, `NFR-INT-001`, `NFR-INT-002`, `NFR-SEC-005` |
+| Integrations and outputs | `FR-MTG-001` (Phase B), `FR-CAP-003` (Phase B), `FR-CAP-004`, `FR-CAP-008`, `FR-OUT-001`–`FR-OUT-004`, `NFR-INT-001`, `NFR-INT-002`, `NFR-SEC-005` |
 | Consistency and security | `NFR-CONS-003`, `NFR-DUR-002`, `NFR-SEC-002`, `NFR-SEC-006` |
 
 Open items:

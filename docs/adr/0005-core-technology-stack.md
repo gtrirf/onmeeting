@@ -39,9 +39,10 @@ The LangGraph usage rules follow research 06:
 
 | Concern | Decision |
 | --- | --- |
-| Native meetings | LiveKit, independently deployed ([ADR-0003](0003-livekit-plane-and-recall-integrations.md)) |
+| Native meetings | LiveKit, independently deployed ([ADR-0003](0003-livekit-plane-and-recall-integrations.md)). Phase B since 2026-11-27. |
 | External meeting bots | Attendee, self-hosted and independently deployed. Integrated through a provider adapter using its REST API and **HTTPX**. Developer-approved primary, with validation pending ([ADR-0006](0006-attendee-meeting-bot-provider.md)). |
-| Task management | Native Tasks module ([ADR-0004](0004-native-tasks-module.md)) |
+| Task management | **Removed (2026-11-27).** ADR-0004 is superseded by [ADR-0007](0007-phase-a-scope-refocus.md). |
+| Output delivery | JSON transcript and MP3 summary audio ([ADR-0008](0008-meeting-output-files.md)). In-platform delivery and approved recap email, with the email provider open ([ADR-0009](0009-output-delivery.md)). |
 | HTTP client for provider adapters | HTTPX (assignment option), with per-provider timeout and retry profiles ([ADR-0002](0002-hybrid-ai-provider-architecture.md)) |
 
 ## Not Decided by This ADR

@@ -1,5 +1,12 @@
 # LangGraph and AI Workflows for OnMeeting
 
+> **Scope update (2026-11-27).** Scope was refocused ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The three graphs remain:
+> - **Meeting Intelligence** is unchanged.
+> - **Action Approval** now executes the approved recap email instead of task creation ([ADR-0009](../adr/0009-output-delivery.md)).
+> - **Assistant Turn** serves cited text Q&A. Task reports and absent-teammate handling are removed, and voice barge-in is deferred (DEC-016).
+>
+> Findings below are kept as research history.
+
 Technical Research Task 06 · Workflow orchestration, durability, and human approval
 
 Official documentation and primary sources were accessed on **2026-11-27**. At that time, PyPI listed `langgraph` 1.2.24 as the latest release. The LangGraph and LangChain documentation now lives at `docs.langchain.com`. The original assignment links to the older `langchain-ai.github.io/langgraph` address. API behavior quoted here reflects the documentation at access time, and some features carry minimum-version notes. No library was installed, no graph was executed, no model or provider was called, and no benchmarks were run. Workflow shapes, state fields, status names, and limits are proposals for Phase 2 review.

@@ -1,5 +1,7 @@
 # WebSocket Streaming and Recording Recovery
 
+> **Scope update (2026-11-27).** Scope was refocused ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Live browser recording over WebSocket remains P0. The standalone voice assistant WebSocket path is deferred (DEC-016), and native LiveKit meetings move to Phase B. Findings below are kept as research history.
+
 Technical Research Task 04 · Protocol and recovery candidates
 
 Official sources were accessed on **2026-11-26**. This document distinguishes transport behavior specified by standards from proposed application behavior. Example messages and limits illustrate design choices. No browser, deployment, or provider tests were executed.

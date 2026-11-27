@@ -1,5 +1,7 @@
 # Speaker Diarization and Speaker Embeddings
 
+> **Scope update (2026-11-27).** Scope was refocused ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). For bot meetings, meeting platform participant names can serve as unverified labels next to diarization (`FR-SPK-004`). Attendee documents participant names, speech start and stop events, and a real-time per-participant audio WebSocket, while the saved recording is mixed. Details are in [Attendee integration](../architecture/03-attendee-meeting-bot-integration.md) § 3a. Enrollment stays available and optional for bot meetings.
+
 Technical Research Task 03 · Documentation review and evaluation proposal
 
 Official sources and model cards were accessed on **2026-11-26**. Provider documentation describes capabilities and limits for specific models, modes, and plans. No models were installed, paid APIs called, or benchmarks run for this task.

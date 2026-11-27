@@ -1,5 +1,7 @@
 # Speech-to-Text, Text-to-Speech, and Voice Activity Detection
 
+> **Scope update (2026-11-27).** Scope was refocused ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Live voice Q&A with barge-in is deferred (DEC-016). TTS is now also used in **batch** mode for the MP3 summary audio ([ADR-0008](../adr/0008-meeting-output-files.md), DEC-015). Streaming STT for live microphone partial transcripts remains in scope. Findings below are kept as research history.
+
 Technical Research Task 02 · Documentation review and benchmark proposal
 
 Official sources were accessed on **2026-11-26**. Model names, languages, quotas, prices, and data controls apply to the cited endpoint or artifact and can change. No models were installed, provider requests made, or experiments run. Language entries indicate documented coverage or an available model token. Usability, intelligibility, and latency in OnMeeting remain unmeasured.

@@ -1,5 +1,7 @@
 # RAG and Retrieval for OnMeeting
 
+> **Scope update (2026-11-27).** Scope was refocused ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Cross-meeting and document RAG with cited **text** answers remains P0. Current task reporting (§ 9) and shared voice audiences are removed or moved to Phase B, and the voice answer path is deferred (DEC-016). Findings below are kept as research history.
+
 Technical Research Task 05 · Literature and documentation review
 
 Public technical sources were accessed on **2026-11-26**. The architecture, model candidates, corpus size, and tuning parameters below are proposals. No providers were selected or called, and no benchmarks were run.

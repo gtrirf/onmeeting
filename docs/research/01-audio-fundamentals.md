@@ -1,5 +1,7 @@
 # Audio Fundamentals for OnMeeting
 
+> **Scope update (2026-11-27).** Scope was refocused ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The Chrome extension is removed and native LiveKit capture moves to Phase B. Browser microphone, upload, and the Attendee meeting bot remain the active capture sources. Findings below are kept as research history.
+
 Technical Research Task 01 · Research and candidate design
 
 OnMeeting needs to preserve what was recorded, provide models with compatible audio, and map each transcript segment and citation back to the media the user plays. Capture quality, processing format, and playback format are separate design choices. This document uses **16 kHz, signed 16-bit mono PCM** as an example processing format pending model compatibility and quality evaluation.

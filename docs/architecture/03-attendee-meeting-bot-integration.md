@@ -2,7 +2,7 @@
 
 Architecture direction · Phase 2 input
 
-This document defines integration requirements for [ADR-0006](../adr/0006-attendee-meeting-bot-provider.md). Attendee is the developer-approved primary external meeting bot provider, and **practical integration validation is pending**.
+This document defines integration requirements for [ADR-0006](../adr/0006-attendee-meeting-bot-provider.md). Since 2026-11-27, Attendee capture is the **Phase A core flow** ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)), and bot disclosure is required by `FR-CAP-008`. Attendee is the developer-approved primary external meeting bot provider, and **practical integration validation is pending**.
 
 Facts about Attendee come from its [repository](https://github.com/attendee-labs/attendee) and [documentation](https://docs.attendee.dev/), accessed on 2026-11-27. OnMeeting state names, table names, and flows are **proposals**. A documented Attendee capability is not assumed to behave identically on every meeting platform or in every deployment mode. Section 12 lists what must be validated.
 
@@ -51,6 +51,24 @@ Admission depends on the platform:
 - Proposed default: `mp4` where synchronized video playback is wanted (`FR-TRN-001`), and `mp3` for audio-only capture to reduce storage. Both formats are within the supported ingestion set (`FR-MED-001`).
 - The recording is a mixed composite. OnMeeting's own diarization assigns speakers ([Speaker diarization](../research/03-speaker-diarization.md)). Attendee's `participant_events.speech_start_stop` events may later assist attribution. They are unvalidated and never treated as ground truth.
 - Real-time audio WebSockets and output endpoints (speech, audio, video, chat) exist in Attendee's API but are **outside the baseline scope**.
+
+## 3a. Participant Names for Speaker Labels (verified 2026-11-27)
+
+Added for `FR-SPK-004` ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). What the Attendee documentation shows:
+
+| Source | What it provides | Status |
+| --- | --- | --- |
+| `GET /api/v1/bots/{id}/participants` | `id`, `name`, `uuid`, `user_uuid`, `is_host` per participant ([Participant model](https://docs.attendee.dev/api-reference/models/Participant/index.md)) | Documented. Field descriptions are not given. |
+| `participant_events` (webhook trigger and endpoint) | Join and leave, speech start and stop, screenshare start and stop | Documented |
+| `websocket_settings.per_participant_audio` | Separate real-time audio per participant, tagged with `participant_uuid` ([realtime audio doc](https://github.com/attendee-labs/attendee/blob/main/docs/realtime_audio.md)) | Documented. Platform coverage is not documented. Not used in the Phase A baseline. |
+| `recording_settings.format` | `mp4`, `mp3`, or `none`. No per-participant recording option is documented. | The saved recording is mixed. |
+| Attendee transcript (`TranscriptUtterance`) | `speaker_name`, `speaker_uuid`, `speaker_is_host`, `timestamp_ms`, `duration_ms` | Only when Attendee-side transcription is enabled (`transcription_settings.enabled`, default true). This sends audio to the chosen transcription provider, so it is **off by default** in OnMeeting. |
+
+**Proposed use.**
+- OnMeeting diarizes the mixed recording itself.
+- It then aligns diarized turns with Attendee speech start and stop events to suggest participant names as **unverified** labels.
+- Names are display names chosen on the meeting platform, not verified identities.
+- How well the alignment works is unverified and must be measured. If alignment fails, generic labels stay.
 
 ## 4. Bot Lifecycle and Recording States
 
