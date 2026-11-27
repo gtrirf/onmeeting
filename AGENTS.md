@@ -32,6 +32,12 @@ Phase B (later, decided separately): native LiveKit meetings and an in-room meet
 
 Deferred: live voice Q&A (STT, TTS, barge-in). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016).
 
+Workspaces and roles (docs/adr/0010-simplified-workspaces-and-roles.md):
+
+- Users create workspaces. There is no automatic personal workspace.
+- A workspace with only its creator is private. Inviting people makes it shared.
+- Roles are Owner and Member only. Projects are labels, not permission scopes.
+
 Removed (keep IDs, mark Removed, never renumber):
 
 - Tasks module and task reporting.
@@ -76,7 +82,7 @@ Store documentation in:
 - docs/adr/
 
 Use English for all repository documentation.
-Use Mermaid for editable architecture diagrams. The C4 source model is Structurizr DSL (docs/diagrams/structurizr/workspace.dsl) with Mermaid copies.
+Use Mermaid for editable architecture diagrams. Keep diagrams maximally simple and flowing top to bottom.
 
 ## Communication Rules
 
