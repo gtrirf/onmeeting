@@ -22,7 +22,7 @@ Bring recordings and related documents into a meeting workspace with a speaker-l
 
 ## 5. Core Product Pillars
 
-- **Meeting capture and ingestion.** Host native audio and video meetings using LiveKit. Record external meetings through a third-party Meeting Bot API, capture browser audio through a Chrome extension, record directly from the microphone, and upload audio or video files for analysis.
+- **Meeting capture and ingestion.** Host native audio and video meetings using LiveKit. Record external meetings through a self-hosted meeting bot service (Attendee, the developer-approved primary provider, with Recall.ai and Vexa as alternatives), capture browser audio through a Chrome extension, record directly from the microphone, and upload audio or video files for analysis.
 - **Speaker-aware review.** Use diarization to distinguish speakers and optional voice enrollment to identify enrolled teammates. Support manual speaker and transcript corrections and timestamp-synchronized playback.
 - **Evidence-verified meeting intelligence.** Surface summaries, decisions, disagreements, risks, open questions, and owner-assigned action items. Link decisions and action items to the speaker, timestamp, and supporting transcript quote.
 - **Personal and team follow-through.** Manage personal and team tasks, reusing an existing task-management solution where practical. Authorized users can request current task and team progress reports from the standalone assistant in text or by voice without starting or attending a meeting. For each report, the assistant retrieves current data from the task-management system within the requesting user's permissions. Report on absent teammates using authorized evidence, with clear attribution and uncertainty where the record is incomplete.
@@ -68,6 +68,6 @@ Native LiveKit meetings, interactive AI voice participation in native meetings, 
 
 ### Open Decisions and Optional Scope
 
-The meeting bot provider, task-management solution, AI models and providers, and remaining architecture choices are pending review. Release sequencing, retention and consent rules, supported languages, and quantitative acceptance thresholds will be defined during requirements and architecture work. Live meeting coaching, playback noise reduction, calendar or webhook simulation, and mixed-language support remain optional stretch goals from the original assignment.
+Attendee is the developer-approved primary meeting bot provider, with practical integration validation pending ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)). Task management is a native OnMeeting module ([ADR-0004](../adr/0004-native-tasks-module.md)). AI models and providers and the remaining architecture choices are pending review. Release sequencing, retention and consent rules, supported languages, and quantitative acceptance thresholds will be defined during requirements and architecture work. Live meeting coaching, playback noise reduction, calendar or webhook simulation, and mixed-language support remain optional stretch goals from the original assignment.
 
 [Original assignment](original-task.md) and [repository instructions](../../AGENTS.md).

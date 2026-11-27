@@ -83,12 +83,12 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 **External meeting capture** — Import an authorized external recording via a meeting bot.
 
 - **Primary actor** — Authorized requester
-- **Secondary actors** — External participants, bot provider
-- **Preconditions** — Provider supports the planned capture, and destination and consent are valid.
+- **Secondary actors** — External participants and hosts, Attendee meeting bot service (primary provider)
+- **Preconditions** — Attendee supports the target platform in a validated configuration, and destination and consent are valid.
 - **Trigger** — Requester submits the external meeting for capture.
-- **Main success scenario** — Authorize request → send bot → display supported joining, waiting, and recording signals → verify completion event → ingest recording.
+- **Main success scenario** — Authorize request and consent → persist capture request → create bot with a deduplication key → display confirmed joining, waiting, and recording states → confirm completion with the provider → import the recording into protected storage → unified processing.
 - **Alternative flows** — Waiting is shown when reported. Unconfirmed provider states stay unconfirmed.
-- **Failure and recovery** — On denial or failure, show actionable status. Retry only with authorization and after resolving ambiguous prior state.
+- **Failure and recovery** — On denial or failure, show actionable status. Retry only with authorization and after resolving ambiguous prior state. A timed-out bot creation is reconciled before any new bot is sent, and a recording-permission denial is shown as actionable.
 - **Postconditions** — One authorized recording is imported, or an explicit failure is recorded.
 - **Authorization boundary** — Verify webhook authenticity and bind provider events to the original request and workspace. External speech is outside this flow.
 - **Source** — Extension
@@ -522,7 +522,7 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Data integrity and security** — Never infer admission or recording from an unconfirmed signal.
 - **Related flows** — [UF-005](#uf-005)
 - **Related requirements** — [FR-CAP-004](03-functional-requirements.md#fr-cap-004--external-meeting-capture), [NFR-REL-002](04-non-functional-requirements.md#nfr-rel-002--bounded-retries-and-timeouts)
-- **Proposed verification** — Mock delayed and denied admission, then exercise supported states with the chosen provider.
+- **Proposed verification** — Mock delayed and denied admission, then exercise supported states with Attendee on each targeted platform.
 
 #### EC-REC-009
 
@@ -1262,7 +1262,7 @@ flowchart TD
 | --- | --- | --- |
 | Sessions, membership, and sharing | Deny invalid grants and enforce current role and resource access. | Session and invitation expiry, guest identity verification, project permission inheritance, owner transfer and recovery, revocation timing, and sharing after meetings. |
 | Consent, retention, and voice profiles | Enforce the applicable consent decision and protect samples and retained media. | Notice, consent evidence, late joins, withdrawal, recording changes, retention and deletion of originals, derivatives, voice data, and provider copies. |
-| Capture and recovery | Preserve recoverable audio, disclose unrecoverable gaps, and report supported provider states. | Supported browsers and capture modes, separate native tracks, bot event availability and admission behavior, reconnect and timeout rules, retry limits, and upload limits. |
+| Capture and recovery | Preserve recoverable audio, disclose unrecoverable gaps, and report supported provider states. | Supported browsers and capture modes, separate native tracks, Attendee state and admission behavior per platform, bot resource limits, reconnect and timeout rules, retry limits, and upload limits. |
 | Models, alignment, and retrieval | Report failures, preserve evidence boundaries, and qualify uncertain output. | Quality thresholds, alignment tolerance, overlap scoring, speaker matching, supported languages, provider choices, and acceptable degraded retrieval behavior. Task 04 numeric targets remain provisional. |
 | Tasks and approvals | Read authorized current task data and execute only the exact approved action. Reconcile ambiguous outcomes before retrying. | Task provider and freshness rules, deadline and overdue semantics, designated approvers, approval expiry, permitted corrections, and reconciliation for each integration. |
 | Assistant audience and history | Recheck intended listeners before disclosure and on audience changes. | Listener identification, private follow-up experience, voice session recovery, and treatment of saved responses after access changes. External meeting speech remains outside scope unless provider support is confirmed and the capability is approved. |

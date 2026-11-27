@@ -240,9 +240,9 @@ The system shall capture authorized native LiveKit meetings and preserve separat
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
 
-The system shall request authorized external recording through a third-party Meeting Bot API, import completed media into the intended workspace, and track joining, waiting, recording, completion, and failure using supported provider lifecycle signals.
+The system shall request authorized external recording through the approved meeting bot provider (Attendee as the developer-approved primary provider, self-hosted and integrated through a provider adapter, with Recall.ai and Vexa as alternatives), import completed media into the intended workspace, and track joining, waiting, recording, completion, and failure using supported provider lifecycle signals.
 
-**Acceptance criteria** — An admitted bot can progress from joining to recording and completion, after which the authorized recording is available for processing in the intended workspace. A bot held for admission shows waiting when the provider exposes it. A failure shows an actionable message. Unconfirmed transitions are not reported as successful, and unrelated or duplicate events create no unauthorized or duplicate recording.
+**Acceptance criteria** — An admitted bot can progress from joining to recording and completion, after which the authorized recording is available for processing in the intended workspace. A bot held for admission shows waiting when the provider exposes it. A failure shows an actionable message. Unconfirmed transitions are not reported as successful, and unrelated or duplicate events create no unauthorized or duplicate recording. Repeated or concurrent requests for the same capture create at most one active bot. A recording-permission denial is shown as an actionable state. The recording is stored in protected OnMeeting storage before any provider-side deletion. Capabilities are accepted only for meeting platforms validated with the provider.
 
 ### FR-CAP-005 — Chrome extension capture
 
@@ -732,7 +732,7 @@ The system shall generate and deliver team reports within current source, projec
 
 | Area | Decisions to review |
 | --- | --- |
-| MVP and integrations | Sequence extensions and evaluate the task-management solution, Meeting Bot API, and supported browser environments. External voice participation requires confirmed provider support and separate approval. |
+| MVP and integrations | Sequence extensions, validate the Attendee meeting bot integration on each targeted platform, and confirm supported browser environments. Task management is a native module (ADR-0004). External voice participation requires confirmed provider support and separate approval. |
 | Accounts and workspace governance | Define registration verification, account recovery, session expiry and revocation timing, owner multiplicity and recovery, invitation expiry, and delegation rules. |
 | Project and external access | Define project assignment and inheritance, sharing rules, external identity checks, guest expiry, post-meeting access, and how provider access revocations affect active sessions. |
 | Capture and privacy | Define notice, consent evidence, withdrawal and late-join behavior, retention and deletion, voice enrollment matching scope, and capture recovery expectations for each source, native track availability, and supported bot lifecycle signals. |

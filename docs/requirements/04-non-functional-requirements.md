@@ -210,7 +210,7 @@ The system shall verify incoming provider events using the approved provider mec
 - **Related functional requirements** — `FR-ACL-006`, `FR-CAP-004`
 - **Source classification** — Essential Foundation
 - **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Forged, unmatched, and replayed events cannot create unauthorized or duplicate artifacts. A verified matching event updates only its intended capture.
+- **Acceptance criteria** — Forged, unmatched, and replayed events cannot create unauthorized or duplicate artifacts. A verified matching event updates only its intended capture. For the primary meeting bot provider (Attendee), this covers `X-Webhook-Signature` verification and deduplication by delivery `idempotency_key`.
 - **Verification method** — Integration security tests with provider fixtures.
 
 ### NFR-SEC-006 — AI tool authorization and injection resistance
@@ -552,13 +552,13 @@ The system shall keep media navigation, recording and voice controls, and primar
 
 ### NFR-INT-001 — Capture integration boundaries
 
-The system shall validate media ownership, supported events, and destination workspace at integration boundaries for LiveKit, meeting bots, and the Chrome extension.
+The system shall validate media ownership, supported events, and destination workspace at integration boundaries for LiveKit, the meeting bot provider (Attendee as primary), and the Chrome extension.
 
 - **Rationale** — Capture sources expose different capabilities and may fail independently.
 - **Related functional requirements** — `FR-ACL-006`, `FR-MTG-001`, `FR-CAP-003`, `FR-CAP-004`, `FR-CAP-005`, `FR-CAP-007`
 - **Source classification** — Proposed Product Quality
 - **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — Supported fixtures from all three integrations enter the shared workflow. Unsupported operations are identified and unauthorized events cannot attach media.
+- **Acceptance criteria** — Supported fixtures from all three integrations enter the shared workflow. Unsupported operations are identified and unauthorized events cannot attach media. Meeting bot capabilities are accepted per validated platform and deployment mode.
 - **Verification method** — Contract tests plus documented real integration checks.
 
 ### NFR-INT-002 — Task and AI provider boundaries
@@ -630,6 +630,6 @@ All thresholds below are **proposed**. For latency, report elapsed wall-clock ti
 | Speech and AI quality | WER and DER targets, diarization collar and overlap rules, supported language mix, speaker matching thresholds and unknown-speaker rejection, scoring rubrics, and dataset size. |
 | Storage and recovery | Backup scope, cadence, rotation, retention, RPO, RTO, integrity-check cadence, and restore ownership. |
 | Privacy and authorization | Consent and withdrawal policy, recording and voice-profile retention, deletion timelines for derived and backup copies, external AI processing policy, and permission propagation bounds. |
-| Integration capabilities | Task, bot, and AI provider selection, track support, provider-specific limits, verification mechanisms, task-source freshness, and external side-effect reconciliation. |
+| Integration capabilities | AI provider selection, per-platform Attendee validation and bot resource limits (task management is native per ADR-0004, Attendee is the primary bot provider per ADR-0006), track support, provider-specific limits, verification mechanisms, task-source freshness, and external side-effect reconciliation. |
 | Test and delivery envelope | Provisional target approval, test environment, browser and viewport support, real-provider credentials and test scope, and MVP sequencing within the three-week project. |
 | Resource spending | Request and token budgets, per-job memory and disk bounds, usage monitoring granularity, and any approved API budget. |

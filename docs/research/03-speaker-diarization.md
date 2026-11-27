@@ -87,7 +87,7 @@ flowchart TD
 | Uploaded mixed audio or video | Preserve original and inspect available streams. Apply overlap-capable batch diarization to a mixed derivative, then align speaker turns with STT. Preserve video playback offsets and legitimate separate tracks. |
 | Browser microphone | Preserve capture and recoverable gaps. Show streaming STT without requiring realtime diarization. Reconcile final anonymous labels on completed media. A room microphone may contain several speakers. |
 | Chrome Extension | Treat authorized tab and microphone audio as separate sources where available. Map their clocks, detect duplicate speech from playback bleed, and apply diarization to mixed sources. Extension channel identity is not a speaker identity. |
-| External meeting bot | Verify the authorized job and inspect actual output. A composite needs diarization. Track attribution can assist only when independently available and supported by authenticated metadata. Do not infer stems, overlap events, or live diarization from a capture request. |
+| External meeting bot | Verify the authorized job and inspect actual output. A composite needs diarization. Track attribution can assist only when independently available and supported by authenticated metadata. Do not infer stems, overlap events, or live diarization from a capture request. Attendee's participant speech start and stop events may assist attribution only after validation. |
 | Native LiveKit | If authorized participant tracks and publication ownership are available, retain that metadata and process aligned tracks separately as feasible. Shared microphones, relayed media, and leakage can introduce other voices on a track. Use mixed-audio diarization or review where track ownership is insufficient. |
 
 [Audio fundamentals](01-audio-fundamentals.md), [STT, TTS and VAD research](02-stt-tts-vad.md), [LiveKit track egress](https://docs.livekit.io/transport/media/ingress-egress/egress/track/).
@@ -168,7 +168,7 @@ Hardware on the developer machine and deployment host, API credits or budget, mo
 | Decision | Research question |
 | --- | --- |
 | DEC-005 | Approve enrollment consent, permitted scope, retention and deletion of samples and vectors, and external provider disclosure. |
-| DEC-006 | Confirm supported bot and LiveKit track modes, ownership metadata, replay and reconnect behavior, and capture timing. |
+| DEC-006 | Confirm supported Attendee bot output and LiveKit track modes, ownership metadata, replay and reconnect behavior, and capture timing. |
 | DEC-009 | Determine how edited labels, verified findings and citations behave after revisions, and how historical attribution is handled after access changes. |
 | DEC-010 | Choose diarization and embedding artifact versions, recognition thresholds and margins, evaluation corpus, collar and overlap rules, and handling of uncertainty. |
 | DEC-011 | Benchmark developer and deployment compute, chunk sizes, queue limits, timeline error, cloud API costs and worker capacity. |
