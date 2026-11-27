@@ -220,19 +220,19 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 ### UF-013
 
-**Human approval and action dispatch** — Authorize a specific task dispatch or other external action.
+**Human approval and action dispatch** — Authorize a specific recap email or other external action. (Updated 2026-11-27: task dispatch is superseded by the approved recap email, `FR-OUT-004`.)
 
 - **Primary actor** — Designated human approver
-- **Secondary actors** — Authorized requester, execution service, task integration
+- **Secondary actors** — Authorized requester, execution service, email provider
 - **Preconditions** — A proposal and its evidence are available to the approver.
 - **Trigger** — Requester submits an action for review.
 - **Main success scenario** — Review evidence, exact action, target, and recipients → approve → persist decision → revalidate permissions → execute once → link outcome.
-- **Alternative flows** — Reject, or correct where permitted and review the revised proposal. The assignment permits a mock task-board target.
+- **Alternative flows** — Reject, or correct where permitted and review the revised proposal.
 - **Failure and recovery** — Restore pending state after restart. Block stale or revoked approval. Reconcile ambiguous external outcomes before a safe retry.
 - **Postconditions** — Approval decision and execution outcome are traceable. Pending or rejected actions have no external effect.
 - **Authorization boundary** — An authorized human approves the exact action. Backend checks requester and approver again at execution.
 - **Source** — Original assignment with extension safeguards
-- **Functional requirements** — [FR-TSK-003](03-functional-requirements.md#fr-tsk-003--approved-action-item-dispatch), [FR-APR-001](03-functional-requirements.md#fr-apr-001--review-and-disposition), [FR-APR-002](03-functional-requirements.md#fr-apr-002--durable-approval-state), [FR-APR-003](03-functional-requirements.md#fr-apr-003--corrections-authorization-and-duplicate-execution-prevention)
+- **Functional requirements** — [FR-OUT-004](03-functional-requirements.md#fr-out-004--approved-recap-email-delivery) (supersedes [FR-TSK-003](03-functional-requirements.md#fr-tsk-003--approved-action-item-dispatch)), [FR-APR-001](03-functional-requirements.md#fr-apr-001--review-and-disposition), [FR-APR-002](03-functional-requirements.md#fr-apr-002--durable-approval-state), [FR-APR-003](03-functional-requirements.md#fr-apr-003--corrections-authorization-and-duplicate-execution-prevention)
 - **Non-functional requirements** — [NFR-DUR-002](04-non-functional-requirements.md#nfr-dur-002--durable-job-and-approval-state), [NFR-SEC-003](04-non-functional-requirements.md#nfr-sec-003--privileged-access-and-revalidation), [NFR-CONS-003](04-non-functional-requirements.md#nfr-cons-003--approval-and-external-execution-consistency)
 
 ### UF-014
@@ -361,6 +361,23 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Source** — Foundation and extension
 - **Functional requirements** — [FR-ACL-002](03-functional-requirements.md#fr-acl-002--workspace-roles-and-per-resource-checks), [FR-ACL-004](03-functional-requirements.md#fr-acl-004--guest-and-external-participant-access), [FR-ACL-005](03-functional-requirements.md#fr-acl-005--permission-revalidation), [FR-WS-003](03-functional-requirements.md#fr-ws-003--invitations-and-membership-lifecycle), [FR-WS-004](03-functional-requirements.md#fr-ws-004--proposed-ownership-safeguards), [FR-APR-003](03-functional-requirements.md#fr-apr-003--corrections-authorization-and-duplicate-execution-prevention)
 - **Non-functional requirements** — [NFR-SEC-002](04-non-functional-requirements.md#nfr-sec-002--workspace-and-resource-isolation), [NFR-SEC-003](04-non-functional-requirements.md#nfr-sec-003--privileged-access-and-revalidation), [NFR-PRIV-005](04-non-functional-requirements.md#nfr-priv-005--shared-voice-audience-privacy)
+
+### UF-021
+
+**Meeting outputs and delivery** — Receive the transcript file, summary, and summary audio, and send an approved recap email. Added on 2026-11-27.
+
+- **Primary actor** — Authorized meeting reviewer
+- **Secondary actors** — Designated approver, email provider, TTS provider
+- **Preconditions** — The meeting has a processed transcript revision and an active finding set.
+- **Trigger** — Processing completes, or a reviewer requests a recap email.
+- **Main success scenario** — Open the meeting page → read the speaker-labeled transcript and summary → play the summary audio → download the JSON transcript or MP3 → propose a recap email → approver checks content and recipients → email is sent once.
+- **Alternative flows** — Download only, without email. The approver edits the recipients, which creates a new version that needs approval.
+- **Failure and recovery** — A TTS failure shows a retry and keeps the text summary available. An email provider failure or timeout is reconciled before a safe retry.
+- **Postconditions** — Outputs are available to authorized viewers. Every sent email is traceable to an approval.
+- **Authorization boundary** — Meeting access for viewing and download. Approval and disclosure policy for email.
+- **Source** — Original assignment (approval and recap) with extension
+- **Functional requirements** — [FR-OUT-001](03-functional-requirements.md#fr-out-001--transcript-file), [FR-OUT-002](03-functional-requirements.md#fr-out-002--summary-audio-file), [FR-OUT-003](03-functional-requirements.md#fr-out-003--in-platform-output-access), [FR-OUT-004](03-functional-requirements.md#fr-out-004--approved-recap-email-delivery), [FR-APR-001](03-functional-requirements.md#fr-apr-001--review-and-disposition)
+- **Non-functional requirements** — [NFR-PRIV-006](04-non-functional-requirements.md#nfr-priv-006--recap-email-disclosure-boundaries), [NFR-AIQ-011](04-non-functional-requirements.md#nfr-aiq-011--summary-audio-fidelity), [NFR-CONS-003](04-non-functional-requirements.md#nfr-cons-003--approval-and-external-execution-consistency)
 
 ## Edge cases
 
@@ -549,6 +566,18 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Related flows** — [UF-005](#uf-005)
 - **Related requirements** — [FR-CAP-004](03-functional-requirements.md#fr-cap-004--external-meeting-capture), [FR-ACL-006](03-functional-requirements.md#fr-acl-006--integration-scope), [NFR-SEC-005](04-non-functional-requirements.md#nfr-sec-005--webhook-authenticity-and-scope)
 - **Proposed verification** — Send failure, duplicate completion, and mismatched webhook fixtures.
+
+#### EC-REC-010
+
+**Condition** — Meeting platform participant names missing, duplicated, or renamed
+
+- **Expected behavior** — Use names only as unverified labels. Keep diarization labels where names are missing or cannot be aligned.
+- **User feedback** — Show the label source and allow rename or merge.
+- **Recovery** — The reviewer corrects labels. Search metadata follows the change.
+- **Data integrity and security** — Never treat a display name as a verified identity or voice profile match.
+- **Related flows** — [UF-005](#uf-005), [UF-011](#uf-011)
+- **Related requirements** — [FR-SPK-004](03-functional-requirements.md#fr-spk-004--meeting-platform-participant-labels), [FR-SPK-003](03-functional-requirements.md#fr-spk-003--speaker-rename-and-merge)
+- **Proposed verification** — Fixture with two participants sharing a name and one participant renaming mid-meeting.
 
 ### Media processing
 
@@ -1094,6 +1123,32 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Related requirements** — [FR-APR-003](03-functional-requirements.md#fr-apr-003--corrections-authorization-and-duplicate-execution-prevention), [NFR-REL-002](04-non-functional-requirements.md#nfr-rel-002--bounded-retries-and-timeouts), [NFR-CONS-003](04-non-functional-requirements.md#nfr-cons-003--approval-and-external-execution-consistency)
 - **Proposed verification** — Drop the response after an integration stub records success.
 
+### Outputs and delivery
+
+#### EC-OUT-001
+
+**Condition** — Recap recipient without meeting access
+
+- **Expected behavior** — Show the recipient's access status to the approver, and apply the disclosure policy.
+- **User feedback** — Warn the requester and approver before approval.
+- **Recovery** — Remove the recipient or approve under the policy.
+- **Data integrity and security** — Links never grant access by themselves. Protected content is not attached unless the policy allows it.
+- **Related flows** — [UF-021](#uf-021)
+- **Related requirements** — [FR-OUT-004](03-functional-requirements.md#fr-out-004--approved-recap-email-delivery), [NFR-PRIV-006](04-non-functional-requirements.md#nfr-priv-006--recap-email-disclosure-boundaries)
+- **Proposed verification** — Approve a recap with internal and external recipients against the mock sender.
+
+#### EC-OUT-002
+
+**Condition** — TTS or email provider failure
+
+- **Expected behavior** — Keep the transcript and text summary available. Mark the failed output and allow a bounded retry. For email, reconcile an uncertain send before retrying.
+- **User feedback** — Show which output failed and the retry option.
+- **Recovery** — Retry within limits, or switch provider where the policy allows.
+- **Data integrity and security** — No duplicate email. No partial audio presented as complete.
+- **Related flows** — [UF-021](#uf-021)
+- **Related requirements** — [FR-OUT-002](03-functional-requirements.md#fr-out-002--summary-audio-file), [FR-OUT-004](03-functional-requirements.md#fr-out-004--approved-recap-email-delivery), [NFR-REL-002](04-non-functional-requirements.md#nfr-rel-002--bounded-retries-and-timeouts)
+- **Proposed verification** — Inject TTS failure and an email timeout after the stub records delivery.
+
 ## Editable Mermaid user-flow diagrams
 
 These diagrams show user-visible decisions and outcomes. The original assignment’s C4, sequence, database ER, and LangGraph diagrams remain architecture deliverables.
@@ -1217,6 +1272,21 @@ flowchart TD
     Stop --> Audience
 ```
 
+### Meeting outputs and delivery · UF-021
+
+```mermaid
+flowchart TD
+    Done["Processing complete"] --> Outputs["JSON transcript, summary, and MP3 summary audio"]
+    Outputs --> View["Authorized viewer reads, plays, or downloads"]
+    Outputs --> Propose["Reviewer proposes recap email"]
+    Propose --> Review{"Approver accepts exact content and recipients?"}
+    Review -->|Pending or rejected| Hold["No email sent"]
+    Review -->|Approved| Check{"Permissions and approval still valid?"}
+    Check -->|No| Block["Block and request renewed review"]
+    Check -->|Yes| Send["Send email once"]
+    Send -->|Uncertain outcome| Reconcile["Reconcile before safe retry"]
+```
+
 ## User flow coverage matrix
 
 | Flow | Journey | Source classification | Functional modules |
@@ -1241,6 +1311,7 @@ flowchart TD
 | [UF-018](#uf-018) | AI Team Representative in a native meeting — Removed | Extension | REP, AST |
 | [UF-019](#uf-019) | Standalone current task reporting — Removed | Extension | TSK, AST, REP, ANA |
 | [UF-020](#uf-020) | Revocation, role change, and expiry | Foundation and extension | ACL, WS, APR |
+| [UF-021](#uf-021) | Meeting outputs and delivery — Phase A | Original assignment with extension | OUT, APR |
 
 ## Edge case coverage matrix
 
@@ -1261,6 +1332,7 @@ flowchart TD
 | [EC-REC-007](#ec-rec-007) | Extension popup closes | [UF-006](#uf-006) |
 | [EC-REC-008](#ec-rec-008) | External bot admission delayed or denied | [UF-005](#uf-005) |
 | [EC-REC-009](#ec-rec-009) | Provider recording failure or duplicate event | [UF-005](#uf-005) |
+| [EC-REC-010](#ec-rec-010) | Meeting platform participant names missing, duplicated, or renamed | [UF-005](#uf-005), [UF-011](#uf-011) |
 | [EC-MED-001](#ec-med-001) | Unsupported or corrupt file | [UF-008](#uf-008), [UF-009](#uf-009) |
 | [EC-MED-002](#ec-med-002) | Interrupted upload | [UF-008](#uf-008) |
 | [EC-MED-003](#ec-med-003) | Multi-hour input | [UF-008](#uf-008), [UF-009](#uf-009) |
@@ -1303,6 +1375,8 @@ flowchart TD
 | [EC-APR-004](#ec-apr-004) | Permission revoked before execution | [UF-013](#uf-013), [UF-020](#uf-020) |
 | [EC-APR-005](#ec-apr-005) | Repeated execution requests | [UF-013](#uf-013) |
 | [EC-APR-006](#ec-apr-006) | External timeout with uncertain outcome | [UF-013](#uf-013) |
+| [EC-OUT-001](#ec-out-001) | Recap recipient without meeting access | [UF-021](#uf-021) |
+| [EC-OUT-002](#ec-out-002) | TTS or email provider failure | [UF-021](#uf-021) |
 
 ## Unresolved product, policy, and integration decisions
 

@@ -64,6 +64,17 @@ The system shall process multi-hour media within declared worker memory and prov
 - **Acceptance criteria** — An accepted multi-hour fixture completes without an out-of-memory exit or an oversized provider request. Record peak worker memory, transferred bytes, and elapsed time. Exercise QT-05 as a proposed fixture minimum.
 - **Verification method** — Instrumented upload and worker benchmark with long audio and video fixtures.
 
+### NFR-PERF-005 — Output readiness time
+
+The system shall measure and report the time from the end of a recording to the availability of the transcript file, summary, and summary audio.
+
+- **Rationale** — Users expect outputs soon after a meeting ends. Long media and TTS add delay.
+- **Related functional requirements** — `FR-CAP-004`, `FR-OUT-001`, `FR-OUT-002`
+- **Source classification** — Proposed Product Quality (added 2026-11-27)
+- **Proposed delivery priority** — Phase A, measured. No target is approved.
+- **Acceptance criteria** — Report median and maximum readiness time by recording length on the reference environment, separating provider import, speech processing, intelligence, and TTS stages.
+- **Verification method** — Timed fixture runs with stage timestamps.
+
 ## SCALE — Scalability
 
 ### NFR-SCALE-001 — Declared concurrent operating envelope
@@ -287,6 +298,17 @@ The system shall authorize shared voice content for all intended listeners befor
 - **Acceptance criteria** — Restricted evidence is absent from the model request and shared audio when a listener lacks access. Unknown or newly unauthorized audiences cause output to be withheld or stopped.
 - **Verification method** — Multi-participant test with simulated audience changes.
 
+### NFR-PRIV-006 — Recap email disclosure boundaries
+
+The system shall limit recap email content and recipients to what the approved disclosure policy allows, and keep protected outputs behind authorized links by default.
+
+- **Rationale** — Email leaves OnMeeting's access control.
+- **Related functional requirements** — `FR-OUT-004`, `FR-APR-001`, `FR-APR-003`
+- **Source classification** — Essential Foundation (added 2026-11-27)
+- **Proposed delivery priority** — Phase A
+- **Acceptance criteria** — The approver sees every recipient, including external addresses. Attachments are sent only if the policy allows them. Default emails contain sign-in links rather than files. Seeded secrets and storage paths never appear in emails.
+- **Verification method** — Mock email sender inspection and policy fixture tests.
+
 ## AIQ — AI Quality and Evaluation
 
 ### NFR-AIQ-001 — Representative evaluation set
@@ -402,6 +424,17 @@ The system shall verify freshness and permission scope of task data shown as cur
 - **Proposed delivery priority** — Required foundation
 - **Acceptance criteria** — A report reflects a known provider update once available through its authorized read path. If freshness cannot be established, the report discloses that or omits the data. Record source read and update times where available.
 - **Verification method** — Task-provider fixtures with updates and outage cases.
+
+### NFR-AIQ-011 — Summary audio fidelity
+
+The system shall verify that summary audio speaks the stored summary text and report intelligibility on a reviewed sample.
+
+- **Rationale** — The audio must not say something different from the reviewed text.
+- **Related functional requirements** — `FR-OUT-002`, `FR-INT-002`
+- **Source classification** — Proposed Product Quality (added 2026-11-27)
+- **Proposed delivery priority** — Phase A, measured. No target is approved.
+- **Acceptance criteria** — For a sample of summaries in the supported languages, transcribe the generated audio and report the word error rate against the stored text, plus a human intelligibility rating. Report languages where quality is insufficient.
+- **Verification method** — Automated round-trip check on fixtures and a human-reviewed sample.
 
 ## CONS — Data Consistency
 

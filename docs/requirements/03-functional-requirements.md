@@ -288,6 +288,16 @@ The system shall route recordings from all five capture methods into the same me
 
 **Acceptance criteria** — A successful fixture from each capture method produces a recording entry with its source, authorized workspace, processing state, and access to processed artifacts when ready.
 
+### FR-CAP-008 — Recording bot disclosure
+
+**Actor** — Authorized recording requester and meeting participants
+**Source** — OnMeeting Extension (added 2026-11-27, ADR-0007)
+**Priority** — Phase A
+
+The system shall make the meeting bot visibly identifiable as a recorder by using an approved bot display name and, where the platform and provider support it, an approved chat notice. It shall also show capture status to the requester.
+
+**Acceptance criteria** — A bot joins with the configured disclosed name. Where supported, the configured recording notice is posted once after joining. A platform recording-permission denial is shown to the requester as an actionable state. The consent policy (DEC-005) decides whether a missing notice blocks recording.
+
 ## MED — Media Processing
 
 ### FR-MED-001 — Media validation and audio preparation
@@ -376,6 +386,8 @@ The system shall separate speaker turns, attach labels to transcript segments, a
 
 ### FR-SPK-002 — Voice enrollment and matching
 
+> **Updated (2026-11-27).** Enrollment stays mandatory as a capability. For bot-captured meetings it is optional, because platform participant names can serve as unverified labels (`FR-SPK-004`).
+
 **Actor** — Enrolling user and authorized matching service  
 **Source** — Original Assignment (§§ 1, 2.2, 5)  
 **Priority** — Mandatory baseline
@@ -393,6 +405,25 @@ The system shall offer optional voice enrollment, check sample duration and clip
 The system shall allow manual speaker rename and merge and propagate changes to transcript labels and search metadata.
 
 **Acceptance criteria** — After renaming or merging speakers, affected transcript segments display the revised label and search by speaker reflects the change once processing completes.
+
+### FR-SPK-004 — Meeting platform participant labels
+
+**Actor** — Authorized meeting reviewer and processing service
+**Source** — OnMeeting Extension (added 2026-11-27, ADR-0007)
+**Priority** — Phase A
+
+For bot-captured meetings, the system shall offer the meeting platform's participant display names as **unverified** speaker labels, combined with its own diarization. Voice enrollment remains optional for these meetings.
+
+**Acceptance criteria** — Labels taken from platform names are marked with their source. A reviewer can rename or merge them like any other label (`FR-SPK-003`). When names are missing, ambiguous, or cannot be aligned with diarized turns, the generic diarization labels are kept. Upload and live microphone recordings use diarization and optional enrollment only.
+
+**Verified provider facts (Attendee, 2026-11-27).**
+- `GET /api/v1/bots/{id}/participants` returns `id`, `name`, `uuid`, `user_uuid`, and `is_host` per participant.
+- `participant_events` include speech start and stop.
+- `websocket_settings.per_participant_audio` streams separate real-time audio per participant, tagged with `participant_uuid`. Platform coverage is not documented.
+- The saved recording (`mp4` or `mp3`) is a mixed file.
+- Attendee's own transcript utterances carry `speaker_name`, but only when Attendee-side transcription is enabled, which sends audio to that transcription provider.
+
+Alignment quality of names with diarized turns is unverified and must be measured.
 
 ## TRN — Transcript Workspace
 
@@ -733,6 +764,55 @@ The system shall persist approval pauses and decisions across server and worker 
 The system shall allow permitted corrections to proposals, bind approval to the exact action, target, and recipients, and revalidate permissions and prevent duplicate execution.
 
 **Acceptance criteria** — An edit after approval requires approval of the changed action. Revocation before execution blocks it. Repeated execution requests or retries of the same approved action create at most one external effect.
+
+## OUT — Meeting Outputs and Delivery
+
+Added on 2026-11-27 ([ADR-0007](../adr/0007-phase-a-scope-refocus.md), [ADR-0008](../adr/0008-meeting-output-files.md), [ADR-0009](../adr/0009-output-delivery.md)).
+
+### FR-OUT-001 — Transcript file
+
+**Actor** — Authorized meeting reviewer
+**Source** — OnMeeting Extension
+**Priority** — Phase A
+
+The system shall produce a JSON transcript file for each transcript revision. It contains meeting metadata, the speaker list with each label's source, and ordered segments with start time, end time, speaker, and text.
+
+**Acceptance criteria** — A processed fixture produces a JSON file that validates against the documented schema and matches the displayed transcript. After a transcript correction, a new file is produced for the new revision, and the earlier file remains traceable to its revision.
+
+### FR-OUT-002 — Summary audio file
+
+**Actor** — Authorized meeting reviewer and processing service
+**Source** — OnMeeting Extension
+**Priority** — Phase A
+
+The system shall synthesize an MP3 audio version of the meeting summary from the stored summary text, using text-to-speech through the AI provider gateway, and keep the spoken text with the audio.
+
+**Acceptance criteria** — A processed fixture produces an MP3 whose source text is stored and displayed. Unverified findings are not read out as confirmed. The audio is labeled as AI-generated. When the summary changes, a new audio file is produced. A TTS failure is shown with a retry option and does not block the transcript or text summary.
+
+### FR-OUT-003 — In-platform output access
+
+**Actor** — Authorized meeting viewer
+**Source** — OnMeeting Extension
+**Priority** — Phase A
+
+The system shall show the speaker-labeled transcript, summary, findings, and summary audio player on the meeting page, and allow authorized download of the transcript file and summary audio.
+
+**Acceptance criteria** — An authorized viewer can read, play, and download the outputs. A user without meeting access receives no content, file, or link. Download links are short-lived and expose no storage path or credential.
+
+### FR-OUT-004 — Approved recap email delivery
+
+**Actor** — Authorized requester and designated approver
+**Source** — Original Assignment (§ 2.3, "sending recap summaries") with OnMeeting extension. Supersedes `FR-TSK-003`.
+**Priority** — Phase A (mandatory approval behavior)
+
+The system shall send a recap email containing the summary, verified decisions, and verified action items, with links to the meeting outputs, only after a designated human approves the exact content and recipients.
+
+**Acceptance criteria**
+- A pending or rejected recap sends nothing.
+- An approved recap is sent once to the approved recipients, even under retries or restarts.
+- Editing content or recipients after approval requires a new approval.
+- Recipients without meeting access receive no protected content beyond what the approved disclosure policy allows.
+- Links require sign-in by default.
 
 ## ANA — Analytics and Reporting
 
