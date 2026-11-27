@@ -4,6 +4,7 @@
 - **Date** — 2026-11-27
 - **Supersedes** — The Recall.ai decision in [ADR-0003](0003-livekit-plane-and-recall-integrations.md), item 3. Recall.ai becomes an alternative provider. The LiveKit decision in ADR-0003 is unchanged.
 - **Scope** — External meeting participation and recording (`FR-CAP-004`). Native meetings remain on LiveKit.
+- **Amended (2026-11-27)** — [ADR-0007](0007-phase-a-scope-refocus.md) makes Attendee capture the **Phase A core flow**, moving it from P2 to P0. LiveKit native meetings move to Phase B. Practical validation (DEC-006) and the license review are now on the critical path.
 
 Provider facts come from official repositories and documentation accessed on 2026-11-27. Nothing was installed or run. Capabilities documented by a provider may differ by meeting platform, platform account settings, and deployment mode. Each capability counts as validated only after the checks listed in [Attendee meeting bot integration](../architecture/03-attendee-meeting-bot-integration.md) § 12.
 

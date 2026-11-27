@@ -3,6 +3,7 @@
 - **Status** — Accepted (architecture direction from the developer). Partially superseded: the Plane decision (item 2) is replaced by [ADR-0004](0004-native-tasks-module.md), and the Recall.ai decision (item 3) is replaced by [ADR-0006](0006-attendee-meeting-bot-provider.md), which makes Attendee the primary meeting bot provider. The Recall.ai facts below are kept as a historical comparison, and Recall.ai remains an alternative provider. The LiveKit decision remains in force.
 - **Date** — 2026-11-27
 - **Scope** — Native meetings, task management, and external meeting capture integrations
+- **Amended (2026-11-27)** — [ADR-0007](0007-phase-a-scope-refocus.md) moves native LiveKit meetings to **Phase B**. The LiveKit direction stays the plan for Phase B, but it is not part of the Phase A delivery.
 
 Provider facts below come from official documentation accessed on 2026-11-27. They were not verified by running the products. Items marked **proposed** need Phase 2 review.
 
