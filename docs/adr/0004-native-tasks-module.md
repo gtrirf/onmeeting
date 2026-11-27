@@ -1,6 +1,6 @@
 # ADR-0004: Native Tasks Module Instead of Plane
 
-- **Status** — Accepted (developer decision)
+- **Status** — **Superseded by [ADR-0007](0007-phase-a-scope-refocus.md) (2026-11-27).** The Tasks module is removed. Task-board dispatch is replaced by approved recap email ([ADR-0009](0009-output-delivery.md)). This record is kept for history.
 - **Date** — 2026-11-27
 - **Supersedes** — The Plane decision in [ADR-0003](0003-livekit-plane-and-recall-integrations.md), item 2. The LiveKit decision in ADR-0003 remains in force. The Recall.ai decision was later superseded by [ADR-0006](0006-attendee-meeting-bot-provider.md).
 - **Scope** — Personal and team task management, project organization, and approved action item dispatch

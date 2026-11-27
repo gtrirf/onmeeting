@@ -239,6 +239,8 @@ The system shall apply the approved recording consent rules consistently across 
 
 ### NFR-PRIV-002 — Voice profiles and private personal tasks
 
+> **Partially removed (2026-11-27).** The personal-task part is removed with the Tasks module ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The voice profile protection remains in force.
+
 The system shall restrict voice profiles to their authorized use and exclude personal tasks from team outputs and derived aggregates.
 
 - **Rationale** — Biometric data and private tasks must remain private.
@@ -384,6 +386,8 @@ The system shall measure and report voice turn latency on representative answera
 
 ### NFR-AIQ-010 — Task report freshness
 
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 The system shall verify freshness and permission scope of task data shown as current.
 
 - **Rationale** — Indexed or cached task status can mislead users.
@@ -407,6 +411,8 @@ The system shall ensure retries and reprocessing do not duplicate effective tran
 - **Verification method** — Concurrency and restart tests.
 
 ### NFR-CONS-002 — Revision and freshness consistency
+
+> **Partially removed (2026-11-27).** Task freshness is removed with the Tasks module ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Consistency of search metadata, citations, finding status, and output files with source revisions remains in force.
 
 The system shall keep search metadata, citations, finding status, and task freshness consistent with source revisions.
 
@@ -562,6 +568,8 @@ The system shall validate media ownership, supported events, and destination wor
 - **Verification method** — Contract tests plus documented real integration checks.
 
 ### NFR-INT-002 — Task and AI provider boundaries
+
+> **Partially removed (2026-11-27).** Task providers are removed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The AI provider boundary remains in force and also applies to the email provider ([ADR-0009](../adr/0009-output-delivery.md)).
 
 The system shall isolate task and AI providers behind documented inputs, outputs, error semantics, and authorization boundaries.
 

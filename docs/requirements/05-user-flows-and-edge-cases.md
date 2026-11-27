@@ -233,6 +233,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 ### UF-014
 
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 **Personal and team task management** — Organize and update tasks in their correct workspace and project.
 
 - **Primary actor** — Account holder or permitted contributor
@@ -317,6 +319,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Non-functional requirements** — [NFR-SEC-006](04-non-functional-requirements.md#nfr-sec-006--ai-tool-authorization-and-injection-resistance), [NFR-PRIV-005](04-non-functional-requirements.md#nfr-priv-005--shared-voice-audience-privacy), [NFR-AIQ-010](04-non-functional-requirements.md#nfr-aiq-010--task-report-freshness)
 
 ### UF-019
+
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **Standalone current task reporting** — Provide permission-aware text or voice progress reports without requiring a meeting.
 
@@ -810,6 +814,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 #### EC-TSK-001
 
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability. Leaving an extracted action item's owner unspecified or tentative is still required by `FR-INT-001` and `FR-INT-002`.
+
 **Condition** — Missing or ambiguous owner
 
 - **Expected behavior** — Leave ownership unspecified or tentative.
@@ -821,6 +827,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Proposed verification** — Extract a task that mentions several possible owners.
 
 #### EC-TSK-002
+
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability. Never inventing an extracted deadline is still required by `FR-INT-003`.
 
 **Condition** — Missing deadline
 
@@ -834,6 +842,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 #### EC-TSK-003
 
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 **Condition** — Stale task status
 
 - **Expected behavior** — Label as stale or omit from current reporting.
@@ -845,6 +855,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Proposed verification** — Change status after indexing and force a stale read.
 
 #### EC-TSK-004
+
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **Condition** — Task provider unavailable
 
@@ -858,6 +870,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 
 #### EC-TSK-005
 
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 **Condition** — Unauthorized private task query
 
 - **Expected behavior** — Deny access and exclude private tasks from team aggregation.
@@ -869,6 +883,8 @@ Use the [original assignment](original-task.md), [product vision](01-product-vis
 - **Proposed verification** — Ask for a team report containing another user’s private task.
 
 #### EC-TSK-006
+
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **Condition** — Task and meeting evidence conflict
 

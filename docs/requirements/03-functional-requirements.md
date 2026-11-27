@@ -448,6 +448,8 @@ The system shall extract and cite deadlines explicitly supported by meeting evid
 
 ### FR-TSK-001 — Personal and team task boundaries
 
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+
 **Actor** — Account holder or authorized team contributor  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -457,6 +459,8 @@ The system shall allow authorized users to create, edit, and archive or delete p
 **Acceptance criteria** — An authorized user can create, edit, and archive or delete as permitted. Read-only users cannot change tasks. Personal tasks remain private and excluded from team reports. Team tasks are limited to authorized workspaces and projects.
 
 ### FR-TSK-002 — Task details and collaboration
+
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **Actor** — Authorized task editor or assignee  
 **Source** — OnMeeting Extension  
@@ -468,6 +472,8 @@ The system shall support assignment, status, priority, deadlines, comments, and 
 
 ### FR-TSK-003 — Approved action item dispatch
 
+> **Superseded by `FR-OUT-004` (2026-11-27).** Verified action items are delivered in an approved recap email instead of being dispatched to a task board ([ADR-0007](../adr/0007-phase-a-scope-refocus.md), [ADR-0009](../adr/0009-output-delivery.md)). The original assignment's approval requirement for side-effect actions (§2.3) is satisfied by `FR-OUT-004` together with `FR-APR-001`–`FR-APR-003`. Action-item extraction and verification stay under `FR-INT-001` and `FR-INT-002`.
+
 **Actor** — Authorized meeting reviewer and designated approver  
 **Source** — Original Assignment (§§ 1, 2.3)  
 **Priority** — Mandatory baseline
@@ -477,6 +483,8 @@ The system shall submit verified meeting action items for approval before dispat
 **Acceptance criteria** — Pending and rejected action items create no external task. An approved action item is sent to the approved destination, and the result is linked to the original action item.
 
 ### FR-TSK-004 — Task integration and conversion
+
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **Actor** — Authorized task contributor and designated approver  
 **Source** — OnMeeting Extension  
@@ -488,6 +496,8 @@ The system shall support converting approved meeting action items into authorize
 
 ### FR-TSK-005 — Project organization and task views
 
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability. Project organization for meetings and documents stays under workspace and resource authorization.
+
 **Actor** — Authorized project manager or task viewer  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed Medium
@@ -497,6 +507,8 @@ The system shall support authorized project creation and organization, task pres
 **Acceptance criteria** — A user granted project creation can create a project and organize permitted tasks within it. An authorized viewer can apply individual and combined filters in the supported view. Results omit tasks outside the viewer's scope.
 
 ### FR-TSK-006 — Unavailable or stale task data
+
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **Actor** — Authorized task viewer or report requester  
 **Source** — OnMeeting Extension  
@@ -604,6 +616,8 @@ The system shall allow users to select the meeting or workspace scope of assista
 
 ### FR-AST-004 — Current task queries and backend tool authorization
 
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability. Backend authorization of every assistant tool call remains required under `NFR-SEC-006`.
+
 **Actor** — Authorized user and scoped AI service principal  
 **Source** — OnMeeting Extension  
 **Priority** — Proposed High
@@ -709,6 +723,8 @@ The system shall show meeting and speaker participation statistics for authorize
 **Acceptance criteria** — A known fixture produces the expected meeting duration and speaker participation according to the agreed definitions. Speaker label changes propagate to the view, and inaccessible meetings do not contribute.
 
 ### FR-ANA-002 — Task progress and overdue work
+
+> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
 
 **Actor** — Authorized task or project viewer  
 **Source** — OnMeeting Extension  
