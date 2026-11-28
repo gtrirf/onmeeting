@@ -17,7 +17,7 @@ Domain code calls a **port**, which is a small interface for one capability. A r
 | `StreamingTranscriber` | Live captions, voice Q&A | Real-time | Company streaming API, or local streaming setup |
 | `Diarizer` | Media processing | Batch | Local pyannote, or a company API |
 | `SpeakerEmbedder` | Enrollment and matching | Batch | Local WeSpeaker, SpeechBrain, or pyannote embedding |
-| `SpeechSynthesizer` | Summary audio (Phase A). Voice answers and the meeting agent are deferred or Phase B. | Batch (summary audio), real-time later | Local Kokoro or Piper, or a company API (DEC-015) |
+| `SpeechSynthesizer` | Summary audio and reading assistant answers aloud (Phase A, company-provided API, DEC-015). Live voice answers and the meeting agent are deferred or Phase B. | Batch (summary audio), real-time later | Local Kokoro or Piper, or a company API (DEC-015) |
 | `VoiceActivityDetector` | Segmentation, endpointing | Both | Local Silero or WebRTC VAD |
 
 Each port defines the following:

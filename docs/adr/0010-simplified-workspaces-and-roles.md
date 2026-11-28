@@ -26,7 +26,7 @@ Most of that complexity no longer has a purpose. The original assignment still r
    - **Member** records, uploads, sends bots, reviews, asks questions, and proposes recaps.
    - A user can be an Owner in one workspace and a Member in another.
 3. **Project is a label, not a permission scope.** Meetings and documents can carry a project or tag label for filtering and search. Access is decided only by workspace membership and role.
-4. **Approval.** A recap email is approved by the meeting's requester in a single-member workspace, or by an Owner of a shared workspace. Exact rules remain under DEC-008.
+4. **Approval.** Only a workspace **Owner** approves recap emails, in every workspace (decided 2026-11-28, DEC-008). In a single-member workspace, the creator is the Owner.
 5. **Removed or deferred roles.**
    - **Admin** is removed: the Owner covers it.
    - **Project Manager** is removed: there is no project scope.

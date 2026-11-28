@@ -40,7 +40,7 @@ flowchart TB
 | Role | Can do | Cannot do |
 | --- | --- | --- |
 | **Owner** | Everything a Member can. Also: rename and delete the workspace, invite and remove members, change roles, and approve recap emails. | — |
-| **Member** | Send the meeting bot, record from the microphone, upload files and documents, review and correct transcripts and speakers, download outputs, ask cited questions, propose recap emails. | Manage members or the workspace. Approve recaps in a shared workspace, unless the approval policy (DEC-008) allows it. |
+| **Member** | Send the meeting bot, record from the microphone, upload files and documents, review and correct transcripts and speakers, download outputs, ask cited questions, propose recap emails. | Manage members or the workspace. Approve recap emails: only an Owner approves (DEC-008). |
 
 Governance rules:
 - Every workspace keeps at least one Owner.
@@ -106,6 +106,6 @@ The assistant is a scoped service identity with no privileges of its own.
 | --- | --- |
 | DEC-003 | Account verification and recovery, session and invitation expiry, ownership transfer, and workspace deletion. |
 | DEC-005 | Consent, retention, and deletion across capture sources and voice enrollment. |
-| DEC-008 | Who approves recap emails: the requester in a single-member workspace, an Owner in a shared one, and whether requester and approver must differ. |
+| DEC-008 | Resolved 2026-11-28: only a workspace Owner approves recap emails. Other sensitive-action rules stay open. |
 
 [Original assignment](original-task.md), [product vision](01-product-vision.md), [repository instructions](../../AGENTS.md).

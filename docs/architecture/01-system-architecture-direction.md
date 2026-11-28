@@ -155,7 +155,7 @@ The following should remain in the monolith unless a strong reason appears: iden
 Open items:
 
 - Whether `api` and `realtime` start combined or separate (DEC-011).
-- Object storage product, since MinIO's distribution changed ([ADR-0005](../adr/0005-core-technology-stack.md)).
+- MinIO image source and pinned version ([ADR-0005](../adr/0005-core-technology-stack.md): MinIO decided 2026-11-28).
 - The LiveKit Egress TLS path to local MinIO (DEC-006).
 - Hardware and GPU availability (DEC-011).
 - Whether the meeting agent uses LiveKit Agents or a custom participant (DEC-002).

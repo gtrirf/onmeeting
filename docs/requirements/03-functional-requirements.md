@@ -711,6 +711,16 @@ The system shall ground factual answers in authorized citations and communicate 
 
 **Acceptance criteria** — A supported question returns an answer with clickable evidence. With insufficient or conflicting evidence, the answer identifies the gap and does not state the unsupported conclusion as fact.
 
+### FR-AST-007 — Read answers aloud
+
+**Actor** — Authorized assistant user
+**Source** — Original Assignment (§ 2.4, text-to-speech part) with OnMeeting extension. Added 2026-11-28.
+**Priority** — P0
+
+The system shall let the user play any assistant answer as synthesized speech with a "listen" control at the end of the message. It uses the same TTS provider as the summary audio.
+
+**Acceptance criteria** — Every text answer, including an "insufficient evidence" answer, offers a listen control. Playback speaks exactly the displayed answer text and is labeled as AI-generated speech. A TTS failure leaves the text answer intact and shows a retry option. Speaking a question and barge-in remain deferred (DEC-016).
+
 ## REP — AI Team Representative
 
 ### FR-REP-001 — Native meeting voice participation
@@ -817,13 +827,14 @@ The system shall show the speaker-labeled transcript, summary, findings, and sum
 
 ### FR-OUT-004 — Approved recap email delivery
 
-**Actor** — Authorized requester and designated approver
+**Actor** — Authorized requester and a workspace Owner as approver (DEC-008, 2026-11-28)
 **Source** — Original Assignment (§ 2.3, "sending recap summaries") with OnMeeting extension. Supersedes `FR-TSK-003`.
 **Priority** — Phase A (mandatory approval behavior)
 
 The system shall send a recap email containing the summary, verified decisions, and verified action items, with links to the meeting outputs, only after a designated human approves the exact content and recipients.
 
 **Acceptance criteria**
+- Only a workspace Owner can approve. A Member's approval attempt is denied.
 - A pending or rejected recap sends nothing.
 - An approved recap is sent once to the approved recipients, even under retries or restarts.
 - Editing content or recipients after approval requires a new approval.

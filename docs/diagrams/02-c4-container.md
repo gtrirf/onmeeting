@@ -12,7 +12,7 @@ flowchart TB
         rt["<b>Realtime Gateway</b><br/>Live mic + chat WebSockets"]
         db[("<b>PostgreSQL</b><br/>+ pgvector")]
         redis[("<b>Redis</b><br/>Job queue")]
-        s3[("<b>Object Storage</b><br/>Media and files")]
+        s3[("<b>MinIO</b><br/>Media and files")]
         mw["<b>Media Worker</b><br/>STT, speakers"]
         aw["<b>AI Worker</b><br/>Summary, files, RAG"]
         iw["<b>Integration Worker</b><br/>Bots, recap email"]
@@ -63,7 +63,7 @@ flowchart TB
 | Realtime Gateway | FastAPI WebSockets | Live microphone recording, text chat |
 | PostgreSQL | PostgreSQL + pgvector | All records, search vectors, LangGraph checkpoints |
 | Redis | Redis | Job queue for Celery |
-| Object Storage | S3-compatible (product open) | Recordings, documents, output files |
+| Object Storage | MinIO (S3-compatible) | Recordings, documents, output files |
 | Media Worker | Celery, FFmpeg | Audio preparation, STT, speakers, timestamps |
 | AI Worker | Celery, LangGraph | Summary and verification, JSON and MP3 files, RAG indexing |
 | Integration Worker | Celery, HTTPX | Attendee bots, approval and recap email |
