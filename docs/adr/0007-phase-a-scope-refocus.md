@@ -32,7 +32,7 @@ After a mentor review, the developer narrowed OnMeeting to one platform built ar
 | Action-item and decision extraction with quote verification | Keep (P0) | original-task §2.3, §6 |
 | Human approval before side effects | Keep (P0). Approved recap email replaces task-board dispatch. | original-task §2.3 |
 | Cross-meeting and document RAG with cited **text** Q&A | Keep (P0) | original-task §2.4 |
-| **Live voice Q&A (WebSocket STT and TTS with barge-in)** | **Deferred.** Deviation from original-task §2.4 and §8.6. Written mentor approval pending (DEC-016). | original-task §2.4 |
+| **Live voice Q&A (WebSocket STT and TTS with barge-in)** | **Deferred**, then **removed from the current scope on 2026-11-28** (DEC-016 closed). This is a recorded deviation from original-task §2.4 and §8.6. Reading answers aloud (`FR-AST-007`) keeps the TTS part. | original-task §2.4 |
 
 ### Phase B — later, decided separately
 

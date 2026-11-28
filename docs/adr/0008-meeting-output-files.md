@@ -38,7 +38,7 @@ Both must be reproducible from a specific transcript revision and finding set, a
 - **Positive.** JSON keeps all speaker and timing data, can be validated, and can be converted to other formats later. MP3 plays everywhere and suits email links.
 - **Negative.** JSON is not comfortable for people to read as a file. The platform shows the readable transcript. A TXT or DOCX export can be added later without changing this decision.
 - **Open.**
-  - TTS provider: the company's own self-hosted AI server, reached through an internal endpoint with an API key (decided 2026-11-28, DEC-015). The key stays in environment configuration only. Still open: voice, supported languages, and Uzbek quality.
+  - TTS provider: the company's own self-hosted AI server, reached through an internal endpoint with an API key (decided 2026-11-28, DEC-015). The key stays in environment configuration only. Required languages: Uzbek, Russian, and English, all supported by the company server (confirmed 2026-11-28). Still open: voice choice and measured quality per language.
   - The same TTS also reads assistant answers aloud (`FR-AST-007`).
   - Maximum summary length for audio.
 

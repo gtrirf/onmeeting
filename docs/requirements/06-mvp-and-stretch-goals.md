@@ -27,7 +27,7 @@ Sources include the [original assignment](original-task.md), [product vision](01
 | **P0 — Phase A core and mandatory baseline** | Deliver first. Preserve the original assignment except for recorded, approved deviations. | Authentication and workspace isolation. **Attendee meeting bot capture** with disclosure, lifecycle, signed webhooks, and import. Browser microphone capture over WebSocket with recovery and streaming partials. Upload of all required audio and video formats. Original media preservation, multi-hour processing, and alignment. Diarization, optional enrollment, platform participant labels, editable speaker labels and transcripts, synchronized playback. LangGraph meeting intelligence with quote and semantic verification. Durable human approval and idempotent processing. **JSON transcript file, MP3 summary audio, in-platform delivery, and approved recap email.** Document ingestion, hybrid retrieval with reranking and filters, clickable citations, and cited **text** Q&A. Security and privacy. The design pack, automated tests, evaluation, README and demo, and reproducible containerized deployment. |
 | **P1 — Phase A supporting extensions** | After the first P0 vertical slice. | Invitations and ownership safeguards, deadline extraction, document source management, query scope, and private conversation history. (Workspace creation became P0, the project scope was removed, and guests moved to Phase B on 2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md).) |
 | **P2 — Phase B** | Decided after Phase A is finished and reviewed. | Native LiveKit audio and video meetings and recording, and the AI meeting agent in native rooms. |
-| **Deferred — deviation pending mentor approval** | Not scheduled until written mentor approval is recorded (DEC-016). | Live voice Q&A (WebSocket STT and TTS with barge-in) and its voice latency evaluation. This deviates from original-task §2.4, §6, and §8.6. |
+| **Removed from current scope (2026-11-28)** | Not planned for now (DEC-016 closed). | Live voice Q&A (WebSocket STT and TTS with barge-in) and its voice latency evaluation. Recorded deviation from original-task §2.4, §6, and §8.6. Reading answers aloud (`FR-AST-007`) keeps the TTS part. |
 | **Removed (2026-11-27)** | Not delivered. IDs are kept for traceability. | Tasks module and task-board dispatch (superseded by approved recap email), task reporting, Chrome extension, AI representation of absent members, analytics. |
 | **P3 — Optional Stretch Goals** | Consider only after required delivery is secure and supported by evidence. | See the source split below. |
 
@@ -66,11 +66,11 @@ Each row uses the upstream source classification. FR dependencies identify prere
 
 The four additional P0 FRs cover integration authorization for baseline providers, capture consent and status, consistency of edited evidence, and safe approval execution. Combined NFRs such as voice-profile and personal-task privacy apply first to the baseline portion. Bot webhook verification is a P0 condition of the Phase A capture flow. Shared native voice audience controls become a condition of Phase B if spoken answers return there. Real-provider acceptance is a P0 release rule where P0 uses real providers, and applies again to any included P1 or P2 provider. Proposed P0 measurements and quality targets retain their provisional thresholds.
 
-| Catalog | P0 | P1 | P2 (Phase B) | Deferred | Removed or superseded | Total |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| FR | 46 | 6 | 6 | 1 | 16 | 75 |
-| NFR | 42 | 8 | 1 | 1 | 1 | 53 |
-| **Total** | **88** | **14** | **7** | **2** | **17** | **128** |
+| Catalog | P0 | P1 | P2 (Phase B) | Removed or superseded | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FR | 46 | 6 | 6 | 17 | 75 |
+| NFR | 42 | 8 | 1 | 2 | 53 |
+| **Total** | **88** | **14** | **7** | **19** | **128** |
 
 P3 items are proposals without existing catalog IDs. `FR-AST-001` counts as P0 because its text part is in scope.
 
@@ -133,8 +133,8 @@ P3 items are proposals without existing catalog IDs. `FR-AST-001` counts as P0 b
 | `FR-RAG-002` | Original Assignment | P0 | RAG — Metadata filtering | `FR-RAG-001`, `FR-SPK-003` | Individual and combined filter fixture tests |
 | `FR-RAG-003` | Original Assignment | P0 | RAG — Authorization-aware retrieval | `FR-ACL-001`, `FR-ACL-005` | High-ranking inaccessible source and revoked grant tests |
 | `FR-RAG-004` | Original Assignment | P0 | RAG — Clickable citations | `FR-RAG-001`, `FR-TRN-001` | Authorized clip and document link navigation tests |
-| `FR-AST-001` | Original Assignment | P0 text / Deferred voice | AST — Cross-meeting text and live voice Q&A | `FR-RAG-004`, `FR-AST-006` | Standalone text and voice Q&A walkthrough |
-| `FR-AST-002` | Original Assignment | Deferred (DEC-016) | AST — Voice interruption | `FR-AST-001` | Audio-loopback interruption test |
+| `FR-AST-001` | Original Assignment | P0 text / Removed voice | AST — Cross-meeting text and live voice Q&A | `FR-RAG-004`, `FR-AST-006` | Standalone text and voice Q&A walkthrough |
+| `FR-AST-002` | Original Assignment | Removed (DEC-016 closed) | AST — Voice interruption | `FR-AST-001` | Audio-loopback interruption test |
 | `FR-AST-003` | OnMeeting Extension | P1 | AST — Meeting and workspace query scope | `FR-AST-001`, `FR-ACL-002` | Meeting and workspace scope isolation tests |
 | `FR-AST-004` | OnMeeting Extension | Removed | AST — Current task queries and backend tool authorization | `FR-TSK-006`, `FR-ACL-006` | Current-task, private-task, and tool-authorization tests |
 | `FR-AST-005` | OnMeeting Extension | P1 | AST — Private conversation history | `FR-AST-001`, `FR-ACL-005` | Private history access and revocation tests |
@@ -191,7 +191,7 @@ P3 items are proposals without existing catalog IDs. `FR-AST-001` counts as P0 b
 | `NFR-AIQ-006` | Original Assignment | P0 | AIQ — Quote and semantic evidence verification | `FR-INT-001`, `FR-INT-002` | Verification workflow tests and human evidence audit. |
 | `NFR-AIQ-007` | Original Assignment | P0 | AIQ — Retrieval quality with and without reranking | `FR-RAG-001`, `FR-RAG-002`, `FR-RAG-003` | Repeatable retrieval benchmark. |
 | `NFR-AIQ-008` | Original Assignment | P0 | AIQ — Answer grounding, citations, and uncertainty | `FR-RAG-004`, `FR-AST-001`, `FR-AST-006` | Human rubric review plus citation navigation tests. |
-| `NFR-AIQ-009` | Original Assignment | Deferred (DEC-016) | AIQ — Voice latency evaluation | `FR-AST-001`, `FR-AST-002` | Instrumented audio loopback benchmark. |
+| `NFR-AIQ-009` | Original Assignment | Removed (DEC-016 closed) | AIQ — Voice latency evaluation | `FR-AST-001`, `FR-AST-002` | Instrumented audio loopback benchmark. |
 | `NFR-AIQ-010` | Essential Foundation | Removed | AIQ — Task report freshness | `FR-TSK-006`, `FR-AST-004`, `FR-REP-002`, `FR-ANA-002` (extension workload) | Task-provider fixtures with updates and outage cases. |
 | `NFR-AIQ-011` | Proposed Product Quality | P0 (measured) | AIQ — Summary audio fidelity | `FR-OUT-002`, `FR-INT-002` | Automated round-trip check and human-reviewed sample. |
 | `NFR-CONS-001` | Original Assignment | P0 | CONS — Idempotent media and transcript processing | `FR-MED-004`, `FR-STT-003` | Concurrency and restart tests. |
@@ -253,7 +253,7 @@ Use local fixtures and provider mocks for repeatable tests: a mock meeting bot p
 | Hardware and long-recording load | Benchmark on the reference environment. Limit worker concurrency and process bounded segments, preserve originals, and test retries and timestamp reconstruction using the proposed long fixture. Defer higher-capacity targets pending evidence. |
 | Speech and speaker quality | Test representative accents, noise, and overlaps with reviewed annotations. Preserve unknown labels, editable attribution, and uncertainty. Avoid presenting a provisional matching threshold as approved. |
 | Real-time voice latency | Deferred with live voice Q&A (DEC-016). Live microphone partial transcripts (QT-02) are still measured. |
-| Scope deviation from the original assignment | Deferring live voice Q&A deviates from original-task §2.4, §6, and §8.6. Obtain written mentor approval (DEC-016). If it is refused, reschedule voice Q&A as P0. |
+| Scope deviation from the original assignment | Removing live voice Q&A from the current scope deviates from original-task §2.4, §6, and §8.6. Explain it in the defense: the TTS part remains (`FR-AST-007`), and voice input can be added later. |
 | Email delivery | Use a mock sender for tests. Decide the provider, sender domain, recipient policy, and attachment policy (DEC-014) before real sending. |
 | Summary audio quality | Measure TTS intelligibility in the supported languages (`NFR-AIQ-011`). Uzbek quality is unverified (DEC-015). Keep the text summary as the primary output. |
 | Integration complexity | Probe permissions, lifecycle signals, track support, and reconciliation with small fixtures and provider exercises. Use thin adapters. |
@@ -273,7 +273,7 @@ Use local fixtures and provider mocks for repeatable tests: a mock meeting bot p
 | Approved recap email | P0 | Propose a recap, show the durable pending state across a restart, approve the exact content and recipients, and show exactly one email in the mock sender. |
 | Standalone cited text Q&A | P0 | Ask a cross-meeting and document question in text. Open the citation and show an uncertainty response where evidence is insufficient. |
 | Permission enforcement | P0 | Contrast permitted and denied users, and show revoked access and a blocked email. |
-| Live voice Q&A | Deferred (DEC-016) | Shown only if the deviation is not approved and voice is rescheduled. |
+| Live voice Q&A | Removed from current scope | Not part of the demo. Answers can be played aloud instead (`FR-AST-007`). |
 | Native LiveKit meeting | P2 (Phase B) | Not part of the Phase A demo. |
 | Evaluation results | P0 | Present actual corpus size, measured scores and latencies, security and retry test outcomes, and known limitations. Compare with proposed targets as applicable. |
 
@@ -298,9 +298,9 @@ The future task names are proposed planning labels. Blocking status applies to t
 | DEC-011 | Establish hardware and load envelope, availability, queue and worker limits, timeout and retry policy, upload limits, latency and alignment targets, telemetry granularity, and any approved spend or token budget. | FR-MED-002, FR-MED-004, NFR-SCALE-001, NFR-SCALE-002, NFR-COST-001, NFR-COST-002 | Performance, reliability, and cost benchmarking | Capacity claims and evaluation; safe defaults needed for processing | Reference environment before pipeline benchmarks and review before delivery |
 | DEC-012 | Set backup scope and rotation, integrity-check cadence, restore ownership, RPO, RTO, and deletion treatment for backup copies. | NFR-DUR-001, NFR-DUR-003, NFR-PRIV-004 | Storage durability and recovery design | Restore evaluation and applicable deployment decisions | Before backup acceptance |
 | DEC-013 | Confirm the real-provider acceptance environment, test-data permissions, credentials, demonstration scope, and support for the required local stack. Includes the Attendee Elastic License 2.0 review. **License part resolved for this project's scope (2026-11-28):** OnMeeting is a non-commercial learning and portfolio project, and Attendee runs self-hosted and unmodified for our own use. ELv2's three limitations (no hosted or managed service for third parties, no license-key circumvention, keep notices) are not triggered. Re-review is needed before any commercial or public hosted offering. Not legal advice. | NFR-PORT-001, NFR-TEST-001, NFR-TEST-002 | Integration verification and deployment planning | Provider acceptance and release evaluation | Before real-provider runs, with setup reviewed by release |
-| DEC-014 | Select the email provider and sender domain. Define the recipient policy (internal and external) and the attachment policy for recap emails. | FR-OUT-004, NFR-PRIV-006 | Output delivery design (ADR-0009) | Real email sending | Before any real recap is sent |
-| DEC-015 | **Provider decided (2026-11-28): the company's own self-hosted AI server, reached through an internal endpoint with an issued API key.** Data stays inside company infrastructure. The endpoint URL and key live only in environment configuration and are never committed. Remaining: choose the voice Set supported languages, including Uzbek quality, and the maximum summary length. | FR-OUT-002, NFR-AIQ-011 | Speech provider evaluation (ADR-0008) | Summary audio acceptance | After TTS benchmarking |
-| DEC-016 | **Postponed by the developer (2026-11-28).** Live voice Q&A stays deferred, and mentor approval will be sought later. `FR-AST-007` (read answers aloud) restores the TTS part of §2.4. Original text: Obtain written mentor approval for deferring live voice Q&A (deviation from original-task §2.4, §6, §8.6). If not approved, reschedule it as P0. | FR-AST-001, FR-AST-002, NFR-AIQ-009, NFR-PERF-002 | Scope review with mentor | Final deliverable acceptance | Before the Phase A demo plan is frozen |
+| DEC-014 | **Provider decided (2026-11-28): SMTP.** Server, sender address, and credentials live in environment configuration; tests use a mock SMTP sender. Remaining: sender domain, recipient policy (internal and external) and the attachment policy for recap emails. | FR-OUT-004, NFR-PRIV-006 | Output delivery design (ADR-0009) | Real email sending | Before any real recap is sent |
+| DEC-015 | **Provider decided (2026-11-28): the company's own self-hosted AI server, reached through an internal endpoint with an issued API key.** Data stays inside company infrastructure. The endpoint URL and key live only in environment configuration and are never committed. **Required languages (2026-11-28): Uzbek, Russian, and English.** The company server supports all three (confirmed by the developer, 2026-11-28). Remaining: choose the voice, measure quality per language (`NFR-AIQ-011`), and set the maximum summary length. | FR-OUT-002, NFR-AIQ-011 | Speech provider evaluation (ADR-0008) | Summary audio acceptance | After TTS benchmarking |
+| DEC-016 | **Closed (2026-11-28): live voice Q&A removed from the current scope by the developer.** Earlier note: postponed, with mentor approval to be sought later. `FR-AST-007` (read answers aloud) restores the TTS part of §2.4. Original text: Obtain written mentor approval for deferring live voice Q&A (deviation from original-task §2.4, §6, §8.6). If not approved, reschedule it as P0. | FR-AST-001, FR-AST-002, NFR-AIQ-009, NFR-PERF-002 | Scope review with mentor | Final deliverable acceptance | Before the Phase A demo plan is frozen |
 
 ## 10. Requirements Phase Exit Criteria
 

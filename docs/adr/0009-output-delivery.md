@@ -26,7 +26,7 @@ The Phase A flow ([ADR-0007](0007-phase-a-scope-refocus.md)) delivers outputs in
 4. **Recipients (proposed).** By default, only workspace members who can access the meeting. Any external recipient must be shown to the approver explicitly and is subject to the approved disclosure policy.
 5. **Provider.**
    - Email is sent through an `EmailSender` port.
-   - The provider (SMTP relay or email API) is open (DEC-014).
+   - The provider is **SMTP** (decided 2026-11-28, DEC-014). Server, sender, and credentials live only in environment configuration.
    - Automated tests use a mock sender (`NFR-TEST-001`).
 
 ## Consequences

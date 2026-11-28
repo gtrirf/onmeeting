@@ -647,7 +647,7 @@ The system shall attach citations to answers that open the relevant media clip o
 
 ### FR-AST-001 — Cross-meeting text and live voice Q&A
 
-> **Partially deferred (2026-11-27).** Cited **text** Q&A stays in scope (P0). The live **voice** part is deferred: a deviation from original-task §2.4 and §8.6, with written mentor approval pending (DEC-016, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
+> **Voice part removed from current scope (2026-11-28, DEC-016 closed).** Earlier note, 2026-11-27: cited **text** Q&A stays in scope (P0). The live **voice** part is deferred: a deviation from original-task §2.4 and §8.6, with written mentor approval pending (DEC-016, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
 
 **Actor** — Authorized workspace user  
 **Source** — Original Assignment (§§ 1, 2.4)  
@@ -658,6 +658,8 @@ The system shall provide standalone text and live voice Q&A across authorized me
 **Acceptance criteria** — Outside an active meeting, a user can ask in text or speech and receive a cited answer. Voice mode streams input and plays the synthesized answer.
 
 ### FR-AST-002 — Voice interruption
+
+> **Removed from current scope (2026-11-28, developer decision).** Live voice Q&A is no longer planned for now. This remains a recorded deviation from original-task §2.4, §6, and §8.6 (DEC-016, closed). It may return later through a new decision. `FR-AST-007` keeps the text-to-speech part.
 
 > **Deferred (2026-11-27).** Live voice Q&A is deferred to a later phase ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016).
 
@@ -813,7 +815,9 @@ The system shall produce a JSON transcript file for each transcript revision. It
 
 The system shall synthesize an MP3 audio version of the meeting summary from the stored summary text, using text-to-speech through the AI provider gateway, and keep the spoken text with the audio.
 
-**Acceptance criteria** — A processed fixture produces an MP3 whose source text is stored and displayed. Unverified findings are not read out as confirmed. The audio is labeled as AI-generated. When the summary changes, a new audio file is produced. A TTS failure is shown with a retry option and does not block the transcript or text summary.
+Supported languages: Uzbek, Russian, and English (DEC-015).
+
+**Acceptance criteria** — A processed fixture produces an MP3 whose source text is stored and displayed, for meetings in Uzbek, Russian, and English. Unverified findings are not read out as confirmed. The audio is labeled as AI-generated. When the summary changes, a new audio file is produced. A TTS failure is shown with a retry option and does not block the transcript or text summary.
 
 ### FR-OUT-003 — In-platform output access
 

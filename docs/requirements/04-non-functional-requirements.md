@@ -403,6 +403,8 @@ The system shall measure answer support and citation accuracy and verify uncerta
 
 ### NFR-AIQ-009 — Voice latency evaluation
 
+> **Removed from current scope (2026-11-28, developer decision).** Live voice Q&A is no longer planned for now. This remains a recorded deviation from original-task §2.4, §6, and §8.6 (DEC-016, closed). It may return later through a new decision. `FR-AST-007` keeps the text-to-speech part.
+
 > **Deferred (2026-11-27).** Live voice Q&A is deferred to a later phase ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016). Until approval, the voice latency part of the original §6 evaluation is not covered.
 
 The system shall measure and report voice turn latency on representative answerable questions.

@@ -30,7 +30,7 @@ Also in Phase A, because the original assignment requires them:
 
 Phase B (later, decided separately): native LiveKit meetings and an in-room meeting agent. Phase A must not block Phase B.
 
-Deferred: live voice Q&A (STT, TTS, barge-in). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016).
+Removed from current scope (2026-11-28): live voice Q&A (STT, TTS, barge-in). This is a recorded deviation from original-task §2.4 and §8.6 (DEC-016 closed). Answers can still be played aloud (FR-AST-007).
 
 Workspaces and roles (docs/adr/0010-simplified-workspaces-and-roles.md):
 
