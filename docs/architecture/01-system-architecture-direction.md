@@ -1,79 +1,79 @@
-# OnMeeting System Architecture Direction
+# OnMeeting tizim arxitekturasi yo'nalishi
 
-Architecture direction · Phase 2 input
+Arxitektura yo'nalishi · 2-bosqich uchun kirish ma'lumoti
 
-This document elaborates the accepted direction in [ADR-0001](../adr/0001-modular-monolith-architecture.md), [ADR-0002](../adr/0002-hybrid-ai-provider-architecture.md), [ADR-0003](../adr/0003-livekit-plane-and-recall-integrations.md), [ADR-0004](../adr/0004-native-tasks-module.md), [ADR-0005](../adr/0005-core-technology-stack.md), and [ADR-0006](../adr/0006-attendee-meeting-bot-provider.md). Module names, process names, queue names, and Compose layout are **proposals** for Phase 2 review. This document does not replace the required C4, sequence, ER, and LangGraph design pack ([original assignment](../requirements/original-task.md) § 3). The diagram is illustrative.
+Bu hujjat [ADR-0001](../adr/0001-modular-monolith-architecture.md), [ADR-0002](../adr/0002-hybrid-ai-provider-architecture.md), [ADR-0003](../adr/0003-livekit-plane-and-recall-integrations.md), [ADR-0004](../adr/0004-native-tasks-module.md), [ADR-0005](../adr/0005-core-technology-stack.md) va [ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)dagi qabul qilingan yo'nalishni batafsil ochib beradi. Modul nomlari, jarayon nomlari, navbat nomlari va Compose tuzilishi — 2-bosqichda ko'rib chiqish uchun **takliflar**. Bu hujjat talab qilinadigan C4, sequence, ER va LangGraph dizayn to'plamining o'rnini bosmaydi ([asl topshiriq](../requirements/original-task.md) § 3). Diagramma tushuntirish uchun.
 
-## 1. Architecture Summary
+## 1. Arxitektura qisqacha
 
-| Accepted direction | Meaning for OnMeeting |
+| Qabul qilingan yo'nalish | OnMeeting uchun ma'nosi |
 | --- | --- |
-| Modular monolith | One Python codebase and one FastAPI backend, with internal modules that own their data and expose service interfaces. |
-| Separate worker processes | The same codebase starts additional entrypoints for batch, integration, and scheduled work, each consuming its own queues. |
-| Independent AI inference | Local models run in separate containers, selected per capability by configuration. Cloud providers are reached through the same ports. |
-| Independent external services | LiveKit (server and Egress) runs as its own deployment. Attendee runs as an independently deployed, self-hosted meeting bot service ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)). |
-| Task management | **Removed (2026-11-27, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).** ADR-0004 is superseded. Verified action items are delivered in the approved recap email. |
-| Phase A and Phase B | Phase A delivers external meeting bot capture, live microphone, upload, verified intelligence, output files, and delivery. Native LiveKit meetings are Phase B and must not be blocked by Phase A. |
-| Single repository, Docker Compose | One repository contains application code, configuration, and Compose files for the three-week delivery. |
-| No premature microservices | Extraction requires an operational reason recorded in a new ADR. |
+| Modulli monolit | Bitta Python kod bazasi va bitta FastAPI backend; ichki modullar o'z ma'lumotlariga egalik qiladi va xizmat interfeyslarini beradi. |
+| Alohida worker jarayonlari | Xuddi shu kod bazasi batch, integratsiya va rejalashtirilgan ishlar uchun qo'shimcha kirish nuqtalarini ishga tushiradi, har biri o'z navbatlarini o'qiydi. |
+| Mustaqil AI inference | Lokal modellar alohida konteynerlarda ishlaydi va har bir imkoniyat uchun konfiguratsiya bilan tanlanadi. Bulut provayderlariga xuddi shu port'lar orqali murojaat qilinadi. |
+| Mustaqil tashqi xizmatlar | LiveKit (server va Egress) o'zining joylashtirishi sifatida ishlaydi. Attendee mustaqil joylashtirilgan, o'zimiz joylashtirgan meeting bot xizmati sifatida ishlaydi ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)). |
+| Vazifalarni boshqarish | **Olib tashlangan (2026-11-27, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).** ADR-0004 almashtirilgan. Tekshirilgan vazifalar tasdiqlangan recap email ichida yetkaziladi. |
+| Phase A va Phase B | Phase A tashqi meeting bot orqali yozib olish, jonli mikrofon, yuklash, tekshirilgan tahlil, natija fayllari va yetkazishni beradi. LiveKit orqali o'zimizning uchrashuvlar Phase B, Phase A ularga to'sqinlik qilmasligi kerak. |
+| Bitta repozitoriy, Docker Compose | Uch haftalik yetkazish uchun bitta repozitoriyda ilova kodi, konfiguratsiya va Compose fayllari. |
+| Muddatidan oldin mikroservislar yo'q | Ajratib olish uchun yangi ADR'da yozilgan operatsion sabab kerak. |
 
-## 2. Process Inventory (Proposed)
+## 2. Jarayonlar ro'yxati (taklif)
 
-| Process or service | Built from | Responsibility | Workload class |
+| Jarayon yoki xizmat | Nimadan quriladi | Mas'uliyati | Ish yuki turi |
 | --- | --- | --- | --- |
-| `web` | Frontend codebase | Browser application | Static or SSR |
-| `proxy` | Reverse proxy image (candidate: Nginx, Caddy, or Traefik) | TLS, routing, WebSocket upgrade, protected media delivery | Edge |
-| `api` | OnMeeting backend | FastAPI REST, authentication, authorization, approval decisions, job submission | Interactive request and response |
-| `realtime` | OnMeeting backend, separate entrypoint | Live recording ingest WebSocket and cited text assistant sessions. Voice turns and barge-in are deferred (DEC-016). | Real-time and latency-sensitive |
-| `worker-media` | OnMeeting backend | Media validation, normalization, segmentation, batch STT and diarization orchestration, alignment | Batch, long-running |
-| `worker-ai` | OnMeeting backend | Meeting Intelligence graph, document parsing and indexing, re-verification after revisions | Batch, model-bound |
-| `worker-integrations` | OnMeeting backend | Approval execution (approved recap email), Attendee bot lifecycle, recording import, and reconciliation, LiveKit Egress completion handling | Side-effect and external I/O |
-| `scheduler` | OnMeeting backend | Periodic sweeps: stale-job recovery, approval resume reconciliation, provider reconciliation, retention, and checkpoint pruning | Periodic |
-| `meeting-agent` (Phase B) | OnMeeting backend, using LiveKit Agents as a candidate | AI participant in native rooms, with audience checks before speech | Real-time media session |
-| `postgres` | PostgreSQL image | Application data, pgvector, LangGraph checkpoints ([ADR-0005](../adr/0005-core-technology-stack.md)) | Data |
-| `redis` | Redis | Celery broker, cache, coordination and cancellation signals. Not a source of truth. | Data |
-| `object-storage` | S3-compatible store (open, see ADR-0005) | Original media, documents, derived audio, Egress outputs | Data |
-| `inference-*` | Model-serving images | Local AI inference (see [Hybrid AI provider architecture](02-hybrid-ai-provider-architecture.md)) | AI inference |
-| `livekit`, `livekit-egress` | LiveKit images | Native meetings and recording | External, independently deployed |
-| Attendee | Official Attendee deployment: a separate Compose project in development, Kubernetes in production | External meeting bots and recording | External, independently deployed |
+| `web` | Frontend kod bazasi | Brauzer ilovasi | Statik yoki SSR |
+| `proxy` | Reverse proxy image (nomzodlar: Nginx, Caddy yoki Traefik) | TLS, marshrutlash, WebSocket upgrade, himoyalangan media yetkazish | Chekka (edge) |
+| `api` | OnMeeting backend | FastAPI REST, autentifikatsiya, ruxsat, tasdiq qarorlari, job yuborish | Interaktiv so'rov-javob |
+| `realtime` | OnMeeting backend, alohida kirish nuqtasi | Jonli yozuvni qabul qiluvchi WebSocket va manbali matnli yordamchi sessiyalari. Ovozli navbatlar va bo'lib qo'yish keyinga qoldirilgan (DEC-016). | Real vaqt va kechikishga sezgir |
+| `worker-media` | OnMeeting backend | Mediani tekshirish, normallashtirish, bo'laklash, batch STT va diarization'ni boshqarish, moslashtirish | Batch, uzoq davom etadigan |
+| `worker-ai` | OnMeeting backend | Meeting Intelligence graph, hujjatlarni tahlil qilish va indekslash, versiyalardan keyin qayta tekshirish | Batch, modelga bog'liq |
+| `worker-integrations` | OnMeeting backend | Tasdiqni bajarish (tasdiqlangan recap email), Attendee bot hayot sikli, yozuvni import qilish va solishtirish, LiveKit Egress tugashini qayta ishlash | Side-effect va tashqi I/O |
+| `scheduler` | OnMeeting backend | Davriy tekshiruvlar: osilib qolgan job'larni tiklash, tasdiqni davom ettirishni solishtirish, provayder bilan solishtirish, saqlash muddati va checkpoint'larni tozalash | Davriy |
+| `meeting-agent` (Phase B) | OnMeeting backend, nomzod sifatida LiveKit Agents | O'zimizning xonalardagi AI ishtirokchi, gapirishdan oldin auditoriya tekshiruvi bilan | Real vaqtdagi media sessiya |
+| `postgres` | PostgreSQL image | Ilova ma'lumotlari, pgvector, LangGraph checkpoint'lari ([ADR-0005](../adr/0005-core-technology-stack.md)) | Ma'lumotlar |
+| `redis` | Redis | Celery broker, kesh, muvofiqlashtirish va bekor qilish signallari. Haqiqat manbai emas. | Ma'lumotlar |
+| `object-storage` | S3-mos ombor (ochiq, ADR-0005 ga qarang) | Asl media, hujjatlar, hosila audio, Egress natijalari | Ma'lumotlar |
+| `inference-*` | Model xizmat qiluvchi image'lar | Lokal AI inference ([gibrid AI provayder arxitekturasi](02-hybrid-ai-provider-architecture.md)ga qarang) | AI inference |
+| `livekit`, `livekit-egress` | LiveKit image'lari | O'zimizning uchrashuvlar va yozib olish | Tashqi, mustaqil joylashtirilgan |
+| Attendee | Rasmiy Attendee joylashtirishi: development'da alohida Compose loyihasi, production'da Kubernetes | Tashqi meeting botlar va yozib olish | Tashqi, mustaqil joylashtirilgan |
 
-Separating `realtime` from `api` is proposed because voice turns and live capture must not wait behind slow REST handlers or CPU-heavy work (`NFR-PERF-002`). If early measurement shows no contention, both entrypoints may run in one container during week 1 without changing module code. That is an open decision.
+`realtime`'ni `api`'dan ajratish taklif qilinadi, chunki ovozli navbatlar va jonli yozish sekin REST handler'lar yoki CPU'ni ko'p yeydigan ishlar ortida kutib qolmasligi kerak (`NFR-PERF-002`). Agar dastlabki o'lchovlar to'qnashuv yo'qligini ko'rsatsa, 1-haftada ikkala kirish nuqtasi modul kodini o'zgartirmasdan bitta konteynerda ishlashi mumkin. Bu ochiq qaror.
 
-## 3. Internal Module Boundaries
+## 3. Ichki modul chegaralari
 
-| Module | Owns | Exposes to other modules |
+| Modul | Nimaga egalik qiladi | Boshqa modullarga nimani beradi |
 | --- | --- | --- |
-| Identity and workspaces | Users, sessions, workspaces, memberships, invitations | Current principal, membership queries |
-| Authorization | Roles, grants, resource policies, audience checks | `authorize(principal, action, resource)`, scoped query filters |
-| Meetings and capture | Meetings, recordings, capture sessions, consent records | Capture lifecycle, recording references |
-| Media processing | Media assets, processing jobs, segments, alignment data | Job submission and status |
-| Transcripts and speakers | Transcript revisions, segments, speaker labels, voice profiles | Revision reads, edit commands, speaker mapping |
-| Meeting intelligence | Finding sets, findings, verification records | Findings by revision, staleness updates |
-| Approvals and actions | Approval requests, decisions, execution ledger, audit events | Proposal creation, decision recording, execution status |
-| Tasks | **Removed (2026-11-27).** | — |
-| Outputs and delivery | Transcript files, summary audio, recap email requests | Output generation and authorized download, approval-gated email sending ([ADR-0008](../adr/0008-meeting-output-files.md), [ADR-0009](../adr/0009-output-delivery.md)) |
-| Knowledge and retrieval | Documents, chunks, index generations | Authorized hybrid search with citations |
-| Assistant | Conversations and turns. Voice session state is deferred. | Turn execution and streaming |
-| AI provider gateway | Provider registry, policies, usage records | Capability ports (ADR-0002) |
-| Integrations | LiveKit adapter and the meeting bot port with the Attendee adapter (Recall.ai and Vexa as alternatives), email sender port, webhook inbox | Verified inbound events and outbound client calls |
-| Observability and audit | Correlation, metrics, audit log helpers | Cross-cutting utilities |
+| Identifikatsiya va workspace'lar | Foydalanuvchilar, sessiyalar, workspace'lar, a'zoliklar, taklifnomalar | Joriy foydalanuvchi, a'zolik so'rovlari |
+| Ruxsat (avtorizatsiya) | Rollar, ruxsatnomalar, resurs siyosatlari, auditoriya tekshiruvlari | `authorize(principal, action, resource)`, doirasi cheklangan so'rov filtrlari |
+| Uchrashuvlar va yozib olish | Uchrashuvlar, yozuvlar, yozib olish sessiyalari, rozilik yozuvlari | Yozib olish hayot sikli, yozuvlarga havolalar |
+| Media qayta ishlash | Media fayllar, qayta ishlash job'lari, segmentlar, moslashtirish ma'lumotlari | Job yuborish va holati |
+| Transkriptlar va spikerlar | Transkript versiyalari, segmentlar, spiker nomlari, ovoz profillari | Versiyani o'qish, tahrirlash buyruqlari, spikerlarni moslashtirish |
+| Uchrashuv tahlili | Topilmalar to'plamlari, topilmalar, tekshiruv yozuvlari | Versiya bo'yicha topilmalar, eskirganlik yangilanishlari |
+| Tasdiqlar va amallar | Tasdiq so'rovlari, qarorlar, bajarish daftari, audit hodisalari | Taklif yaratish, qarorni yozish, bajarish holati |
+| Tasks | **Olib tashlangan (2026-11-27).** | — |
+| Natijalar va yetkazish | Transkript fayllari, xulosa audiosi, recap email so'rovlari | Natijalarni yaratish va ruxsatli yuklab olish, tasdiqqa bog'langan email yuborish ([ADR-0008](../adr/0008-meeting-output-files.md), [ADR-0009](../adr/0009-output-delivery.md)) |
+| Bilimlar va qidiruv | Hujjatlar, chunk'lar, indeks avlodlari | Havolalar bilan ruxsatli gibrid qidiruv |
+| Yordamchi | Suhbatlar va navbatlar. Ovozli sessiya holati keyinga qoldirilgan. | Navbatni bajarish va oqim bilan uzatish |
+| AI provider gateway | Provayderlar reyestri, siyosatlar, foydalanish yozuvlari | Imkoniyat port'lari (ADR-0002) |
+| Integratsiyalar | LiveKit adapteri va Attendee adapterli meeting bot port'i (muqobillar Recall.ai va Vexa), email yuboruvchi port'i, webhook qabul qutisi (inbox) | Tekshirilgan kiruvchi hodisalar va chiquvchi klient chaqiruvlari |
+| Kuzatiluvchanlik va audit | Korrelyatsiya, metrikalar, audit log yordamchilari | Kesishuvchi yordamchi vositalar |
 
-Proposed boundary rules:
+Taklif qilingan chegara qoidalari:
 
-1. A module writes only its own tables. Other modules call its service interface.
-2. Read-only cross-module queries go through query functions owned by the target module, so they can later become API calls.
-3. Cross-module asynchronous work uses a **transactional outbox**: a record written in the same database transaction is later dispatched to a queue. This keeps events consistent with data and is the main seam for future extraction.
-4. Every vendor SDK lives inside the AI provider gateway or the integrations module.
-5. Authorization is a single module used by REST handlers, workers, and AI tools alike (`NFR-SEC-006`).
+1. Modul faqat o'z jadvallariga yozadi. Boshqa modullar uning xizmat interfeysini chaqiradi.
+2. Modullararo faqat-o'qish so'rovlari maqsadli modul egalik qiladigan so'rov funksiyalari orqali o'tadi, shunda ular keyinroq API chaqiruvlariga aylanishi mumkin.
+3. Modullararo asinxron ish **tranzaksion outbox**'dan foydalanadi: xuddi shu ma'lumotlar bazasi tranzaksiyasida yozilgan yozuv keyinroq navbatga yuboriladi. Bu hodisalarni ma'lumotlar bilan izchil saqlaydi va kelajakda ajratib olish uchun asosiy "chok" (seam) hisoblanadi.
+4. Har bir vendor SDK AI provider gateway yoki integratsiyalar moduli ichida yashaydi.
+5. Ruxsat — REST handler'lar, worker'lar va AI tool'lari birdek ishlatadigan yagona modul (`NFR-SEC-006`).
 
-## 4. Illustrative Topology
+## 4. Tushuntiruvchi topologiya
 
 ```mermaid
 flowchart LR
-    Browser["Browser and web app"] --> Proxy["proxy"]
+    Browser["Brauzer va web ilova"] --> Proxy["proxy"]
     Proxy --> API["api: FastAPI REST"]
-    Proxy --> RT["realtime: recording and assistant WebSockets"]
-    subgraph Backend["OnMeeting modular monolith: one codebase, several entrypoints"]
+    Proxy --> RT["realtime: yozuv va yordamchi WebSocket'lari"]
+    subgraph Backend["OnMeeting modulli monoliti: bitta kod bazasi, bir nechta kirish nuqtasi"]
         API
         RT
         WM["worker-media"]
@@ -82,18 +82,18 @@ flowchart LR
         SCH["scheduler"]
         MA["meeting-agent, Phase B"]
     end
-    subgraph Data["Data services"]
+    subgraph Data["Ma'lumotlar xizmatlari"]
         PG[("postgres")]
         RD[("redis")]
         OS[("object storage")]
     end
-    subgraph Local["Local inference, optional per capability"]
-        IB["batch speech inference"]
-        IR["real-time speech inference"]
+    subgraph Local["Lokal inference, har bir imkoniyat uchun ixtiyoriy"]
+        IB["batch nutq inference"]
+        IR["real vaqtdagi nutq inference"]
         IL["LLM inference"]
-        IE["embedding and rerank inference"]
+        IE["embedding va rerank inference"]
     end
-    Cloud["Company-provided AI APIs"]
+    Cloud["Kompaniya bergan AI API'lari"]
     Backend --> Data
     WM --> IB
     WA --> IL
@@ -101,64 +101,64 @@ flowchart LR
     RT --> IR
     RT --> IL
     RT --> IE
-    Backend -.->|"policy permitting"| Cloud
-    LK["LiveKit server and Egress"] --> OS
+    Backend -.->|"siyosat ruxsat bersa"| Cloud
+    LK["LiveKit server va Egress"] --> OS
     MA --> LK
-    WI --> Attendee["Attendee meeting bot service"]
-    Attendee -.->|"signed webhooks"| Proxy
+    WI --> Attendee["Attendee meeting bot xizmati"]
+    Attendee -.->|"imzolangan webhook'lar"| Proxy
 ```
 
-## 5. Workload and Resource Isolation
+## 5. Ish yuki va resurslarni ajratish
 
-| Concern | Proposed control |
+| Masala | Taklif qilingan nazorat |
 | --- | --- |
-| Batch vs. real-time compute | Separate processes (`worker-media` and `worker-ai` vs. `realtime`). Separate local inference instances for batch speech and real-time speech. The voice path never consumes from batch queues. |
-| Queue separation | Distinct queues for media, AI batch, integrations, and scheduled sweeps, each with its own concurrency limit and backpressure signal (`NFR-SCALE-002`). |
-| Container limits | Compose resource limits per service. GPU access through Compose device reservations where a GPU is available. [Compose GPU support](https://docs.docker.com/compose/how-tos/gpu-support/). |
-| Shared GPU risk | If only one GPU exists, batch and real-time inference compete for it. Options include a CPU fallback for real-time, a scheduling priority, or a time-shared single server with request priority. Pending hardware information (DEC-011). |
-| Side effects | Only `worker-integrations` executes approved external actions, which keeps ledgers and retries in one place (`NFR-CONS-003`). |
-| Meeting bots | Attendee bots run outside OnMeeting's processes on a separate resource pool, one bot per worker in development and one pod per bot in production, so bot load cannot degrade `realtime` voice latency. |
-| Memory safety | Media workers process bounded segments and stream files to and from object storage (`NFR-PERF-004`, `NFR-COST-002`). |
+| Batch va real vaqt hisoblash | Alohida jarayonlar (`worker-media` va `worker-ai` va boshqa tomonda `realtime`). Batch nutq va real vaqtdagi nutq uchun alohida lokal inference nusxalari. Ovoz yo'li hech qachon batch navbatlaridan o'qimaydi. |
+| Navbatlarni ajratish | Media, AI batch, integratsiyalar va rejalashtirilgan tekshiruvlar uchun alohida navbatlar, har birining o'z parallellik chegarasi va bosim signali bilan (`NFR-SCALE-002`). |
+| Konteyner chegaralari | Har bir xizmat uchun Compose resurs chegaralari. GPU bo'lsa, Compose qurilma rezervatsiyalari orqali GPU'ga kirish. [Compose GPU support](https://docs.docker.com/compose/how-tos/gpu-support/). |
+| Umumiy GPU xavfi | Faqat bitta GPU bo'lsa, batch va real vaqt inference uni talashadi. Variantlar: real vaqt uchun CPU zaxirasi, rejalashtirish ustuvorligi yoki so'rov ustuvorligi bilan vaqt bo'yicha bo'lishilgan bitta server. Apparat ma'lumotiga bog'liq (DEC-011). |
+| Side-effect'lar | Tasdiqlangan tashqi amallarni faqat `worker-integrations` bajaradi, bu daftarlar va qayta urinishlarni bir joyda saqlaydi (`NFR-CONS-003`). |
+| Meeting botlar | Attendee botlari OnMeeting jarayonlaridan tashqarida, alohida resurs havzasida ishlaydi: development'da har worker'da bitta bot, production'da har bir bot uchun bitta pod, shuning uchun bot yuklamasi `realtime` ovoz kechikishini yomonlashtira olmaydi. |
+| Xotira xavfsizligi | Media worker'lari chegaralangan segmentlarni qayta ishlaydi va fayllarni object storage'ga va undan oqim bilan uzatadi (`NFR-PERF-004`, `NFR-COST-002`). |
 
-## 6. Repository and Compose Layout (Proposed)
+## 6. Repozitoriy va Compose tuzilishi (taklif)
 
-- One repository holding backend, frontend, deployment, and documentation. Within the backend, the module boundaries in Section 3 map to top-level packages.
-- One primary Compose file for the core stack: `web`, `proxy`, `api`, `realtime`, workers, `scheduler`, `postgres`, `redis`, and `object-storage`.
-- **Compose profiles** for optional groups, such as `local-ai` for inference containers, `livekit` for the LiveKit server and Egress, and `agent` for the Phase B meeting agent. Each delivery mode then starts only what it needs.
-- **Email** needs no container in development: a mock sender is used. The real provider is open (DEC-014).
-- **Attendee** runs from its own development Compose project, with its own PostgreSQL and Redis, on a separate resource pool. Its default Celery mode kills bots on restart and can mix audio between bots in one worker, so development runs one bot per worker. Webhooks require an `https://` URL, so local development needs a tunnel or locally trusted TLS, or recorded-event replay. Automated tests use the mock provider (`NFR-TEST-001`). See [Attendee meeting bot integration](03-attendee-meeting-bot-integration.md).
+- Backend, frontend, joylashtirish va hujjatlarni saqlaydigan bitta repozitoriy. Backend ichida 3-bo'limdagi modul chegaralari yuqori darajadagi paketlarga mos keladi.
+- Asosiy stack uchun bitta asosiy Compose fayli: `web`, `proxy`, `api`, `realtime`, worker'lar, `scheduler`, `postgres`, `redis` va `object-storage`.
+- Ixtiyoriy guruhlar uchun **Compose profillari**: masalan, inference konteynerlari uchun `local-ai`, LiveKit server va Egress uchun `livekit`, Phase B meeting agent uchun `agent`. Shunda har bir yetkazish rejimi faqat o'ziga keraklisini ishga tushiradi.
+- **Email** development'da konteyner talab qilmaydi: mock yuboruvchi ishlatiladi. Haqiqiy provayder ochiq (DEC-014).
+- **Attendee** o'z PostgreSQL va Redis'i bilan, alohida resurs havzasida o'zining development Compose loyihasidan ishlaydi. Uning standart Celery rejimi qayta ishga tushganda botlarni o'chiradi va bitta worker'dagi botlar orasida audioni aralashtirishi mumkin, shuning uchun development har worker'da bitta bot bilan ishlaydi. Webhook'lar `https://` URL talab qiladi, shuning uchun lokal development'ga tunnel yoki lokal ishonchli TLS, yoki yozib olingan hodisalarni qayta ijro qilish kerak. Avtomatik testlar mock provayderdan foydalanadi (`NFR-TEST-001`). Qarang: [Attendee meeting bot integratsiyasi](03-attendee-meeting-bot-integration.md).
 
-## 7. Future Extraction Paths
+## 7. Kelajakda ajratib olish yo'llari
 
-Extraction is a response to evidence, not a goal. Each candidate below lists the trigger that would justify a new ADR.
+Ajratib olish — maqsad emas, dalilga javob. Quyidagi har bir nomzod yangi ADR'ni oqlaydigan sababni ko'rsatadi.
 
-| Candidate | Trigger for extraction | Path that keeps it cheap later |
+| Nomzod | Ajratib olish sababi | Keyinroq arzon qoldiradigan yo'l |
 | --- | --- | --- |
-| `realtime` gateway | Concurrent voice or recording sessions need independent scaling, or a different runtime | It is already a separate entrypoint. Keep session state in Redis and PostgreSQL, not in process memory. |
-| Local inference servers | Already separate. They may move to dedicated GPU hosts. | Reach them only through provider ports with configurable endpoints. |
-| Retrieval service | Index size or query load exceeds PostgreSQL capacity, or a dedicated vector database is adopted | All search goes through the knowledge module interface with authorization filters applied inside it. |
-| Media processing | Media throughput needs separate hosts or autoscaling | Jobs are already queue-driven with idempotent inputs and object-storage handoff. |
-| Integrations and webhook intake | High inbound event volume, or isolation of third-party credentials | Use an inbound webhook inbox table and outbound adapter interfaces. Secrets stay scoped to this module. |
-| Meeting agent | Many simultaneous native rooms with AI participants | LiveKit Agents already runs as dispatched workers. Keep authorization calls through backend APIs. |
+| `realtime` gateway | Bir vaqtdagi ovozli yoki yozish sessiyalari mustaqil kengaytirishni yoki boshqa runtime'ni talab qiladi | U allaqachon alohida kirish nuqtasi. Sessiya holatini jarayon xotirasida emas, Redis va PostgreSQL'da saqlash. |
+| Lokal inference serverlari | Allaqachon alohida. Ular alohida GPU serverlarga ko'chishi mumkin. | Ularga faqat sozlanadigan endpoint'li provider port'lari orqali murojaat qilish. |
+| Qidiruv xizmati | Indeks hajmi yoki so'rovlar yuklamasi PostgreSQL sig'imidan oshadi yoki alohida vektor bazasi qabul qilinadi | Barcha qidiruv ichida ruxsat filtrlari qo'llanadigan bilimlar moduli interfeysi orqali o'tadi. |
+| Media qayta ishlash | Media o'tkazuvchanligi alohida serverlar yoki avtomatik kengaytirishni talab qiladi | Job'lar allaqachon navbat orqali, idempotent kirishlar va object storage orqali uzatish bilan. |
+| Integratsiyalar va webhook qabul qilish | Kiruvchi hodisalar hajmi katta yoki uchinchi tomon kalitlarini ajratish kerak | Kiruvchi webhook inbox jadvali va chiquvchi adapter interfeyslaridan foydalanish. Sirlar shu modul doirasida qoladi. |
+| Meeting agent | AI ishtirokchili ko'p bir vaqtdagi o'zimizning xonalar | LiveKit Agents allaqachon yuboriladigan worker'lar sifatida ishlaydi. Ruxsat chaqiruvlarini backend API'lari orqali saqlash. |
 
-The following should remain in the monolith unless a strong reason appears: identity, authorization, approvals, and the execution ledger. Splitting them would turn local transactions into distributed consistency problems on the most security-sensitive paths.
+Kuchli sabab paydo bo'lmasa, quyidagilar monolitda qolishi kerak: identifikatsiya, ruxsat, tasdiqlar va bajarish daftari. Ularni ajratish eng xavfsizlikka sezgir yo'llardagi lokal tranzaksiyalarni taqsimlangan izchillik muammolariga aylantiradi.
 
-## 8. Traceability and Open Items
+## 8. Kuzatuvchanlik va ochiq masalalar
 
-| Area | References |
+| Soha | Havolalar |
 | --- | --- |
-| Process model and isolation | `NFR-PERF-002`, `NFR-PERF-003`, `NFR-PERF-004`, `NFR-SCALE-001`, `NFR-SCALE-002`, `NFR-COST-002` |
-| Modularity and deployment | `NFR-MAINT-001`, `NFR-MAINT-002`, `NFR-PORT-001`, `NFR-PORT-002` |
-| Integrations and outputs | `FR-MTG-001` (Phase B), `FR-CAP-003` (Phase B), `FR-CAP-004`, `FR-CAP-008`, `FR-OUT-001`–`FR-OUT-004`, `NFR-INT-001`, `NFR-INT-002`, `NFR-SEC-005` |
-| Consistency and security | `NFR-CONS-003`, `NFR-DUR-002`, `NFR-SEC-002`, `NFR-SEC-006` |
+| Jarayonlar modeli va ajratish | `NFR-PERF-002`, `NFR-PERF-003`, `NFR-PERF-004`, `NFR-SCALE-001`, `NFR-SCALE-002`, `NFR-COST-002` |
+| Modullik va joylashtirish | `NFR-MAINT-001`, `NFR-MAINT-002`, `NFR-PORT-001`, `NFR-PORT-002` |
+| Integratsiyalar va natijalar | `FR-MTG-001` (Phase B), `FR-CAP-003` (Phase B), `FR-CAP-004`, `FR-CAP-008`, `FR-OUT-001`–`FR-OUT-004`, `NFR-INT-001`, `NFR-INT-002`, `NFR-SEC-005` |
+| Izchillik va xavfsizlik | `NFR-CONS-003`, `NFR-DUR-002`, `NFR-SEC-002`, `NFR-SEC-006` |
 
-Open items:
+Ochiq masalalar:
 
-- Whether `api` and `realtime` start combined or separate (DEC-011).
-- MinIO image source and pinned version ([ADR-0005](../adr/0005-core-technology-stack.md): MinIO decided 2026-11-28).
-- The LiveKit Egress TLS path to local MinIO (DEC-006).
-- Hardware and GPU availability (DEC-011).
-- Whether the meeting agent uses LiveKit Agents or a custom participant (DEC-002).
-- Attendee validation tasks ([Attendee meeting bot integration](03-attendee-meeting-bot-integration.md) § 12).
+- `api` va `realtime` birga yoki alohida boshlanadimi (DEC-011).
+- MinIO image manbasi va qotirilgan versiya ([ADR-0005](../adr/0005-core-technology-stack.md): MinIO 2026-11-28 da hal qilingan).
+- LiveKit Egress'dan lokal MinIO'ga TLS yo'li (DEC-006).
+- Apparat va GPU mavjudligi (DEC-011).
+- Meeting agent LiveKit Agents'dan foydalanadimi yoki o'zimizning ishtirokchimi (DEC-002).
+- Attendee tekshiruv vazifalari ([Attendee meeting bot integratsiyasi](03-attendee-meeting-bot-integration.md) § 12).
 
-[LangGraph and AI workflows research](../research/06-langgraph-and-ai-workflows.md) describes where the three proposed graphs run. [MVP decision register](../requirements/06-mvp-and-stretch-goals.md).
+[LangGraph va AI workflow'lar tadqiqoti](../research/06-langgraph-and-ai-workflows.md) taklif qilingan uchta graph qayerda ishlashini tasvirlaydi. [MVP qarorlar reyestri](../requirements/06-mvp-and-stretch-goals.md).

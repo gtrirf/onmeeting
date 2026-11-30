@@ -1,18 +1,18 @@
-# C4 Level 3 — Components
+# C4 3-daraja — Komponentlar (Component)
 
-**What it shows:** the main parts inside the four containers that hold the important logic. Each diagram reads from top to bottom. The Web App, data stores, and Local AI have no component view because their insides are not our design.
+**Nimani ko'rsatadi:** muhim mantiq joylashgan to'rtta konteyner ichidagi asosiy qismlar. Har bir diagramma yuqoridan pastga o'qiladi. Web App, ma'lumotlar omborlari va Lokal AI'ning komponent ko'rinishi yo'q, chunki ularning ichki tuzilishi bizning dizaynimiz emas.
 
 ## 1. API
 
-Every request passes the same login and permission check before reaching any module.
+Har bir so'rov biror modulga yetishidan oldin bir xil kirish va ruxsat tekshiruvidan o'tadi.
 
 ```mermaid
 flowchart TB
     web["Web App"] --> routers["<b>API Routers</b>"]
-    hooks["Attendee webhooks"] --> routers
-    routers --> auth["<b>Auth and Permissions</b><br/>user · workspace · role"]
-    auth --> modules["<b>Modules</b><br/>Workspaces · Meetings · Transcripts<br/>Findings · Outputs · Approvals<br/>Documents and Search · Webhooks · Jobs"]
-    modules --> repos["<b>Repositories</b><br/>always filtered by workspace"]
+    hooks["Attendee webhook'lari"] --> routers
+    routers --> auth["<b>Kirish va ruxsatlar</b><br/>foydalanuvchi · workspace · rol"]
+    auth --> modules["<b>Modullar</b><br/>Workspace'lar · Uchrashuvlar · Transkriptlar<br/>Topilmalar · Natijalar · Tasdiqlar<br/>Hujjatlar va qidiruv · Webhook'lar · Job'lar"]
+    modules --> repos["<b>Repozitoriylar</b><br/>doim workspace bo'yicha filtrlanadi"]
     repos --> data[("PostgreSQL · Redis · Object Storage")]
 
     classDef ours fill:#2563eb,stroke:#1e40af,color:#fff
@@ -25,19 +25,19 @@ flowchart TB
 
 ## 2. Realtime Gateway
 
-Two independent flows behind one entry point.
+Bitta kirish nuqtasi ortida ikkita mustaqil oqim.
 
 ```mermaid
 flowchart TB
     web["Web App"] --> ws["<b>WebSocket Handler</b>"]
-    ws --> session["<b>Session and Permissions</b>"]
-    session --> chunk["Audio Chunks"]
-    chunk --> buffer["Save and Acknowledge"]
-    buffer --> recover["Reconnect Recovery"]
-    recover --> finish["Finish Recording<br/>start processing"]
-    session --> question["Text Question"]
-    question --> answer["Assistant<br/>LangGraph"]
-    answer --> search["Search with Citations"]
+    ws --> session["<b>Sessiya va ruxsatlar</b>"]
+    session --> chunk["Audio bo'laklari"]
+    chunk --> buffer["Saqlash va tasdiqlash"]
+    buffer --> recover["Qayta ulanishda tiklash"]
+    recover --> finish["Yozishni tugatish<br/>qayta ishlashni boshlash"]
+    session --> question["Matnli savol"]
+    question --> answer["Yordamchi<br/>LangGraph"]
+    answer --> search["Manbali qidiruv"]
 
     classDef ours fill:#2563eb,stroke:#1e40af,color:#fff
     classDef key fill:#1e3a8a,stroke:#3b82f6,color:#fff
@@ -47,21 +47,21 @@ flowchart TB
     class web ext
 ```
 
-Voice answers and barge-in are deferred (DEC-016).
+Ovozli javoblar va bo'lib qo'yish (barge-in) keyinga qoldirilgan (DEC-016).
 
 ## 3. Media Worker
 
-One straight pipeline, from a recording to a transcript with speakers.
+Yozuvdan spikerli transkriptgacha bitta to'g'ri pipeline.
 
 ```mermaid
 flowchart TB
-    job["Media Job"] --> check["Validate File"]
-    check --> ffmpeg["Prepare Audio<br/>FFmpeg"]
-    ffmpeg --> split["Split on Pauses"]
-    split --> stt["Speech to Text"]
-    stt --> speakers["Speakers<br/>diarization, names, enrollment"]
-    speakers --> align["Fix Timestamps"]
-    align --> save["Save Transcript"]
+    job["Media job"] --> check["Faylni tekshirish"]
+    check --> ffmpeg["Audioni tayyorlash<br/>FFmpeg"]
+    ffmpeg --> split["Pauzalarda bo'lish"]
+    split --> stt["Nutqni matnga aylantirish"]
+    stt --> speakers["Spikerlar<br/>diarization, ismlar, ro'yxatdan o'tkazish"]
+    speakers --> align["Vaqt belgilarini tuzatish"]
+    align --> save["Transkriptni saqlash"]
 
     classDef ours fill:#2563eb,stroke:#1e40af,color:#fff
     classDef done fill:#14532d,stroke:#22c55e,color:#fff
@@ -69,22 +69,22 @@ flowchart TB
     class save done
 ```
 
-## 4. AI Worker and Integration Worker
+## 4. AI Worker va Integration Worker
 
-The AI Worker makes the results. The Integration Worker is the only place where something leaves OnMeeting.
+AI Worker natijalarni tayyorlaydi. Integration Worker — biror narsa OnMeeting'dan tashqariga chiqadigan yagona joy.
 
 ```mermaid
 flowchart TB
-    ai["<b>AI Worker</b>"] --> extract["Extract Findings<br/>LangGraph"]
-    extract --> verify["Verify Quotes"]
-    verify --> findings["Save Findings"]
-    ai --> files["JSON Transcript<br/>+ MP3 Summary"]
-    ai --> index["Index for Search"]
+    ai["<b>AI Worker</b>"] --> extract["Topilmalarni ajratib olish<br/>LangGraph"]
+    extract --> verify["Iqtiboslarni tekshirish"]
+    verify --> findings["Topilmalarni saqlash"]
+    ai --> files["JSON transkript<br/>+ MP3 xulosa"]
+    ai --> index["Qidiruv uchun indekslash"]
 
-    int["<b>Integration Worker</b>"] --> bot["Send Attendee Bot"]
-    bot --> imp["Import Recording"]
-    int --> approve["Wait for Approval<br/>LangGraph"]
-    approve --> send["Send Recap Email<br/>exactly once"]
+    int["<b>Integration Worker</b>"] --> bot["Attendee botini yuborish"]
+    bot --> imp["Yozuvni import qilish"]
+    int --> approve["Tasdiqni kutish<br/>LangGraph"]
+    approve --> send["Recap emailni yuborish<br/>aynan bir marta"]
 
     classDef ours fill:#2563eb,stroke:#1e40af,color:#fff
     classDef key fill:#1e3a8a,stroke:#3b82f6,color:#fff
@@ -94,4 +94,4 @@ flowchart TB
     class findings,files,index,imp,send done
 ```
 
-Colors: dark blue marks the entry or shared step, and green marks a step that saves or delivers a result.
+Ranglar: to'q ko'k — kirish yoki umumiy qadam, yashil — natijani saqlaydigan yoki yetkazadigan qadam.

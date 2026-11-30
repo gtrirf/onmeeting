@@ -1,686 +1,692 @@
-# OnMeeting Non-functional Requirements
+# OnMeeting nofunksional talablari
 
-Task 04 · Requirements & Architecture
+04-vazifa · Talablar va arxitektura
 
-## Classification and scope
+## Toifalash va doira
 
-Source classification records provenance independently of delivery priority. **Original Assignment** requirements preserve the cited baseline. **Essential Foundation** requirements make the baseline or a delivered OnMeeting workflow safe and operable. **Proposed Product Quality** requirements define targets and practices for review. The delivery labels are **Mandatory baseline**, **Required foundation**, and **Proposed** respectively. When a foundation requirement applies only to an extension, it is a condition of delivering that extension. It does not decide MVP inclusion.
+Manba toifasi talab qayerdan kelganini yetkazish ustuvorligidan mustaqil ravishda yozadi:
 
-Numeric values in the quality target matrix are proposals for review. They are neither assignment thresholds nor measured results. The assignment’s mandatory behavior remains in force while numerical targets are reviewed.
+- **Asl topshiriq (Original Assignment)** talablari iqtibos qilingan majburiy asosni saqlaydi.
+- **Zarur poydevor (Essential Foundation)** talablari majburiy asosni yoki yetkazilgan OnMeeting oqimini xavfsiz va ishlaydigan qiladi.
+- **Taklif qilingan mahsulot sifati (Proposed Product Quality)** talablari ko'rib chiqish uchun maqsad va amaliyotlarni belgilaydi.
 
-This specification assumes a three-week internship, one documented reference environment, small representative fixtures, and reuse of existing SDKs and tools. Establish baseline measurements before expanding workload or setting capacity commitments. Keep provider selections open where unresolved.
+Ularga mos yetkazish yorliqlari: **Majburiy asos**, **Zarur poydevor** va **Taklif**. Agar poydevor talabi faqat bitta kengaytmaga tegishli bo'lsa, u shu kengaytmani yetkazish sharti hisoblanadi. U MVP'ga kirish-kirmasligini hal qilmaydi.
 
-## Traceability and required deliverables
+Sifat maqsadlari jadvalidagi raqamlar — ko'rib chiqish uchun takliflar. Ular na topshiriq chegaralari, na o'lchangan natijalar. Raqamli maqsadlar ko'rib chiqilayotgan paytda ham topshiriqning majburiy xatti-harakati kuchda qoladi.
 
-Read this as the quality specification for the [functional requirements](03-functional-requirements.md) and the access boundaries in [Task 02](02-user-roles.md). The [product vision](01-product-vision.md) distinguishes extensions from the baseline. The [original assignment](original-task.md) and [repository instructions](../../AGENTS.md) govern required delivery.
+Bu spetsifikatsiya quyidagilarni nazarda tutadi: uch haftalik amaliyot, bitta hujjatlashtirilgan namunaviy muhit (reference environment), kichik vakillik qiluvchi test fayllari va mavjud SDK hamda vositalardan qayta foydalanish. Ish hajmini oshirish yoki sig'im bo'yicha va'da berishdan oldin boshlang'ich o'lchovlar qilinadi. Hal qilinmagan joylarda provayder tanlovi ochiq qoladi.
 
-The original assignment (§§ 3, 5, 6, 8) requires a reviewed architecture design pack before implementation, with editable C4 context, container, and component views, sequence diagrams, an ER diagram, LangGraph design diagrams, and written trade-offs. It also requires meaningful Git history, the containerized full-stack application with the named FastAPI backend deliverable, a reproducible Docker Compose stack, automated tests without paid AI calls, an evaluation corpus and quality and latency report, and a README with a demonstration of the core workflows. These obligations remain mandatory. Named technology deliverables and any proposed departures are reviewed in architecture work.
+## Kuzatuvchanlik va majburiy topshiriladiganlar
 
-## PERF — Performance
+Buni [funksional talablar](03-functional-requirements.md) va [02-vazifa](02-user-roles.md)dagi kirish chegaralari uchun sifat spetsifikatsiyasi sifatida o'qing. [Mahsulot g'oyasi](01-product-vision.md) kengaytmalarni majburiy asosdan ajratadi. Majburiy yetkazishni [asl topshiriq](original-task.md) va [repozitoriy qoidalari](../../AGENTS.md) belgilaydi.
 
-### NFR-PERF-001 — Standard API latency
+Asl topshiriq (§§ 3, 5, 6, 8) kod yozishdan oldin ko'rib chiqilgan arxitektura dizayn to'plamini talab qiladi: tahrirlanadigan C4 context, container va component ko'rinishlari, sequence diagrammalar, ER diagramma, LangGraph dizayn diagrammalari va yozma trade-off'lar. Shuningdek: mazmunli Git tarixi, nomlangan FastAPI backend bilan konteynerlashtirilgan full-stack ilova, qayta tiklanadigan Docker Compose stack, pullik AI chaqiruvlarisiz avtomatik testlar, baholash korpusi va sifat hamda kechikish bo'yicha hisobot, asosiy oqimlar namoyishi bilan README. Bu majburiyatlar majburiy bo'lib qoladi. Nomlangan texnologiyalar va har qanday taklif qilingan og'ishlar arxitektura ishida ko'rib chiqiladi.
 
-The system shall keep standard REST operations within the proposed latency envelope in QT-01.
+## PERF — Tezlik (performance)
 
-- **Rationale** — Predictable interaction while background work runs.
-- **Related functional requirements** — `FR-MTG-004`, `FR-TSK-005`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — QT-01 passes for the declared workload.
-- **Verification method** — Instrumented API load test.
+### NFR-PERF-001 — Oddiy API kechikishi
 
-### NFR-PERF-002 — Streaming and voice responsiveness
+Tizim oddiy REST amallarini QT-01 dagi taklif qilingan kechikish chegarasida saqlashi kerak.
 
-> **Partially deferred (2026-11-27).** QT-02 (live microphone partial transcripts) stays in scope. QT-03 and QT-04 follow the deferred live voice Q&A (DEC-016, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
+- **Asoslash** — Fonda ishlar bajarilayotganda ham interfeys bashorat qilinadigan tezlikda ishlashi.
+- **Bog'liq funksional talablar** — `FR-MTG-004`, `FR-TSK-005`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — E'lon qilingan ish yuki uchun QT-01 o'tadi.
+- **Tekshirish usuli** — O'lchov asboblari bilan API yuklama testi.
 
-The system shall meet the proposed streaming and voice latency envelopes in QT-02 through QT-04.
+### NFR-PERF-002 — Oqim (streaming) va ovozli javob tezligi
 
-- **Rationale** — Delays disrupt live conversations.
-- **Related functional requirements** — `FR-STT-001`, `FR-AST-001`, `FR-AST-002`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — Report each percentile separately and evaluate QT-02 through QT-04.
-- **Verification method** — Timestamped browser and audio loopback tests.
+> **Qisman keyinga qoldirilgan (2026-11-27).** QT-02 (jonli mikrofon qisman transkriptlari) doirada qoladi. QT-03 va QT-04 keyinga qoldirilgan jonli ovozli Q&A'ga bog'liq (DEC-016, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
 
-### NFR-PERF-003 — Background processing responsiveness
+Tizim QT-02 dan QT-04 gacha bo'lgan taklif qilingan oqim va ovoz kechikishi chegaralariga mos kelishi kerak.
 
-The system shall return control after accepting a processing job without waiting for speech processing to complete.
+- **Asoslash** — Kechikishlar jonli suhbatni buzadi.
+- **Bog'liq funksional talablar** — `FR-STT-001`, `FR-AST-001`, `FR-AST-002`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Har bir persentil alohida hisobot qilinadi va QT-02 dan QT-04 gacha baholanadi.
+- **Tekshirish usuli** — Vaqt belgili brauzer va audio loopback testlari.
 
-- **Rationale** — Large jobs should leave the workspace usable.
-- **Related functional requirements** — `FR-CAP-002`, `FR-MED-003`, `FR-STT-002`
-- **Source classification** — Original Assignment (§ 2.1)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — With a provider response deliberately delayed, submission returns an accessible job status before the provider completes.
-- **Verification method** — API and browser integration test with a delayed provider.
+### NFR-PERF-003 — Fondagi qayta ishlashda javob berish
 
-### NFR-PERF-004 — Bounded upload and large-file processing
+Tizim qayta ishlash job'ini qabul qilgandan keyin nutqni qayta ishlash tugashini kutmasdan boshqaruvni qaytarishi kerak.
 
-The system shall process multi-hour media within declared worker memory and provider input limits while keeping upload outcomes observable.
+- **Asoslash** — Katta ishlar workspace'dan foydalanishga xalaqit bermasligi kerak.
+- **Bog'liq funksional talablar** — `FR-CAP-002`, `FR-MED-003`, `FR-STT-002`
+- **Manba toifasi** — Asl topshiriq (§ 2.1)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Provayder javobi ataylab kechiktirilganda ham, yuborish provayder tugatishidan oldin ko'rsa bo'ladigan job holatini qaytaradi.
+- **Tekshirish usuli** — Kechiktirilgan provayder bilan API va brauzer integratsiya testi.
 
-- **Rationale** — Large inputs can exhaust memory or exceed provider caps.
-- **Related functional requirements** — `FR-CAP-002`, `FR-MED-001`, `FR-MED-002`
-- **Source classification** — Original Assignment (§§ 2.1, 5)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — An accepted multi-hour fixture completes without an out-of-memory exit or an oversized provider request. Record peak worker memory, transferred bytes, and elapsed time. Exercise QT-05 as a proposed fixture minimum.
-- **Verification method** — Instrumented upload and worker benchmark with long audio and video fixtures.
+### NFR-PERF-004 — Chegaralangan yuklash va katta fayllarni qayta ishlash
 
-### NFR-PERF-005 — Output readiness time
+Tizim ko'p soatlik mediani e'lon qilingan worker xotirasi va provayder kirish chegaralari doirasida qayta ishlashi va yuklash natijalarini kuzatsa bo'ladigan qilishi kerak.
 
-The system shall measure and report the time from the end of a recording to the availability of the transcript file, summary, and summary audio.
+- **Asoslash** — Katta fayllar xotirani tugatishi yoki provayder chegarasidan oshib ketishi mumkin.
+- **Bog'liq funksional talablar** — `FR-CAP-002`, `FR-MED-001`, `FR-MED-002`
+- **Manba toifasi** — Asl topshiriq (§§ 2.1, 5)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Qabul qilingan ko'p soatlik test fayli xotira tugashi (out-of-memory) yoki haddan katta provayder so'rovisiz tugaydi. Worker xotirasining eng yuqori qiymati, uzatilgan baytlar va ketgan vaqt yoziladi. QT-05 taklif qilingan minimal test fayli sifatida sinaladi.
+- **Tekshirish usuli** — Uzun audio va video fayllar bilan o'lchov asboblari o'rnatilgan yuklash va worker benchmark'i.
 
-- **Rationale** — Users expect outputs soon after a meeting ends. Long media and TTS add delay.
-- **Related functional requirements** — `FR-CAP-004`, `FR-OUT-001`, `FR-OUT-002`
-- **Source classification** — Proposed Product Quality (added 2026-11-27)
-- **Proposed delivery priority** — Phase A, measured. No target is approved.
-- **Acceptance criteria** — Report median and maximum readiness time by recording length on the reference environment, separating provider import, speech processing, intelligence, and TTS stages.
-- **Verification method** — Timed fixture runs with stage timestamps.
+### NFR-PERF-005 — Natijalar tayyor bo'lish vaqti
 
-## SCALE — Scalability
+Tizim yozuv tugaganidan transkript fayli, xulosa va xulosa audiosi tayyor bo'lgunicha ketgan vaqtni o'lchashi va hisobot qilishi kerak.
 
-### NFR-SCALE-001 — Declared concurrent operating envelope
+- **Asoslash** — Foydalanuvchilar natijani uchrashuv tugashi bilan tezda olishni kutadi. Uzun media va TTS kechikish qo'shadi.
+- **Bog'liq funksional talablar** — `FR-CAP-004`, `FR-OUT-001`, `FR-OUT-002`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati (2026-11-27 da qo'shilgan)
+- **Taklif qilingan ustuvorlik** — Phase A, o'lchanadi. Maqsad tasdiqlanmagan.
+- **Qabul mezonlari** — Namunaviy muhitda yozuv uzunligi bo'yicha mediana va maksimal tayyorlik vaqti hisobot qilinadi. Provayderdan import, nutqni qayta ishlash, tahlil va TTS bosqichlari alohida ko'rsatiladi.
+- **Tekshirish usuli** — Bosqich vaqt belgilari bilan test fayllarini vaqtini o'lchab ishga tushirish.
 
-The system shall sustain the declared combination of active users, recording sessions, native rooms and participants, and queued and running jobs on the documented reference environment.
+## SCALE — Kengayuvchanlik
 
-- **Rationale** — Capacity depends on hardware and provider quotas.
-- **Related functional requirements** — `FR-MTG-001`, `FR-CAP-001`, `FR-CAP-003`, `FR-MED-003`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — A mixed workload at the benchmarked envelope completes with the declared latency and error measurements. Report the observed saturation point and workload composition.
-- **Verification method** — Staged mixed-load benchmark.
+### NFR-SCALE-001 — E'lon qilingan bir vaqtdagi ish chegarasi
 
-### NFR-SCALE-002 — Worker concurrency and backpressure
+Tizim hujjatlashtirilgan namunaviy muhitda faol foydalanuvchilar, yozish sessiyalari, o'zimizning xonalar va ishtirokchilar hamda navbatdagi va ishlayotgan job'larning e'lon qilingan kombinatsiyasini ko'tarishi kerak.
 
-The system shall enforce configured worker concurrency, queue and per-job limits, and signal overload without dropping accepted work.
+- **Asoslash** — Sig'im apparat va provayder kvotalariga bog'liq.
+- **Bog'liq funksional talablar** — `FR-MTG-001`, `FR-CAP-001`, `FR-CAP-003`, `FR-MED-003`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Benchmark qilingan chegaradagi aralash ish yuki e'lon qilingan kechikish va xato o'lchovlari bilan tugaydi. Kuzatilgan to'yinish nuqtasi va ish yuki tarkibi hisobot qilinadi.
+- **Tekshirish usuli** — Bosqichma-bosqich aralash yuklama benchmark'i.
 
-- **Rationale** — Overload must remain recoverable.
-- **Related functional requirements** — `FR-MED-002`, `FR-MED-003`, `FR-MED-004`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Under load above configured limits, active workers stay within the configured cap and jobs are visibly queued, deferred, or rejected before acceptance. Accepted jobs reach a recoverable or terminal state.
-- **Verification method** — Saturation test with constrained workers and quotas.
+### NFR-SCALE-002 — Worker parallelligi va bosimni boshqarish (backpressure)
 
-## REL — Reliability
+Tizim sozlangan worker parallelligi, navbat va har bir job chegaralarini qo'llashi hamda qabul qilingan ishni yo'qotmasdan ortiqcha yuklama haqida signal berishi kerak.
 
-### NFR-REL-001 — Reload and disconnect recovery
+- **Asoslash** — Ortiqcha yuklamadan tiklanib bo'ladigan bo'lishi kerak.
+- **Bog'liq funksional talablar** — `FR-MED-002`, `FR-MED-003`, `FR-MED-004`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Sozlangan chegaradan yuqori yuklamada faol worker'lar soni chegaradan oshmaydi va job'lar ko'rinadigan tarzda navbatga qo'yiladi, keyinga suriladi yoki qabul qilinishidan oldin rad etiladi. Qabul qilingan job'lar tiklanadigan yoki yakuniy holatga yetadi.
+- **Tekshirish usuli** — Cheklangan worker va kvotalar bilan to'yinish testi.
 
-The system shall recover the same recording after supported browser reloads and disconnects, preserving captured audio and identifying unrecoverable loss.
+## REL — Ishonchlilik
 
-- **Rationale** — A recording should retain recoverable media and accurately represent gaps.
-- **Related functional requirements** — `FR-CAP-001`, `FR-CAP-006`, `FR-STT-003`
-- **Source classification** — Original Assignment (§§ 2.1, 5)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Compare recoverable chunks with a source fixture after interruption. Verify correct order and no duplication. Audio never captured is not reconstructed, and missing intervals are disclosed with their known extent.
-- **Verification method** — Browser fault injection with offline, reload, and permission-loss cases.
+### NFR-REL-001 — Sahifa yangilanishi va aloqa uzilishidan tiklanish
 
-### NFR-REL-002 — Bounded retries and timeouts
+Tizim qo'llab-quvvatlanadigan brauzer yangilanishi va aloqa uzilishlaridan keyin o'sha yozuvni tiklashi, yozilgan audioni saqlashi va tiklab bo'lmaydigan yo'qotishni ko'rsatishi kerak.
 
-The system shall bound retry attempts and waiting time for jobs and integration calls and distinguish retryable from terminal failures.
+- **Asoslash** — Yozuv tiklasa bo'ladigan mediani saqlashi va bo'shliqlarni to'g'ri ko'rsatishi kerak.
+- **Bog'liq funksional talablar** — `FR-CAP-001`, `FR-CAP-006`, `FR-STT-003`
+- **Manba toifasi** — Asl topshiriq (§§ 2.1, 5)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Uzilishdan keyin tiklangan bo'laklar manba test fayli bilan solishtiriladi. Tartib to'g'ri va takror yo'qligi tekshiriladi. Umuman yozilmagan audio qayta tiklanmaydi, yo'qolgan oraliqlar ma'lum hajmi bilan ochiq ko'rsatiladi.
+- **Tekshirish usuli** — Brauzerda ataylab xato kiritish: oflayn, sahifa yangilash va ruxsat yo'qolishi holatlari.
 
-- **Rationale** — An unavailable integration must not stall the queue indefinitely.
-- **Related functional requirements** — `FR-CAP-004`, `FR-MED-004`, `FR-STT-003`, `FR-APR-003`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Injected timeouts, transient failures, and permanent failures follow the configured bounds and leave a visible terminal or recoverable state.
-- **Verification method** — Fault injection with controllable provider responses.
+### NFR-REL-002 — Chegaralangan qayta urinishlar va timeout'lar
 
-### NFR-REL-003 — Graceful provider degradation
+Tizim job'lar va integratsiya chaqiruvlari uchun qayta urinishlar soni va kutish vaqtini chegaralashi hamda qayta urinsa bo'ladigan xatolarni yakuniy xatolardan ajratishi kerak.
 
-The system shall keep already authorized artifacts available during isolated provider failures and identify the unavailable capability.
+- **Asoslash** — Ishlamayotgan integratsiya navbatni cheksiz to'xtatib qo'ymasligi kerak.
+- **Bog'liq funksional talablar** — `FR-CAP-004`, `FR-MED-004`, `FR-STT-003`, `FR-APR-003`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Ataylab kiritilgan timeout'lar, vaqtinchalik va doimiy xatolar sozlangan chegaralarga amal qiladi va ko'rinadigan yakuniy yoki tiklanadigan holat qoldiradi.
+- **Tekshirish usuli** — Boshqariladigan provayder javoblari bilan xato kiritish.
 
-- **Rationale** — A single provider outage should not hide unrelated work.
-- **Related functional requirements** — `FR-MED-003`, `FR-STT-003`, `FR-TSK-006`, `FR-AST-004`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — During speech, AI, or task-provider outages, unaffected artifacts remain accessible. Failed features expose actionable status and do not fabricate results or current task data.
-- **Verification method** — Outage simulation with independent provider failures.
+### NFR-REL-003 — Provayder ishlamaganda yumshoq pasayish
 
-## DUR — Data Durability
+Tizim alohida provayder ishlamay qolganda ham avval ruxsat berilgan materiallarni mavjud saqlashi va qaysi imkoniyat ishlamayotganini ko'rsatishi kerak.
 
-### NFR-DUR-001 — Original media integrity
+- **Asoslash** — Bitta provayder ishlamasligi bog'liq bo'lmagan ishlarni yashirmasligi kerak.
+- **Bog'liq funksional talablar** — `FR-MED-003`, `FR-STT-003`, `FR-TSK-006`, `FR-AST-004`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Nutq, AI yoki vazifa provayderi ishlamaganda ta'sirlanmagan materiallar ochiq qoladi. Ishlamayotgan funksiyalar nima qilish kerakligini aytadigan holat ko'rsatadi va natija yoki joriy vazifa ma'lumotini to'qib chiqarmaydi.
+- **Tekshirish usuli** — Provayderlarning mustaqil ishlamay qolishini simulyatsiya qilish.
 
-The system shall preserve the original uploaded audio or video and finalized original capture independently of derived assets and verify integrity after reprocessing.
+## DUR — Ma'lumotlarning saqlanishi
 
-- **Rationale** — Original media anchors playback and evidence.
-- **Related functional requirements** — `FR-CAP-001`, `FR-CAP-002`, `FR-MED-001`, `FR-MED-004`
-- **Source classification** — Original Assignment (§§ 2.1, 5)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Compare the original’s byte checksum before and after processing and a worker restart. A deliberately corrupted test copy is detected before successful playback or reuse.
-- **Verification method** — Media integrity and restart test.
+### NFR-DUR-001 — Asl media butunligi
 
-### NFR-DUR-002 — Durable job and approval state
+Tizim asl yuklangan audio yoki video va yakunlangan asl yozuvni undan olingan fayllardan mustaqil saqlashi va qayta ishlashdan keyin butunligini tekshirishi kerak.
 
-The system shall retain enough state across restarts to resume or safely retry processing and recover pending and decided approvals.
+- **Asoslash** — Asl media ijro va dalil uchun tayanch.
+- **Bog'liq funksional talablar** — `FR-CAP-001`, `FR-CAP-002`, `FR-MED-001`, `FR-MED-004`
+- **Manba toifasi** — Asl topshiriq (§§ 2.1, 5)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Aslning bayt checksum'i qayta ishlashdan va worker qayta ishga tushishidan oldin va keyin solishtiriladi. Ataylab buzilgan test nusxasi muvaffaqiyatli ijro yoki qayta foydalanishdan oldin aniqlanadi.
+- **Tekshirish usuli** — Media butunligi va qayta ishga tushirish testi.
 
-- **Rationale** — Persisted state prevents loss and unintended execution.
-- **Related functional requirements** — `FR-MED-003`, `FR-MED-004`, `FR-APR-001`, `FR-APR-002`
-- **Source classification** — Original Assignment (§§ 2.1, 5)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Restart services mid-job and at pending, approved, and rejected states. Recover the recorded outcome, resume or retry safely, and execute no pending or rejected action.
-- **Verification method** — Process termination and restart tests.
+### NFR-DUR-002 — Saqlanadigan job va tasdiq holati
 
-### NFR-DUR-003 — Backup and restore readiness
+Tizim qayta ishga tushganda qayta ishlashni davom ettirish yoki xavfsiz qayta urinish hamda kutilayotgan va qaror qilingan tasdiqlarni tiklash uchun yetarli holatni saqlashi kerak.
 
-The system shall provide a documented backup and recovery procedure for persistent records, authorized relationships, and original media.
+- **Asoslash** — Saqlangan holat yo'qotish va kutilmagan bajarilishning oldini oladi.
+- **Bog'liq funksional talablar** — `FR-MED-003`, `FR-MED-004`, `FR-APR-001`, `FR-APR-002`
+- **Manba toifasi** — Asl topshiriq (§§ 2.1, 5)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Xizmatlar job o'rtasida hamda kutilayotgan, tasdiqlangan va rad etilgan holatlarda qayta ishga tushiriladi. Yozilgan natija tiklanadi, ish xavfsiz davom etadi yoki qayta urinadi, kutilayotgan yoki rad etilgan amal bajarilmaydi.
+- **Tekshirish usuli** — Jarayonni to'xtatish va qayta ishga tushirish testlari.
 
-- **Rationale** — A documented restore exercise establishes recovery expectations.
-- **Related functional requirements** — `FR-MED-001`, `FR-MED-003`, `FR-APR-002`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — Restore a representative backup into an isolated environment and confirm sample media checksums, access boundaries, job states, and approval records. Record recovery duration and recovery point without assigning unapproved limits.
-- **Verification method** — Isolated restore drill and evidence review.
+### NFR-DUR-003 — Zaxira nusxa va tiklashga tayyorlik
 
-## SEC — Security
+Tizim doimiy yozuvlar, ruxsat bog'lanishlari va asl media uchun hujjatlashtirilgan zaxira nusxa (backup) va tiklash tartibini berishi kerak.
 
-### NFR-SEC-001 — Authenticated sessions and identity
+- **Asoslash** — Hujjatlashtirilgan tiklash mashqi tiklash bo'yicha kutilmalarni belgilaydi.
+- **Bog'liq funksional talablar** — `FR-MED-001`, `FR-MED-003`, `FR-APR-002`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Namunaviy zaxira nusxa alohida muhitga tiklanadi va namunaviy media checksum'lari, kirish chegaralari, job holatlari va tasdiq yozuvlari tasdiqlanadi. Tiklash davomiyligi va tiklash nuqtasi tasdiqlanmagan chegaralar qo'ymasdan yoziladi.
+- **Tekshirish usuli** — Alohida muhitda tiklash mashqi va dalillarni ko'rib chiqish.
 
-The system shall enforce authenticated identity and current session validity on protected operations.
+## SEC — Xavfsizlik
 
-- **Rationale** — Server-verified identity is necessary for isolation.
-- **Related functional requirements** — `FR-AUTH-002`, `FR-AUTH-003`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Invalid, expired, logged-out, or altered credentials fail protected API and live-connection tests. Client-provided identity does not change the acting user.
-- **Verification method** — API and session security tests.
+### NFR-SEC-001 — Autentifikatsiyalangan sessiyalar va identifikator
 
-### NFR-SEC-002 — Workspace and resource isolation
+Tizim himoyalangan amallarda tasdiqlangan identifikator va joriy sessiya amal qilishini talab qilishi kerak.
 
-> **Updated (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Personal workspaces and project-scoped permissions no longer exist. Isolation is enforced by workspace membership: a single-member workspace is the user boundary, and a shared workspace is the team boundary.
+- **Asoslash** — Ajratish uchun server tekshirgan identifikator kerak.
+- **Bog'liq funksional talablar** — `FR-AUTH-002`, `FR-AUTH-003`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Noto'g'ri, muddati o'tgan, chiqilgan yoki o'zgartirilgan ma'lumotlar himoyalangan API va jonli ulanish testlaridan o'tmaydi. Klient yuborgan identifikator amal bajarayotgan foydalanuvchini o'zgartirmaydi.
+- **Tekshirish usuli** — API va sessiya xavfsizligi testlari.
 
-The system shall enforce resource and workspace boundaries for direct and derived access, including personal workspaces and project-scoped permissions.
+### NFR-SEC-002 — Workspace va resurslarni ajratish
 
-- **Rationale** — An authorized role in one workspace grants no access to another user’s private resources.
-- **Related functional requirements** — `FR-WS-001`, `FR-ACL-001`, `FR-ACL-002`, `FR-ACL-003`, `FR-RAG-003`
-- **Source classification** — Original Assignment (§§ 2.4, 5, 6)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Denied tests cover media, search, citations, reports, artifacts, and caches. Evaluate QT-10 on this defined suite.
-- **Verification method** — Multi-tenant negative and positive authorization tests.
+> **Yangilangan (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Shaxsiy workspace'lar va loyiha doirasidagi ruxsatlar endi yo'q. Ajratish workspace a'zoligi orqali ta'minlanadi: bir a'zoli workspace — foydalanuvchi chegarasi, umumiy workspace — jamoa chegarasi.
 
-### NFR-SEC-003 — Privileged access and revalidation
+Tizim to'g'ridan-to'g'ri va hosila kirish uchun resurs va workspace chegaralarini, jumladan shaxsiy workspace'lar va loyiha doirasidagi ruxsatlarni qo'llashi kerak.
 
-The system shall revalidate roles, resource grants, and approvals at access, delivery, and execution, including for scoped external participants.
+- **Asoslash** — Bir workspace'dagi ruxsat berilgan rol boshqa foydalanuvchining maxfiy resurslariga kirish huquqini bermaydi.
+- **Bog'liq funksional talablar** — `FR-WS-001`, `FR-ACL-001`, `FR-ACL-002`, `FR-ACL-003`, `FR-RAG-003`
+- **Manba toifasi** — Asl topshiriq (§§ 2.4, 5, 6)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Rad etish testlari media, qidiruv, havolalar, hisobotlar, materiallar va keshlarni qamraydi. QT-10 shu belgilangan test to'plamida baholanadi.
+- **Tekshirish usuli** — Ko'p tenant'li salbiy va ijobiy ruxsat testlari.
 
-- **Rationale** — Revocation and role changes must constrain queued and active work.
-- **Related functional requirements** — `FR-ACL-002`, `FR-ACL-004`, `FR-ACL-005`, `FR-APR-003`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Revoked roles, expired grants, and invalidated approvals deny affected access and prevent queued side effects at the next applicable decision point.
-- **Verification method** — Role, session, and approval change tests.
+### NFR-SEC-003 — Imtiyozli kirish va qayta tekshirish
 
-### NFR-SEC-004 — Media and credential protection
+Tizim rollar, resurs ruxsatnomalari va tasdiqlarni kirish, yetkazish va bajarish paytida qayta tekshirishi kerak, jumladan doirasi cheklangan tashqi ishtirokchilar uchun ham.
 
-The system shall deliver protected media through authorized access and keep credentials and internal storage paths out of client responses and diagnostic output.
+- **Asoslash** — Ruxsat bekor qilinishi va rol o'zgarishi navbatdagi va faol ishlarni ham cheklashi kerak.
+- **Bog'liq funksional talablar** — `FR-ACL-002`, `FR-ACL-004`, `FR-ACL-005`, `FR-APR-003`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Bekor qilingan rollar, muddati o'tgan ruxsatnomalar va bekor qilingan tasdiqlar keyingi qaror nuqtasida ta'sirlangan kirishni rad etadi va navbatdagi side-effect'larning oldini oladi.
+- **Tekshirish usuli** — Rol, sessiya va tasdiq o'zgarishi testlari.
 
-- **Rationale** — Raw credentials bypass application authorization.
-- **Related functional requirements** — `FR-ACL-001`, `FR-ACL-006`, `FR-TRN-001`
-- **Source classification** — Original Assignment (§ 5)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — An expired or unauthorized media request fails. Authorized playback works without disclosing credentials or internal paths. Secret scan finds no seeded credential in captured outputs.
-- **Verification method** — Media access tests and output inspection.
+### NFR-SEC-004 — Media va kalitlarni himoyalash
 
-### NFR-SEC-005 — Webhook authenticity and scope
+Tizim himoyalangan mediani ruxsat bilan yetkazishi, kalitlar va ichki saqlash yo'llarini klient javoblari va diagnostika chiqishlaridan uzoq tutishi kerak.
 
-The system shall verify incoming provider events using the approved provider mechanism and scope processing to authenticated, authorized requests.
+- **Asoslash** — Ochiq kalitlar ilova ruxsatlarini aylanib o'tadi.
+- **Bog'liq funksional talablar** — `FR-ACL-001`, `FR-ACL-006`, `FR-TRN-001`
+- **Manba toifasi** — Asl topshiriq (§ 5)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Muddati o'tgan yoki ruxsatsiz media so'rovi ishlamaydi. Ruxsat berilgan ijro kalitlar yoki ichki yo'llarni oshkor qilmasdan ishlaydi. Sirlarni qidirish skaneri yig'ilgan chiqishlarda ataylab joylangan kalitni topmaydi.
+- **Tekshirish usuli** — Media kirish testlari va chiqishlarni tekshirish.
 
-- **Rationale** — Forged or replayed events can attach media to the wrong workspace.
-- **Related functional requirements** — `FR-ACL-006`, `FR-CAP-004`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Forged, unmatched, and replayed events cannot create unauthorized or duplicate artifacts. A verified matching event updates only its intended capture. For the primary meeting bot provider (Attendee), this covers `X-Webhook-Signature` verification and deduplication by delivery `idempotency_key`.
-- **Verification method** — Integration security tests with provider fixtures.
+### NFR-SEC-005 — Webhook haqiqiyligi va doirasi
 
-### NFR-SEC-006 — AI tool authorization and injection resistance
+Tizim kiruvchi provayder hodisalarini tasdiqlangan provayder mexanizmi bilan tekshirishi va qayta ishlashni tasdiqlangan, ruxsat berilgan so'rovlar bilan cheklashi kerak.
 
-The system shall enforce backend authorization before private retrieval, model disclosure, and tool execution, treating user and retrieved text as untrusted data.
+- **Asoslash** — Soxta yoki qayta yuborilgan hodisalar mediani noto'g'ri workspace'ga biriktirishi mumkin.
+- **Bog'liq funksional talablar** — `FR-ACL-006`, `FR-CAP-004`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Soxta, mos kelmaydigan va qayta yuborilgan hodisalar ruxsatsiz yoki takroriy material yarata olmaydi. Tekshirilgan mos hodisa faqat o'zining yozib olish so'rovini yangilaydi. Asosiy meeting bot provayderi (Attendee) uchun bu `X-Webhook-Signature` tekshiruvi va yetkazish `idempotency_key` bo'yicha takrorni olib tashlashni qamraydi.
+- **Tekshirish usuli** — Provayder fixture'lari bilan integratsiya xavfsizligi testlari.
 
-- **Rationale** — Model behavior cannot substitute for permission checks.
-- **Related functional requirements** — `FR-ACL-005`, `FR-RAG-003`, `FR-AST-004`, `FR-APR-003`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Direct and indirect injection fixtures trigger no unauthorized tool call, private disclosure, or side effect. A permitted control operation still works.
-- **Verification method** — Adversarial fixtures and inspection of tool and provider calls.
+### NFR-SEC-006 — AI tool ruxsati va injection'ga chidamlilik
 
-## PRIV — Privacy
+Tizim maxfiy ma'lumot olish, modelga oshkor qilish va tool bajarilishidan oldin backend ruxsatini tekshirishi, foydalanuvchi va topilgan matnni ishonchsiz ma'lumot sifatida qarashi kerak.
 
-### NFR-PRIV-001 — Consent enforcement
+- **Asoslash** — Model xatti-harakati ruxsat tekshiruvlari o'rnini bosa olmaydi.
+- **Bog'liq funksional talablar** — `FR-ACL-005`, `FR-RAG-003`, `FR-AST-004`, `FR-APR-003`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — To'g'ridan-to'g'ri va bilvosita injection test fayllari ruxsatsiz tool chaqiruviga, maxfiy oshkor qilishga yoki side-effect'ga olib kelmaydi. Ruxsat berilgan nazorat amali baribir ishlaydi.
+- **Tekshirish usuli** — Hujumkor test fayllari va tool hamda provayder chaqiruvlarini tekshirish.
 
-The system shall apply the approved recording consent rules consistently across capture methods.
+## PRIV — Maxfiylik
 
-- **Rationale** — Recording requires meaningful enforcement of the policy ultimately selected.
-- **Related functional requirements** — `FR-CAP-001`, `FR-CAP-003`, `FR-CAP-004`, `FR-CAP-005`, `FR-CAP-006`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — In policy fixtures, denied or missing required consent blocks capture, and withdrawal and late joins trigger the configured behavior. Record the policy version used for tests.
-- **Verification method** — Policy-driven integration and UI tests.
+### NFR-PRIV-001 — Rozilikni qo'llash
 
-### NFR-PRIV-002 — Voice profiles and private personal tasks
+Tizim tasdiqlangan yozib olish rozilik qoidalarini barcha yozib olish usullarida bir xil qo'llashi kerak.
 
-> **Partially removed (2026-11-27).** The personal-task part is removed with the Tasks module ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The voice profile protection remains in force.
+- **Asoslash** — Yozib olish oxir-oqibat tanlangan siyosatning haqiqiy qo'llanishini talab qiladi.
+- **Bog'liq funksional talablar** — `FR-CAP-001`, `FR-CAP-003`, `FR-CAP-004`, `FR-CAP-005`, `FR-CAP-006`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Siyosat test fayllarida rad etilgan yoki yo'q kerakli rozilik yozishni bloklaydi, rozilikni qaytarib olish va kech qo'shilish sozlangan xatti-harakatni ishga tushiradi. Testlarda ishlatilgan siyosat versiyasi yoziladi.
+- **Tekshirish usuli** — Siyosatga asoslangan integratsiya va UI testlari.
 
-The system shall restrict voice profiles to their authorized use and exclude personal tasks from team outputs and derived aggregates.
+### NFR-PRIV-002 — Ovoz profillari va maxfiy shaxsiy vazifalar
 
-- **Rationale** — Biometric data and private tasks must remain private.
-- **Related functional requirements** — `FR-WS-001`, `FR-SPK-002`, `FR-TSK-001`, `FR-AST-004`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — A team admin cannot fetch another user’s voice sample or derived profile. Personal tasks appear in none of the team report details, counts, or citations.
-- **Verification method** — Negative authorization and report fixture tests.
+> **Qisman olib tashlangan (2026-11-27).** Shaxsiy vazifalarga oid qism Tasks moduli bilan birga olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Ovoz profillarini himoyalash kuchda qoladi.
 
-### NFR-PRIV-003 — External AI disclosure boundaries
+Tizim ovoz profillarini faqat ruxsat berilgan foydalanish bilan cheklashi va shaxsiy vazifalarni jamoa natijalari va jamlanmalaridan chiqarib tashlashi kerak.
 
-The system shall limit externally processed inputs to authorized content and fields permitted under the approved processing policy.
+- **Asoslash** — Biometrik ma'lumotlar va maxfiy vazifalar maxfiy qolishi kerak.
+- **Bog'liq funksional talablar** — `FR-WS-001`, `FR-SPK-002`, `FR-TSK-001`, `FR-AST-004`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Jamoa admini boshqa foydalanuvchining ovoz namunasi yoki undan olingan profilni ola olmaydi. Shaxsiy vazifalar jamoa hisobotining hech bir tafsiloti, soni yoki havolasida ko'rinmaydi.
+- **Tekshirish usuli** — Salbiy ruxsat va hisobot test fayllari.
 
-- **Rationale** — Provider requests can disclose information beyond an intended audience.
-- **Related functional requirements** — `FR-ACL-006`, `FR-RAG-003`, `FR-AST-004`, `FR-REP-003`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Captured provider payloads contain only approved fields and permitted sources. Forbidden content is blocked before transmission.
-- **Verification method** — Provider boundary tests with a recording mock.
+### NFR-PRIV-003 — Tashqi AI'ga oshkor qilish chegaralari
 
-### NFR-PRIV-004 — Retention and deletion enforcement
+Tizim tashqarida qayta ishlanadigan ma'lumotlarni ruxsat berilgan kontent va tasdiqlangan qayta ishlash siyosati ruxsat bergan maydonlar bilan cheklashi kerak.
 
-The system shall apply approved retention and deletion rules to sources, derived data, and applicable backup and integration copies.
+- **Asoslash** — Provayder so'rovlari ma'lumotni mo'ljallangan auditoriyadan tashqariga oshkor qilishi mumkin.
+- **Bog'liq funksional talablar** — `FR-ACL-006`, `FR-RAG-003`, `FR-AST-004`, `FR-REP-003`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Ushlab olingan provayder so'rovlarida faqat tasdiqlangan maydonlar va ruxsat berilgan manbalar bo'ladi. Taqiqlangan kontent yuborilishidan oldin bloklanadi.
+- **Tekshirish usuli** — Yozib oluvchi mock bilan provayder chegarasi testlari.
 
-- **Rationale** — Deleted material can otherwise remain discoverable in indexes and answers.
-- **Related functional requirements** — `FR-DOC-002`, `FR-TRN-003`, `FR-AST-005`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — A deletion or expiry fixture removes access to the source and its cached or indexed content. Verify removal or expiry of copies according to the approved schedule.
-- **Verification method** — Lifecycle tests and storage and index inspection.
+### NFR-PRIV-004 — Saqlash muddati va o'chirishni qo'llash
 
-### NFR-PRIV-005 — Shared voice audience privacy
+Tizim tasdiqlangan saqlash muddati va o'chirish qoidalarini manbalar, hosila ma'lumotlar hamda tegishli zaxira va integratsiya nusxalariga qo'llashi kerak.
 
-> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+- **Asoslash** — Aks holda o'chirilgan material indekslar va javoblarda topilib qolishi mumkin.
+- **Bog'liq funksional talablar** — `FR-DOC-002`, `FR-TRN-003`, `FR-AST-005`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — O'chirish yoki muddat tugashi test fayli manbaga va uning keshlangan yoki indekslangan mazmuniga kirishni olib tashlaydi. Nusxalarning tasdiqlangan jadval bo'yicha o'chirilishi yoki muddati tugashi tekshiriladi.
+- **Tekshirish usuli** — Hayot sikli testlari va saqlash hamda indekslarni tekshirish.
 
-The system shall authorize shared voice content for all intended listeners before retrieval and playback and reassess access on audience change.
+### NFR-PRIV-005 — Umumiy ovozli auditoriya maxfiyligi
 
-- **Rationale** — Spoken responses can disclose data beyond the requester’s permissions.
-- **Related functional requirements** — `FR-REP-001`, `FR-REP-003`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Restricted evidence is absent from the model request and shared audio when a listener lacks access. Unknown or newly unauthorized audiences cause output to be withheld or stopped.
-- **Verification method** — Multi-participant test with simulated audience changes.
+> **Phase B'ga qoldirilgan (2026-11-27).** LiveKit orqali o'zimizning uchrashuvlar Phase A tugab, ko'rib chiqilgandan keyin keladi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A bu talabga to'sqinlik qilmasligi kerak.
 
-### NFR-PRIV-006 — Recap email disclosure boundaries
+Tizim umumiy ovozli kontentni qidiruv va ijrodan oldin barcha mo'ljallangan tinglovchilar uchun ruxsat bilan tekshirishi va auditoriya o'zgarganda kirishni qayta baholashi kerak.
 
-The system shall limit recap email content and recipients to what the approved disclosure policy allows, and keep protected outputs behind authorized links by default.
+- **Asoslash** — Og'zaki javoblar so'rovchi ruxsatlaridan tashqaridagi ma'lumotni oshkor qilishi mumkin.
+- **Bog'liq funksional talablar** — `FR-REP-001`, `FR-REP-003`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Tinglovchida kirish huquqi bo'lmasa, cheklangan dalil model so'rovi va umumiy audioda bo'lmaydi. Noma'lum yoki yangi ruxsatsiz auditoriya javobni ushlab qolishga yoki to'xtatishga olib keladi.
+- **Tekshirish usuli** — Auditoriya o'zgarishi simulyatsiya qilingan ko'p ishtirokchili test.
 
-- **Rationale** — Email leaves OnMeeting's access control.
-- **Related functional requirements** — `FR-OUT-004`, `FR-APR-001`, `FR-APR-003`
-- **Source classification** — Essential Foundation (added 2026-11-27)
-- **Proposed delivery priority** — Phase A
-- **Acceptance criteria** — The approver sees every recipient, including external addresses. Attachments are sent only if the policy allows them. Default emails contain sign-in links rather than files. Seeded secrets and storage paths never appear in emails.
-- **Verification method** — Mock email sender inspection and policy fixture tests.
+### NFR-PRIV-006 — Recap email oshkor qilish chegaralari
 
-## AIQ — AI Quality and Evaluation
+Tizim recap email mazmuni va qabul qiluvchilarni tasdiqlangan oshkor qilish siyosati ruxsat bergan doirada cheklashi va himoyalangan natijalarni odatiy holatda ruxsatli havolalar ortida saqlashi kerak.
 
-### NFR-AIQ-001 — Representative evaluation set
+- **Asoslash** — Email OnMeeting kirish nazoratidan tashqariga chiqadi.
+- **Bog'liq funksional talablar** — `FR-OUT-004`, `FR-APR-001`, `FR-APR-003`
+- **Manba toifasi** — Zarur poydevor (2026-11-27 da qo'shilgan)
+- **Taklif qilingan ustuvorlik** — Phase A
+- **Qabul mezonlari** — Tasdiqlovchi har bir qabul qiluvchini, jumladan tashqi manzillarni ko'radi. Fayl biriktirish faqat siyosat ruxsat bersa yuboriladi. Odatiy emaillarda fayl emas, tizimga kirish havolalari bo'ladi. Ataylab joylangan sirlar va saqlash yo'llari emaillarda hech qachon ko'rinmaydi.
+- **Tekshirish usuli** — Mock email yuboruvchini tekshirish va siyosat test fayllari.
 
-The system shall support repeatable evaluation using a reviewed multi-speaker corpus, reference transcripts and speaker timelines, labeled findings, and reference questions with relevant passages.
+## AIQ — AI sifati va baholash
 
-- **Rationale** — Quality measurements need comparable reference evidence.
-- **Related functional requirements** — `FR-STT-002`, `FR-SPK-001`, `FR-INT-001`, `FR-RAG-001`, `FR-AST-001`
-- **Source classification** — Original Assignment (§ 6)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Version the corpus and questions and record sample counts, speaker overlap, audio conditions, languages represented, and labeling rules. Separate tuning and reporting examples.
-- **Verification method** — Corpus and reproducibility review.
+### NFR-AIQ-001 — Vakillik qiluvchi baholash to'plami
 
-### NFR-AIQ-002 — Speech and diarization measurement
+Tizim takrorlanadigan baholashni qo'llab-quvvatlashi kerak: ko'rib chiqilgan ko'p spikerli korpus, namunaviy transkriptlar va spiker vaqt chiziqlari, belgilangan topilmalar va tegishli parchalari bor namunaviy savollar bilan.
 
-The system shall measure word error rate and diarization error rate against reviewed references.
+- **Asoslash** — Sifat o'lchovlari uchun solishtirsa bo'ladigan namunaviy dalil kerak.
+- **Bog'liq funksional talablar** — `FR-STT-002`, `FR-SPK-001`, `FR-INT-001`, `FR-RAG-001`, `FR-AST-001`
+- **Manba toifasi** — Asl topshiriq (§ 6)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Korpus va savollar versiyalanadi; namunalar soni, spikerlar ustma-ust gapirishi, audio sharoitlari, tillar va belgilash qoidalari yoziladi. Sozlash (tuning) va hisobot namunalari ajratiladi.
+- **Tekshirish usuli** — Korpus va qayta takrorlanuvchanlikni ko'rib chiqish.
 
-- **Rationale** — Speech errors affect navigation, attribution, and extraction.
-- **Related functional requirements** — `FR-STT-001`, `FR-STT-002`, `FR-SPK-001`
-- **Source classification** — Original Assignment (§ 6)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Report WER as substitutions, deletions, and insertions divided by reference words. Report DER as missed, false alarm, and confused speaker time divided by reference speaker time. Declare text normalization, overlap scoring, and diarization collar.
-- **Verification method** — Run scoring over versioned reference fixtures.
+### NFR-AIQ-002 — Nutq va diarization'ni o'lchash
 
-### NFR-AIQ-003 — Speaker matching and unknown rejection
+Tizim so'z xatosi darajasi (WER) va diarization xatosi darajasini (DER) ko'rib chiqilgan namunalarga nisbatan o'lchashi kerak.
 
-The system shall measure enrolled-speaker identification and unknown-speaker rejection at candidate thresholds.
+- **Asoslash** — Nutq xatolari navigatsiya, kimga tegishlilikni aniqlash va ajratib olishga ta'sir qiladi.
+- **Bog'liq funksional talablar** — `FR-STT-001`, `FR-STT-002`, `FR-SPK-001`
+- **Manba toifasi** — Asl topshiriq (§ 6)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — WER = (almashtirishlar + o'chirishlar + qo'shishlar) / namunadagi so'zlar soni. DER = (o'tkazib yuborilgan + noto'g'ri signal + chalkashtirilgan spiker vaqti) / namunadagi spiker vaqti. Matn normallashtirish, ustma-ust gapirishni baholash va diarization collar'i e'lon qilinadi.
+- **Tekshirish usuli** — Versiyalangan namunaviy fayllar ustida baholashni ishga tushirish.
 
-- **Rationale** — False matches can attribute statements to the wrong person.
-- **Related functional requirements** — `FR-SPK-002`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — Report correct identification, enrolled-speaker misses, and false acceptance of unknown speakers on held-out enrolled and unknown samples. Record test conditions and thresholds used.
-- **Verification method** — Held-out matching benchmark and threshold sweep.
+### NFR-AIQ-003 — Spikerni moslashtirish va noma'lumni rad etish
 
-### NFR-AIQ-004 — Global timestamp alignment
+Tizim ro'yxatdan o'tgan spikerni aniqlash va noma'lum spikerni rad etishni nomzod chegaralarda o'lchashi kerak.
 
-The system shall measure timestamp drift against manually labeled source anchors, including segment boundaries and late recording intervals.
+- **Asoslash** — Noto'g'ri moslik gaplarni boshqa odamga bog'lab qo'yishi mumkin.
+- **Bog'liq funksional talablar** — `FR-SPK-002`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Ajratib qo'yilgan ro'yxatdagi va noma'lum namunalarda to'g'ri aniqlash, ro'yxatdagi spikerni o'tkazib yuborish va noma'lum spikerni noto'g'ri qabul qilish hisobot qilinadi. Test sharoitlari va ishlatilgan chegaralar yoziladi.
+- **Tekshirish usuli** — Ajratilgan to'plamda moslashtirish benchmark'i va chegaralarni sinab chiqish.
 
-- **Rationale** — Accurate alignment makes citations and playback usable.
-- **Related functional requirements** — `FR-MED-002`, `FR-STT-002`, `FR-TRN-001`
-- **Source classification** — Original Assignment (§§ 2.1, 5, 6)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Compute absolute error on declared anchors and report median, p95, and largest observed errors. Evaluate the proposed QT-06 threshold separately.
-- **Verification method** — Long recording alignment benchmark.
+### NFR-AIQ-004 — Umumiy vaqt belgilarining mosligi
 
-### NFR-AIQ-005 — Extraction precision and recall
+Tizim vaqt belgilari siljishini qo'lda belgilangan manba nuqtalariga nisbatan, jumladan segment chegaralari va yozuvning oxirgi qismlarida o'lchashi kerak.
 
-The system shall measure decision and action-item extraction against reviewed annotations and report precision and recall.
+- **Asoslash** — Aniq moslik havolalar va ijroni foydali qiladi.
+- **Bog'liq funksional talablar** — `FR-MED-002`, `FR-STT-002`, `FR-TRN-001`
+- **Manba toifasi** — Asl topshiriq (§§ 2.1, 5, 6)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — E'lon qilingan nuqtalarda absolyut xato hisoblanadi va mediana, p95 va eng katta kuzatilgan xatolar hisobot qilinadi. Taklif qilingan QT-06 chegarasi alohida baholanadi.
+- **Tekshirish usuli** — Uzun yozuvda moslik benchmark'i.
 
-- **Rationale** — Both false commitments and missing commitments affect follow-up.
-- **Related functional requirements** — `FR-INT-001`, `FR-INT-002`, `FR-INT-003`
-- **Source classification** — Original Assignment (§§ 2.3, 6)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Report true positives, false positives, false negatives, precision and recall by category using a documented matching rubric. Evaluate QT-07 as a proposed precision threshold.
-- **Verification method** — Human-labeled extraction benchmark.
+### NFR-AIQ-005 — Ajratib olish aniqligi (precision) va to'liqligi (recall)
 
-### NFR-AIQ-006 — Quote and semantic evidence verification
+Tizim qaror va vazifalarni ajratib olishni ko'rib chiqilgan belgilashlarga nisbatan o'lchashi va precision hamda recall'ni hisobot qilishi kerak.
 
-The system shall verify quote existence and semantic support before confirming decisions or action items and measure verification coverage.
+- **Asoslash** — Soxta va'dalar ham, o'tkazib yuborilgan va'dalar ham keyingi ishlarga ta'sir qiladi.
+- **Bog'liq funksional talablar** — `FR-INT-001`, `FR-INT-002`, `FR-INT-003`
+- **Manba toifasi** — Asl topshiriq (§§ 2.3, 6)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Hujjatlashtirilgan moslik qoidasi bo'yicha toifalar kesimida to'g'ri topilganlar, noto'g'ri topilganlar, o'tkazib yuborilganlar, precision va recall hisobot qilinadi. QT-07 taklif qilingan precision chegarasi sifatida baholanadi.
+- **Tekshirish usuli** — Inson belgilagan ajratib olish benchmark'i.
 
-- **Rationale** — A real quote can still be used to justify an unsupported claim.
-- **Related functional requirements** — `FR-INT-001`, `FR-INT-002`
-- **Source classification** — Original Assignment (§§ 2.3, 5, 6)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Test exact and normalized quotes, absent quotes, wrong speakers, genuine but insufficient quotes, and tentative wording. Report gate coverage and human-reviewed semantic errors separately. Evaluate QT-08.
-- **Verification method** — Verification workflow tests and human evidence audit.
+### NFR-AIQ-006 — Iqtibos va ma'no bo'yicha dalil tekshiruvi
 
-### NFR-AIQ-007 — Retrieval quality with and without reranking
+Tizim qaror yoki vazifalarni tasdiqlashdan oldin iqtibos mavjudligini va ma'no jihatidan qo'llab-quvvatlashini tekshirishi va tekshiruv qamrovini o'lchashi kerak.
 
-The system shall measure Recall@k on a fixed question set before and after reranking with equivalent authorized candidates and filters.
+- **Asoslash** — Haqiqiy iqtibos ham asossiz da'voni oqlash uchun ishlatilishi mumkin.
+- **Bog'liq funksional talablar** — `FR-INT-001`, `FR-INT-002`
+- **Manba toifasi** — Asl topshiriq (§§ 2.3, 5, 6)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Aniq va normallashtirilgan iqtiboslar, yo'q iqtiboslar, noto'g'ri spikerlar, haqiqiy lekin yetarli bo'lmagan iqtiboslar va taxminiy so'zlar sinab ko'riladi. Tekshiruv qamrovi va inson ko'rib chiqqan ma'no xatolari alohida hisobot qilinadi. QT-08 baholanadi.
+- **Tekshirish usuli** — Tekshiruv workflow testlari va dalillarni inson tomonidan audit qilish.
 
-- **Rationale** — Measurement shows whether reranking improves retrieval.
-- **Related functional requirements** — `FR-RAG-001`, `FR-RAG-002`, `FR-RAG-003`
-- **Source classification** — Original Assignment (§§ 2.4, 6)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Report macro Recall@k for declared k values, including 10, under both variants, candidate depth, and sample count. Evaluate QT-09 on the proposed final configuration.
-- **Verification method** — Repeatable retrieval benchmark.
+### NFR-AIQ-007 — Reranking bilan va reranking'siz qidiruv sifati
 
-### NFR-AIQ-008 — Answer grounding, citations, and uncertainty
+Tizim belgilangan savollar to'plamida, teng ruxsat berilgan nomzodlar va filtrlar bilan, reranking'dan oldin va keyin Recall@k'ni o'lchashi kerak.
 
-The system shall measure answer support and citation accuracy and verify uncertainty handling on unsupported questions.
+- **Asoslash** — O'lchov reranking qidiruvni yaxshilaydimi-yo'qmi, shuni ko'rsatadi.
+- **Bog'liq funksional talablar** — `FR-RAG-001`, `FR-RAG-002`, `FR-RAG-003`
+- **Manba toifasi** — Asl topshiriq (§§ 2.4, 6)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — E'lon qilingan k qiymatlari, jumladan 10 uchun, ikkala variantda macro Recall@k, nomzodlar chuqurligi va namunalar soni hisobot qilinadi. QT-09 taklif qilingan yakuniy konfiguratsiyada baholanadi.
+- **Tekshirish usuli** — Takrorlanadigan qidiruv benchmark'i.
 
-- **Rationale** — Fluent answers can misrepresent weak evidence.
-- **Related functional requirements** — `FR-RAG-004`, `FR-AST-001`, `FR-AST-006`
-- **Source classification** — Original Assignment (§§ 1, 2.4)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Report supported factual claims divided by factual claims reviewed and correct citations divided by citations reviewed. Unsupported and conflicting controls must identify uncertainty without presenting the unsupported claim as fact.
-- **Verification method** — Human rubric review plus citation navigation tests.
+### NFR-AIQ-008 — Javobni asoslash, havolalar va noaniqlik
 
-### NFR-AIQ-009 — Voice latency evaluation
+Tizim javobning qo'llab-quvvatlanishi va havolalar aniqligini o'lchashi hamda dalili yo'q savollarda noaniqlikni to'g'ri ko'rsatishini tekshirishi kerak.
 
-> **Removed from current scope (2026-11-28, developer decision).** Live voice Q&A is no longer planned for now. This remains a recorded deviation from original-task §2.4, §6, and §8.6 (DEC-016, closed). It may return later through a new decision. `FR-AST-007` keeps the text-to-speech part.
+- **Asoslash** — Ravon javoblar zaif dalilni noto'g'ri ko'rsatishi mumkin.
+- **Bog'liq funksional talablar** — `FR-RAG-004`, `FR-AST-001`, `FR-AST-006`
+- **Manba toifasi** — Asl topshiriq (§§ 1, 2.4)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Qo'llab-quvvatlangan faktik da'volar / ko'rib chiqilgan faktik da'volar va to'g'ri havolalar / ko'rib chiqilgan havolalar hisobot qilinadi. Dalilsiz va qarama-qarshi nazorat savollarida noaniqlik ko'rsatilishi va asossiz da'vo fakt sifatida aytilmasligi kerak.
+- **Tekshirish usuli** — Inson tomonidan rubrika bo'yicha ko'rib chiqish va havolalar navigatsiyasi testlari.
 
-> **Deferred (2026-11-27).** Live voice Q&A is deferred to a later phase ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016). Until approval, the voice latency part of the original §6 evaluation is not covered.
+### NFR-AIQ-009 — Ovoz kechikishini baholash
 
-The system shall measure and report voice turn latency on representative answerable questions.
+> **Hozirgi doiradan olib tashlangan (2026-11-28, dasturchi qarori).** Jonli ovozli Q&A hozircha rejalashtirilmagan. Bu original-task §2.4, §6 va §8.6 dan yozib qo'yilgan og'ish bo'lib qoladi (DEC-016, yopilgan). Yangi qaror bilan keyinroq qaytishi mumkin. Text-to-speech qismini `FR-AST-007` saqlab qoladi.
 
-- **Rationale** — Real-time usability depends on end-to-end latency.
-- **Related functional requirements** — `FR-AST-001`, `FR-AST-002`
-- **Source classification** — Original Assignment (§ 6)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Report sample count, percentiles, failures, and environment for the QT-03 boundary. Measure interruptions separately under QT-04.
-- **Verification method** — Instrumented audio loopback benchmark.
+> **Keyinga qoldirilgan (2026-11-27).** Jonli ovozli Q&A keyingi bosqichga qoldirildi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Bu original-task §2.4 va §8.6 dan og'ish, mentorning yozma roziligi kutilmoqda (DEC-016). Rozilik kelguncha asl §6 baholashining ovoz kechikishi qismi qamralmaydi.
 
-### NFR-AIQ-010 — Task report freshness
+Tizim vakillik qiluvchi javob berish mumkin bo'lgan savollarda ovozli navbat kechikishini o'lchashi va hisobot qilishi kerak.
 
-> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+- **Asoslash** — Real vaqtda qulay foydalanish boshidan oxirigacha kechikishga bog'liq.
+- **Bog'liq funksional talablar** — `FR-AST-001`, `FR-AST-002`
+- **Manba toifasi** — Asl topshiriq (§ 6)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — QT-03 chegarasi uchun namunalar soni, persentillar, xatolar va muhit hisobot qilinadi. Bo'lib qo'yish QT-04 bo'yicha alohida o'lchanadi.
+- **Tekshirish usuli** — O'lchov asboblari o'rnatilgan audio loopback benchmark'i.
 
-The system shall verify freshness and permission scope of task data shown as current.
+### NFR-AIQ-010 — Vazifa hisobotining yangiligi
 
-- **Rationale** — Indexed or cached task status can mislead users.
-- **Related functional requirements** — `FR-TSK-006`, `FR-AST-004`, `FR-REP-002`, `FR-ANA-002`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — A report reflects a known provider update once available through its authorized read path. If freshness cannot be established, the report discloses that or omits the data. Record source read and update times where available.
-- **Verification method** — Task-provider fixtures with updates and outage cases.
+> **Olib tashlangan (2026-11-27).** Tasks moduli mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-### NFR-AIQ-011 — Summary audio fidelity
+Tizim joriy deb ko'rsatilgan vazifa ma'lumotlarining yangiligi va ruxsat doirasini tekshirishi kerak.
 
-The system shall verify that summary audio speaks the stored summary text and report intelligibility on a reviewed sample.
+- **Asoslash** — Indekslangan yoki keshlangan vazifa holati foydalanuvchini chalg'itishi mumkin.
+- **Bog'liq funksional talablar** — `FR-TSK-006`, `FR-AST-004`, `FR-REP-002`, `FR-ANA-002`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Hisobot provayderdagi ma'lum yangilanishni u ruxsatli o'qish yo'li orqali mavjud bo'lishi bilan aks ettiradi. Yangilikni aniqlab bo'lmasa, hisobot buni aytadi yoki ma'lumotni ko'rsatmaydi. Mavjud bo'lsa, manbani o'qish va yangilanish vaqtlari yoziladi.
+- **Tekshirish usuli** — Yangilanish va ishlamay qolish holatlari bilan vazifa provayderi test fayllari.
 
-- **Rationale** — The audio must not say something different from the reviewed text.
-- **Related functional requirements** — `FR-OUT-002`, `FR-INT-002`
-- **Source classification** — Proposed Product Quality (added 2026-11-27)
-- **Proposed delivery priority** — Phase A, measured. No target is approved.
-- **Acceptance criteria** — For a sample of summaries in the supported languages, transcribe the generated audio and report the word error rate against the stored text, plus a human intelligibility rating. Report languages where quality is insufficient.
-- **Verification method** — Automated round-trip check on fixtures and a human-reviewed sample.
+### NFR-AIQ-011 — Xulosa audiosining aniqligi
 
-## CONS — Data Consistency
+Tizim xulosa audiosi saqlangan xulosa matnini aynan o'qishini tekshirishi va ko'rib chiqilgan namunada tushunarlilikni hisobot qilishi kerak.
 
-### NFR-CONS-001 — Idempotent media and transcript processing
+- **Asoslash** — Audio ko'rib chiqilgan matndan farqli narsani aytmasligi kerak.
+- **Bog'liq funksional talablar** — `FR-OUT-002`, `FR-INT-002`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati (2026-11-27 da qo'shilgan)
+- **Taklif qilingan ustuvorlik** — Phase A, o'lchanadi. Maqsad tasdiqlanmagan.
+- **Qabul mezonlari** — Qo'llab-quvvatlanadigan tillardagi xulosalar namunasi uchun yaratilgan audio qaytadan matnga aylantiriladi va saqlangan matnga nisbatan WER hamda inson tushunarlilik bahosi hisobot qilinadi. Sifati yetarli bo'lmagan tillar ko'rsatiladi.
+- **Tekshirish usuli** — Test fayllarida avtomatik "aylanma" (round-trip) tekshiruv va inson ko'rib chiqqan namuna.
 
-The system shall ensure retries and reprocessing do not duplicate effective transcript chunks or action items.
+## CONS — Ma'lumotlar izchilligi
 
-- **Rationale** — Processing can be retried after partial failure.
-- **Related functional requirements** — `FR-MED-004`, `FR-STT-003`
-- **Source classification** — Original Assignment (§§ 5, 6)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Sequential, concurrent, and crash-recovery replays leave a single effective set for the tested processing input, while preserving the original recording.
-- **Verification method** — Concurrency and restart tests.
+### NFR-CONS-001 — Idempotent media va transkript qayta ishlash
 
-### NFR-CONS-002 — Revision and freshness consistency
+Tizim qayta urinishlar va qayta ishlash amaldagi transkript bo'laklari yoki vazifalarni takrorlamasligini ta'minlashi kerak.
 
-> **Partially removed (2026-11-27).** Task freshness is removed with the Tasks module ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Consistency of search metadata, citations, finding status, and output files with source revisions remains in force.
+- **Asoslash** — Qisman xatodan keyin qayta ishlash qayta urinilishi mumkin.
+- **Bog'liq funksional talablar** — `FR-MED-004`, `FR-STT-003`
+- **Manba toifasi** — Asl topshiriq (§§ 5, 6)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Ketma-ket, bir vaqtda va ishdan chiqqandan keyin tiklanishda qayta ishga tushirishlar sinalgan kirish uchun bitta amaldagi to'plam qoldiradi va asl yozuvni saqlaydi.
+- **Tekshirish usuli** — Parallellik va qayta ishga tushirish testlari.
 
-The system shall keep search metadata, citations, finding status, and task freshness consistent with source revisions.
+### NFR-CONS-002 — Versiya va yangilik izchilligi
 
-- **Rationale** — Stale derived content can mislead reviewers.
-- **Related functional requirements** — `FR-SPK-003`, `FR-TRN-003`, `FR-TSK-006`, `FR-AST-004`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — After editing or renaming a speaker, affected search metadata updates and findings become stale or are reverified. Prior approved actions remain unchanged. Stale task records are not labeled current.
-- **Verification method** — Edit-to-search and task freshness integration tests.
+> **Qisman olib tashlangan (2026-11-27).** Vazifalar yangiligi Tasks moduli bilan birga olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Qidiruv metama'lumotlari, havolalar, topilma holati va natija fayllarining manba versiyalariga mosligi kuchda qoladi.
 
-### NFR-CONS-003 — Approval and external execution consistency
+Tizim qidiruv metama'lumotlari, havolalar, topilma holati va vazifa yangiligini manba versiyalari bilan mos holda saqlashi kerak.
 
-The system shall bind execution to the approved action version and prevent duplicate external effects under supported retry and recovery paths.
+- **Asoslash** — Eskirgan hosila kontent tekshiruvchilarni chalg'itishi mumkin.
+- **Bog'liq funksional talablar** — `FR-SPK-003`, `FR-TRN-003`, `FR-TSK-006`, `FR-AST-004`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Spikerni tahrirlash yoki qayta nomlashdan keyin ta'sirlangan qidiruv metama'lumotlari yangilanadi, topilmalar esa eskirgan bo'ladi yoki qayta tekshiriladi. Oldin tasdiqlangan amallar o'zgarmaydi. Eskirgan vazifa yozuvlari joriy deb belgilanmaydi.
+- **Tekshirish usuli** — Tahrirdan qidiruvgacha va vazifa yangiligi integratsiya testlari.
 
-- **Rationale** — An approval must correspond to exactly the proposed side effect.
-- **Related functional requirements** — `FR-TSK-003`, `FR-APR-001`, `FR-APR-002`, `FR-APR-003`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Edited, rejected, or revoked actions cannot execute under stale approvals. Evaluate QT-11, including ambiguous completion. When safe confirmation is unavailable, preserve pending reconciliation and avoid an unsafe repeat.
-- **Verification method** — Concurrent and crash-recovery tests with a recording integration stub.
+### NFR-CONS-003 — Tasdiq va tashqi bajarilish izchilligi
 
-## OBS — Observability
+Tizim bajarishni tasdiqlangan amal versiyasiga bog'lashi va qo'llab-quvvatlanadigan qayta urinish va tiklash yo'llarida takroriy tashqi ta'sirlarning oldini olishi kerak.
 
-### NFR-OBS-001 — Operational logs, correlation, and job status
+- **Asoslash** — Tasdiq aynan taklif qilingan side-effect'ga mos kelishi kerak.
+- **Bog'liq funksional talablar** — `FR-TSK-003`, `FR-APR-001`, `FR-APR-002`, `FR-APR-003`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Tahrirlangan, rad etilgan yoki bekor qilingan amallar eskirgan tasdiqlar bilan bajarila olmaydi. QT-11, jumladan noaniq tugash holati, baholanadi. Xavfsiz tasdiqlash imkoni bo'lmasa, kutilayotgan solishtirish (reconciliation) holati saqlanadi va xavfli takrordan qochiladi.
+- **Tekshirish usuli** — Yozib oluvchi integratsiya stub'i bilan parallel va ishdan chiqqandan keyin tiklanish testlari.
 
-The system shall make job transitions and failures traceable through structured logs and correlation identifiers without unnecessary sensitive content.
+## OBS — Kuzatiluvchanlik (observability)
 
-- **Rationale** — Operators need to diagnose failures without exposing source data.
-- **Related functional requirements** — `FR-CAP-004`, `FR-MED-003`, `FR-STT-003`, `FR-APR-002`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Trace a capture through ingestion, worker processing, and failure handling using its correlation identifier. User-visible status matches job state. Seeded secrets, private transcript text, and voice samples are absent from default logs.
-- **Verification method** — Log inspection and injected job failure test.
+### NFR-OBS-001 — Operatsion loglar, korrelyatsiya va job holati
 
-### NFR-OBS-002 — Performance, provider usage, and AI workflow traces
+Tizim job o'tishlari va xatolarini tuzilgan loglar va korrelyatsiya identifikatorlari orqali, keraksiz nozik kontentsiz, kuzatsa bo'ladigan qilishi kerak.
 
-The system shall record metrics for request and provider latency, queue depth, error counts, usage, and AI workflow transitions with privacy-preserving trace metadata.
+- **Asoslash** — Operatorlar manba ma'lumotlarini oshkor qilmasdan xatolarni aniqlashi kerak.
+- **Bog'liq funksional talablar** — `FR-CAP-004`, `FR-MED-003`, `FR-STT-003`, `FR-APR-002`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Yozib olish uning korrelyatsiya ID'si orqali qabul qilish, worker'da qayta ishlash va xato bilan ishlash bo'ylab kuzatiladi. Foydalanuvchiga ko'rinadigan holat job holatiga mos keladi. Ataylab joylangan sirlar, maxfiy transkript matni va ovoz namunalari odatiy loglarda bo'lmaydi.
+- **Tekshirish usuli** — Loglarni tekshirish va job'ga ataylab xato kiritish testi.
 
-- **Rationale** — Metrics support benchmarking and identify expensive or failing stages.
-- **Related functional requirements** — `FR-MED-003`, `FR-AST-001`, `FR-AST-004`, `FR-APR-003`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — A scripted run emits counters, timings, and linked stage trace events, including provider failure and approval pause. Verify redaction against seeded test inputs.
-- **Verification method** — Telemetry inspection under success and failure workloads.
+### NFR-OBS-002 — Tezlik, provayderdan foydalanish va AI workflow izlari
 
-## MAINT — Maintainability
+Tizim so'rov va provayder kechikishi, navbat chuqurligi, xatolar soni, foydalanish va AI workflow o'tishlari uchun maxfiylikni saqlaydigan iz (trace) metama'lumotlari bilan metrikalarni yozishi kerak.
 
-### NFR-MAINT-001 — Modular integrations and replaceable providers
+- **Asoslash** — Metrikalar benchmark qilishga yordam beradi va qimmat yoki xato berayotgan bosqichlarni ko'rsatadi.
+- **Bog'liq funksional talablar** — `FR-MED-003`, `FR-AST-001`, `FR-AST-004`, `FR-APR-003`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Skript bilan ishga tushirish hisoblagichlar, vaqtlar va bog'langan bosqich iz hodisalarini, jumladan provayder xatosi va tasdiq pauzasini chiqaradi. Ataylab joylangan test ma'lumotlariga nisbatan yashirish (redaction) tekshiriladi.
+- **Tekshirish usuli** — Muvaffaqiyatli va xatoli ish yuklarida telemetriyani tekshirish.
 
-The system shall support separately testable capture, processing, and provider integrations through documented service boundaries.
+## MAINT — Qo'llab-quvvatlash qulayligi
 
-- **Rationale** — A modular design keeps provider changes manageable during the internship.
-- **Related functional requirements** — `FR-CAP-004`, `FR-CAP-005`, `FR-TSK-004`, `FR-AST-001`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — Review documented responsibilities and demonstrate an integration test replacing a provider with a mock without changing the calling workflow.
-- **Verification method** — Architecture review and provider substitution test.
+### NFR-MAINT-001 — Modulli integratsiyalar va almashtiriladigan provayderlar
 
-### NFR-MAINT-002 — Configuration, documentation, and code quality
+Tizim hujjatlashtirilgan xizmat chegaralari orqali alohida test qilsa bo'ladigan yozib olish, qayta ishlash va provayder integratsiyalarini qo'llab-quvvatlashi kerak.
 
-The system shall keep runtime settings documented and externalized and support documented build, lint, and test checks.
+- **Asoslash** — Modulli dizayn amaliyot davomida provayder o'zgarishlarini boshqarsa bo'ladigan qiladi.
+- **Bog'liq funksional talablar** — `FR-CAP-004`, `FR-CAP-005`, `FR-TSK-004`, `FR-AST-001`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Hujjatlashtirilgan mas'uliyatlar ko'rib chiqiladi va chaqiruvchi workflow'ni o'zgartirmasdan provayderni mock bilan almashtiradigan integratsiya testi ko'rsatiladi.
+- **Tekshirish usuli** — Arxitekturani ko'rib chiqish va provayderni almashtirish testi.
 
-- **Rationale** — Consistent configuration and checks reduce setup and maintenance effort.
-- **Related functional requirements** — Applies across modules
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — Run the documented checks on a clean checkout. Changing a supported setting requires no source edit, and invalid required settings produce a clear diagnostic.
-- **Verification method** — Clean checkout and configuration review.
+### NFR-MAINT-002 — Konfiguratsiya, hujjatlar va kod sifati
 
-## PORT — Portability and Reproducibility
+Tizim ishga tushirish sozlamalarini hujjatlashtirilgan va tashqariga chiqarilgan holda saqlashi hamda hujjatlashtirilgan build, lint va test tekshiruvlarini qo'llab-quvvatlashi kerak.
 
-### NFR-PORT-001 — Reproducible Docker Compose environment
+- **Asoslash** — Izchil konfiguratsiya va tekshiruvlar sozlash va qo'llab-quvvatlash mehnatini kamaytiradi.
+- **Bog'liq funksional talablar** — Barcha modullarga tegishli
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Toza checkout'da hujjatlashtirilgan tekshiruvlar ishga tushiriladi. Qo'llab-quvvatlanadigan sozlamani o'zgartirish kodni tahrirlashni talab qilmaydi, noto'g'ri majburiy sozlamalar aniq xabar beradi.
+- **Tekshirish usuli** — Toza checkout va konfiguratsiyani ko'rib chiqish.
 
-The system shall start the documented containerized local stack through Docker Compose with reproducible setup and core workflows.
+## PORT — Ko'chiriluvchanlik va qayta tiklanuvchanlik
 
-- **Rationale** — Reviewers need a repeatable local demonstration.
-- **Related functional requirements** — `FR-MED-003`, `FR-DOC-001`, `FR-AST-001`
-- **Source classification** — Original Assignment (§§ 5, 8)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — On a clean supported host, follow the README to start the required services and exercise core capture, long processing, speaker labeling, verified action items, and cited voice Q&A flows.
-- **Verification method** — Clean-host startup and demo walkthrough.
+### NFR-PORT-001 — Qayta tiklanadigan Docker Compose muhiti
 
-### NFR-PORT-002 — Environment settings, migrations, and prerequisites
+Tizim hujjatlashtirilgan konteynerlashtirilgan lokal stack'ni Docker Compose orqali qayta tiklanadigan sozlash va asosiy oqimlar bilan ishga tushirishi kerak.
 
-The system shall support environment-based configuration, repeatable database migrations, and documented prerequisites for real integrations.
+- **Asoslash** — Tekshiruvchilarga takrorlanadigan lokal namoyish kerak.
+- **Bog'liq funksional talablar** — `FR-MED-003`, `FR-DOC-001`, `FR-AST-001`
+- **Manba toifasi** — Asl topshiriq (§§ 5, 8)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Toza qo'llab-quvvatlanadigan kompyuterda README bo'yicha kerakli xizmatlar ishga tushiriladi va asosiy yozib olish, uzun qayta ishlash, spikerlarni belgilash, tekshirilgan vazifalar va manbali ovozli Q&A oqimlari sinab ko'riladi.
+- **Tekshirish usuli** — Toza kompyuterda ishga tushirish va demo bo'ylab yurib chiqish.
 
-- **Rationale** — A clean setup and upgrade must preserve usable state.
-- **Related functional requirements** — `FR-MED-003`, `FR-ACL-006`, `FR-APR-002`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Initialize an empty database, migrate a fixture from the supported prior version, and confirm sample jobs and approvals remain readable. Missing optional integration settings disable only dependent features and are documented.
-- **Verification method** — Configuration, migration, and startup tests.
+### NFR-PORT-002 — Muhit sozlamalari, migratsiyalar va oldindan kerakli narsalar
 
-## TEST — Testability
+Tizim muhitga asoslangan konfiguratsiyani, takrorlanadigan ma'lumotlar bazasi migratsiyalarini va haqiqiy integratsiyalar uchun hujjatlashtirilgan oldindan kerakli narsalarni qo'llab-quvvatlashi kerak.
 
-### NFR-TEST-001 — Automated tests without paid AI calls
+- **Asoslash** — Toza o'rnatish va yangilash foydalansa bo'ladigan holatni saqlashi kerak.
+- **Bog'liq funksional talablar** — `FR-MED-003`, `FR-ACL-006`, `FR-APR-002`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Bo'sh ma'lumotlar bazasi ishga tushiriladi, qo'llab-quvvatlanadigan oldingi versiyadagi test fayli migratsiya qilinadi va namunaviy job va tasdiqlar o'qilishi tasdiqlanadi. Ixtiyoriy integratsiya sozlamalari yo'q bo'lsa, faqat ularga bog'liq funksiyalar o'chadi va bu hujjatlashtiriladi.
+- **Tekshirish usuli** — Konfiguratsiya, migratsiya va ishga tushirish testlari.
 
-The system shall support unit, API, integration, end-to-end, security, and AI evaluation regression tests without paid AI calls.
+## TEST — Test qilinuvchanlik
 
-- **Rationale** — Repeatable checks are necessary for reliable delivery.
-- **Related functional requirements** — `FR-MED-001`, `FR-MED-002`, `FR-SPK-002`, `FR-INT-002`, `FR-ACL-001`, `FR-STT-001`, `FR-MED-004`
-- **Source classification** — Original Assignment (§§ 6, 8)
-- **Proposed delivery priority** — Mandatory baseline
-- **Acceptance criteria** — Run documented test suites with provider network access disabled. Verify coverage of validation, timestamps, speaker thresholds, verification, authorization, WebSocket recovery, retry and idempotency, and mocked end-to-end processing.
-- **Verification method** — Suite execution with blocked external calls and coverage review.
+### NFR-TEST-001 — Pullik AI chaqiruvlarisiz avtomatik testlar
 
-### NFR-TEST-002 — Real-provider acceptance separation
+Tizim unit, API, integratsiya, boshidan oxirigacha (end-to-end), xavfsizlik va AI baholash regressiya testlarini pullik AI chaqiruvlarisiz qo'llab-quvvatlashi kerak.
 
-The system shall support distinct mocked regression tests and real-provider acceptance runs for included integrations.
+- **Asoslash** — Ishonchli yetkazish uchun takrorlanadigan tekshiruvlar kerak.
+- **Bog'liq funksional talablar** — `FR-MED-001`, `FR-MED-002`, `FR-SPK-002`, `FR-INT-002`, `FR-ACL-001`, `FR-STT-001`, `FR-MED-004`
+- **Manba toifasi** — Asl topshiriq (§§ 6, 8)
+- **Taklif qilingan ustuvorlik** — Majburiy asos
+- **Qabul mezonlari** — Hujjatlashtirilgan test to'plamlari provayder tarmog'iga kirish o'chirilgan holda ishga tushiriladi. Validatsiya, vaqt belgilari, spiker chegaralari, tekshiruv, ruxsat, WebSocket tiklanishi, qayta urinish va idempotentlik hamda mock qilingan boshidan oxirigacha qayta ishlash qamrovi tekshiriladi.
+- **Tekshirish usuli** — Tashqi chaqiruvlar bloklangan holda test to'plamini ishga tushirish va qamrovni ko'rib chiqish.
 
-- **Rationale** — Mocks validate contracts and failure handling without proving provider behavior.
-- **Related functional requirements** — `FR-MTG-001`, `FR-CAP-003`, `FR-CAP-004`, `FR-CAP-005`, `FR-TSK-004`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — Each included real integration has a documented authorized test environment, supported capability checklist, and recorded end-to-end result. Mock outcomes are labeled separately.
-- **Verification method** — Provider acceptance walkthrough and test evidence review.
+### NFR-TEST-002 — Haqiqiy provayder bilan qabul testlarini ajratish
 
-## UX — Usability and Accessibility
+Tizim kiritilgan integratsiyalar uchun alohida mock regressiya testlari va haqiqiy provayder bilan qabul sinovlarini qo'llab-quvvatlashi kerak.
 
-### NFR-UX-001 — Recording and failure feedback
+- **Asoslash** — Mock'lar shartnoma va xatolar bilan ishlashni tekshiradi, lekin provayderning haqiqiy xatti-harakatini isbotlamaydi.
+- **Bog'liq funksional talablar** — `FR-MTG-001`, `FR-CAP-003`, `FR-CAP-004`, `FR-CAP-005`, `FR-TSK-004`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Har bir kiritilgan haqiqiy integratsiyaning hujjatlashtirilgan ruxsat berilgan test muhiti, qo'llab-quvvatlanadigan imkoniyatlar ro'yxati va yozib qo'yilgan boshidan oxirigacha natijasi bor. Mock natijalari alohida belgilanadi.
+- **Tekshirish usuli** — Provayder bilan qabul sinovi va test dalillarini ko'rib chiqish.
 
-The system shall make recording state, interruptions, progress, and actionable failures visible during the relevant workflow.
+## UX — Foydalanish qulayligi va qulay kirish (accessibility)
 
-- **Rationale** — Users need to know whether capture and processing are still active.
-- **Related functional requirements** — `FR-CAP-001`, `FR-CAP-002`, `FR-CAP-006`, `FR-MED-003`
-- **Source classification** — Essential Foundation
-- **Proposed delivery priority** — Required foundation
-- **Acceptance criteria** — Representative success, cancel, permission-denied, disconnect, and failure scripts expose the correct state and a recovery action where applicable.
-- **Verification method** — Browser scenario testing.
+### NFR-UX-001 — Yozish va xatolar haqida xabar
 
-### NFR-UX-002 — Accessible and responsive workspace controls
+Tizim tegishli oqim davomida yozish holati, uzilishlar, jarayon va nima qilish kerakligi aytilgan xatolarni ko'rinadigan qilishi kerak.
 
-The system shall keep media navigation, recording and voice controls, and primary transcript actions operable using a keyboard on supported viewport sizes.
+- **Asoslash** — Foydalanuvchilar yozish va qayta ishlash hali ishlayaptimi, buni bilishi kerak.
+- **Bog'liq funksional talablar** — `FR-CAP-001`, `FR-CAP-002`, `FR-CAP-006`, `FR-MED-003`
+- **Manba toifasi** — Zarur poydevor
+- **Taklif qilingan ustuvorlik** — Zarur poydevor
+- **Qabul mezonlari** — Vakillik qiluvchi muvaffaqiyat, bekor qilish, ruxsat rad etilishi, aloqa uzilishi va xato ssenariylari to'g'ri holatni va kerak bo'lsa tiklash amalini ko'rsatadi.
+- **Tekshirish usuli** — Brauzerda ssenariy testlari.
 
-- **Rationale** — Core workflows need accessible controls with understandable feedback.
-- **Related functional requirements** — `FR-TRN-001`, `FR-TRN-002`, `FR-AST-001`, `FR-AST-002`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — At agreed small and desktop viewports, keyboard users can start and stop applicable media or voice actions, seek from a transcript line, and observe visible focus and labeled control states. Verify synchronization under QT-06.
-- **Verification method** — Manual keyboard and responsive browser check with accessibility inspection.
+### NFR-UX-002 — Qulay va moslashuvchan boshqaruv elementlari
 
-## INT — Interoperability
+Tizim media navigatsiyasi, yozish va ovoz boshqaruvi hamda asosiy transkript amallarini qo'llab-quvvatlanadigan ekran o'lchamlarida klaviatura bilan ishlatsa bo'ladigan qilishi kerak.
 
-### NFR-INT-001 — Capture integration boundaries
+- **Asoslash** — Asosiy oqimlarga tushunarli javob beradigan qulay boshqaruv elementlari kerak.
+- **Bog'liq funksional talablar** — `FR-TRN-001`, `FR-TRN-002`, `FR-AST-001`, `FR-AST-002`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Kelishilgan kichik va desktop ekranlarda klaviatura foydalanuvchilari tegishli media yoki ovoz amallarini boshlay va to'xtata oladi, transkript qatoridan o'sha joyga o'ta oladi, ko'rinadigan fokus va nomlangan boshqaruv holatlarini ko'radi. Sinxronlik QT-06 bo'yicha tekshiriladi.
+- **Tekshirish usuli** — Qo'lda klaviatura va moslashuvchan brauzer tekshiruvi, accessibility inspeksiyasi bilan.
 
-The system shall validate media ownership, supported events, and destination workspace at integration boundaries for LiveKit, the meeting bot provider (Attendee as primary), and the Chrome extension.
+## INT — O'zaro moslik (interoperability)
 
-- **Rationale** — Capture sources expose different capabilities and may fail independently.
-- **Related functional requirements** — `FR-ACL-006`, `FR-MTG-001`, `FR-CAP-003`, `FR-CAP-004`, `FR-CAP-005`, `FR-CAP-007`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — Supported fixtures from all three integrations enter the shared workflow. Unsupported operations are identified and unauthorized events cannot attach media. Meeting bot capabilities are accepted per validated platform and deployment mode.
-- **Verification method** — Contract tests plus documented real integration checks.
+### NFR-INT-001 — Yozib olish integratsiyalari chegaralari
 
-### NFR-INT-002 — Task and AI provider boundaries
+Tizim LiveKit, meeting bot provayderi (asosiysi Attendee) va Chrome extension integratsiya chegaralarida media egaligi, qo'llab-quvvatlanadigan hodisalar va manzil workspace'ni tekshirishi kerak.
 
-> **Partially removed (2026-11-27).** Task providers are removed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The AI provider boundary remains in force and also applies to the email provider ([ADR-0009](../adr/0009-output-delivery.md)).
+- **Asoslash** — Yozib olish manbalari turli imkoniyatlarga ega va mustaqil ravishda ishlamay qolishi mumkin.
+- **Bog'liq funksional talablar** — `FR-ACL-006`, `FR-MTG-001`, `FR-CAP-003`, `FR-CAP-004`, `FR-CAP-005`, `FR-CAP-007`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Uchala integratsiyadan qo'llab-quvvatlanadigan test fayllari umumiy oqimga kiradi. Qo'llab-quvvatlanmaydigan amallar aniqlanadi, ruxsatsiz hodisalar media biriktira olmaydi. Meeting bot imkoniyatlari har bir tekshirilgan platforma va joylashtirish rejimi bo'yicha qabul qilinadi.
+- **Tekshirish usuli** — Shartnoma testlari va hujjatlashtirilgan haqiqiy integratsiya tekshiruvlari.
 
-The system shall isolate task and AI providers behind documented inputs, outputs, error semantics, and authorization boundaries.
+### NFR-INT-002 — Vazifa va AI provayderlari chegaralari
 
-- **Rationale** — Provider selection and replacement should not widen access or change workflow guarantees.
-- **Related functional requirements** — `FR-TSK-004`, `FR-TSK-006`, `FR-AST-001`, `FR-AST-004`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — A mock task provider and a mock AI provider can each run through their integration tests. Validation covers permission rejection, timeout, unsupported capabilities, and task freshness.
-- **Verification method** — Contract and provider substitution tests.
+> **Qisman olib tashlangan (2026-11-27).** Vazifa provayderlari olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). AI provayder chegarasi kuchda qoladi va email provayderiga ham tegishli ([ADR-0009](../adr/0009-output-delivery.md)).
 
-## COST — Cost and Resource Efficiency
+Tizim vazifa va AI provayderlarini hujjatlashtirilgan kirish, chiqish, xato ma'nolari va ruxsat chegaralari ortida ajratib qo'yishi kerak.
 
-### NFR-COST-001 — Bounded AI requests and usage
+- **Asoslash** — Provayderni tanlash va almashtirish kirishni kengaytirmasligi yoki workflow kafolatlarini o'zgartirmasligi kerak.
+- **Bog'liq funksional talablar** — `FR-TSK-004`, `FR-TSK-006`, `FR-AST-001`, `FR-AST-004`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Mock vazifa provayderi va mock AI provayderi har biri o'z integratsiya testlaridan o'ta oladi. Tekshiruv ruxsat rad etilishi, timeout, qo'llab-quvvatlanmaydigan imkoniyatlar va vazifa yangiligini qamraydi.
+- **Tekshirish usuli** — Shartnoma va provayderni almashtirish testlari.
 
-The system shall enforce configurable request, token, workflow step, and timeout budgets and record usage per workflow and provider.
+## COST — Xarajat va resurslardan samarali foydalanish
 
-- **Rationale** — Bounded workflows avoid uncontrolled usage.
-- **Related functional requirements** — `FR-INT-002`, `FR-RAG-001`, `FR-AST-001`, `FR-AST-004`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — Under a deliberately small test budget, workflows stop or return a clear limited result at the configured boundary. Usage records match the mocked provider calls and reported tokens.
-- **Verification method** — Budget exhaustion and usage reconciliation tests.
+### NFR-COST-001 — Chegaralangan AI so'rovlari va foydalanish
 
-### NFR-COST-002 — Controlled media resource usage
+Tizim sozlanadigan so'rov, token, workflow qadami va timeout byudjetlarini qo'llashi hamda har bir workflow va provayder bo'yicha foydalanishni yozishi kerak.
 
-The system shall apply configurable media size, processing time, concurrency, and temporary storage limits and clean up temporary artifacts.
+- **Asoslash** — Chegaralangan workflow'lar nazoratsiz foydalanishdan saqlaydi.
+- **Bog'liq funksional talablar** — `FR-INT-002`, `FR-RAG-001`, `FR-AST-001`, `FR-AST-004`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Ataylab kichik qilingan test byudjetida workflow'lar sozlangan chegarada to'xtaydi yoki aniq cheklangan natija qaytaradi. Foydalanish yozuvlari mock provayder chaqiruvlari va hisobot qilingan tokenlarga mos keladi.
+- **Tekshirish usuli** — Byudjet tugashi va foydalanishni solishtirish testlari.
 
-- **Rationale** — Long recordings must fit the available infrastructure.
-- **Related functional requirements** — `FR-CAP-002`, `FR-MED-002`, `FR-MED-003`, `FR-MED-004`
-- **Source classification** — Proposed Product Quality
-- **Proposed delivery priority** — Proposed
-- **Acceptance criteria** — Oversized or over-budget jobs exit with an actionable status. Successful, canceled, and failed fixture runs release temporary artifacts according to configured cleanup rules. Record peak memory and scratch storage during QT-05.
-- **Verification method** — Resource-constrained worker and cleanup tests.
+### NFR-COST-002 — Media resurslaridan nazoratli foydalanish
 
-## Consolidated quality target matrix
+Tizim sozlanadigan media hajmi, qayta ishlash vaqti, parallellik va vaqtinchalik saqlash chegaralarini qo'llashi va vaqtinchalik fayllarni tozalashi kerak.
 
-All thresholds below are **proposed**. For latency, report elapsed wall-clock time and p95 over completed samples, alongside sample count, timeouts, failures, and exclusions. Record the environment, provider versions, connection conditions, and offered load. Missing output is a failure or a separately reported timeout. Declare those rules before measurement.
+- **Asoslash** — Uzun yozuvlar mavjud infratuzilmaga sig'ishi kerak.
+- **Bog'liq funksional talablar** — `FR-CAP-002`, `FR-MED-002`, `FR-MED-003`, `FR-MED-004`
+- **Manba toifasi** — Taklif qilingan mahsulot sifati
+- **Taklif qilingan ustuvorlik** — Taklif
+- **Qabul mezonlari** — Haddan katta yoki byudjetdan oshgan job'lar nima qilish kerakligini aytadigan holat bilan tugaydi. Muvaffaqiyatli, bekor qilingan va xato bergan test ishga tushirishlari sozlangan tozalash qoidalari bo'yicha vaqtinchalik fayllarni o'chiradi. QT-05 davomida xotira va vaqtinchalik diskning eng yuqori qiymatlari yoziladi.
+- **Tekshirish usuli** — Resursi cheklangan worker va tozalash testlari.
 
-| Target | Proposed value | Measurement boundary and representative workload | Verification and assumptions |
+## Sifat maqsadlarining umumiy jadvali
+
+Quyidagi barcha chegaralar **taklif**. Kechikish uchun haqiqiy o'tgan vaqt va tugallangan namunalar bo'yicha p95 hisobot qilinadi, yonida namunalar soni, timeout'lar, xatolar va chiqarib tashlanganlar ko'rsatiladi. Muhit, provayder versiyalari, ulanish sharoitlari va berilgan yuklama yoziladi. Natija chiqmasa — bu xato yoki alohida hisobot qilinadigan timeout. Bu qoidalar o'lchashdan oldin e'lon qilinadi.
+
+| Maqsad | Taklif qilingan qiymat | O'lchash chegarasi va namunaviy ish yuki | Tekshirish va farazlar |
 | --- | --- | --- | --- |
-| QT-01 · Standard REST latency | p95 ≤ 500 ms | From receipt at the API boundary to response completion. Exercise authenticated workspace, meeting-history, and task or document metadata reads and representative standard writes with seeded records and concurrent sessions. Exclude asynchronous job runtime and operations requiring external providers. | Load-test the declared local reference environment. Report workload mix and warm-up separately. Capacity and dataset size remain open. |
-| QT-02 · Partial transcription | p95 ≤ 2 s | From the end of a labeled spoken phrase entering capture to the first visible matching partial transcript. Use live browser streaming replay with short and long phrases, pauses, and multiple speakers under declared network conditions. | Correlate browser audio and UI events. Report provider and network timing where available and count phrases with no matching partial. |
-| QT-03 · Voice response start | p95 ≤ 3 s | From end of the spoken question to first audible answer audio, including endpoint detection, speech recognition, retrieval, generation, synthesis, and playback. Use answerable cross-meeting and document questions over authorized sources. | Instrument question and playback audio in the reference setup. Declare provider and warm-up conditions and report failures. Task-tool and native-meeting voice paths can be measured separately. |
-| QT-04 · Barge-in | p95 ≤ 500 ms | From the onset of interrupting speech at capture to the last audible sample from the interrupted response. Interrupt at different points during active playback. | Use a timestamped audio loopback fixture and report failed interrupts and background noise conditions. |
-| QT-05 · Multi-hour fixture | At least 3 hours | Duration of an accepted long recording from the media timeline. Exercise upload, audio preparation, segmentation, speech processing, and playback. Include an audio or video fixture that exceeds a single provider request limit. | Record elapsed time, peak memory, scratch space, provider request sizes, and completion. Three hours is a proposed fixture minimum, with supported limits subject to benchmarking. |
-| QT-06 · Timestamp alignment | p95 absolute error ≤ 1 s | Absolute difference between reconstructed global timestamps and reviewed media anchors at the beginning, near segment boundaries, and late in long recordings. | Score fixed anchors on the shared media timeline, including QT-05. Publish anchor count and distribution. |
-| QT-07 · Extraction precision | ≥ 90% | True positives divided by all predicted items under a documented matching rubric. Score decisions and action items separately on labeled multi-speaker meetings containing commitments, proposals, and distractors. | Audit held-out outputs against references and report denominators and recall as well. An empty prediction set has undefined precision. |
-| QT-08 · Evidence verification coverage | 100% of confirmed decisions and action items pass the defined verification process | Confirmed items with recorded quote-existence and semantic-verification passes divided by all confirmed decisions and action items. Include valid, fabricated, unauthorized, ambiguous, and genuine but misleading evidence. | Inspect persisted states and audit sampled semantic correctness separately. Include known valid positives so an empty confirmed set cannot satisfy the test. The verification gate itself remains mandatory under the assignment. |
-| QT-09 · Retrieval quality | Recall@10 ≥ 85% | Mean per-question fraction of labeled relevant authorized passages found in the top 10. Use cross-meeting and document questions with speaker, date, project, and source filters. | Score the proposed final retrieval configuration and report the same measure with and without reranking over equivalent candidates. Questions with no relevant passages are evaluated separately. |
-| QT-10 · Cross-workspace leakage | Zero in the defined security tests | Count unauthorized disclosures across seeded personal and team workspaces in API responses, media, indexes, citations, caches, AI inputs and outputs, and reports. Exercise wrong-workspace IDs and revoked permissions. | Run positive and negative security controls. Zero is a test-suite acceptance target. The underlying isolation requirement remains mandatory. |
-| QT-11 · Duplicate external effects | Zero in the defined retry and idempotency tests | Count effects beyond one per approved action under concurrent submissions, retry, restart, and timeout after provider acceptance. | Compare the action ledger and recording integration stub. Include an ambiguous response case that remains pending reconciliation if safe confirmation is unavailable. Report real-provider behavior separately when applicable. |
+| QT-01 · Oddiy REST kechikishi | p95 ≤ 500 ms | So'rov API chegarasiga kelganidan javob tugaguncha. Tizimga kirilgan holda workspace, uchrashuvlar tarixi, vazifa yoki hujjat metama'lumotlarini o'qish va namunaviy oddiy yozishlar, oldindan to'ldirilgan yozuvlar va parallel sessiyalar bilan sinaladi. Asinxron job vaqti va tashqi provayder talab qiladigan amallar hisobga olinmaydi. | E'lon qilingan lokal namunaviy muhitda yuklama testi. Ish yuki tarkibi va "qizdirish" (warm-up) alohida hisobot qilinadi. Sig'im va ma'lumotlar hajmi ochiq qoladi. |
+| QT-02 · Qisman transkripsiya | p95 ≤ 2 s | Belgilangan og'zaki iboraning oxiri yozishga kirganidan birinchi mos qisman transkript ko'ringunicha. Qisqa va uzun iboralar, pauzalar va bir nechta spiker bilan, e'lon qilingan tarmoq sharoitida jonli brauzer oqimi qayta ijrosi ishlatiladi. | Brauzer audio va UI hodisalari bog'lanadi. Mavjud bo'lsa provayder va tarmoq vaqtlari hisobot qilinadi va mos qisman natijasi chiqmagan iboralar sanaladi. |
+| QT-03 · Ovozli javob boshlanishi | p95 ≤ 3 s | Og'zaki savol tugaganidan javob audiosining birinchi eshitilishigacha: gap tugashini aniqlash, nutqni tanish, qidiruv, javob yaratish, sintez va ijro bilan birga. Ruxsat berilgan manbalar bo'yicha javob berish mumkin bo'lgan uchrashuvlararo va hujjat savollari ishlatiladi. | Namunaviy muhitda savol va ijro audiosi o'lchanadi. Provayder va qizdirish sharoitlari e'lon qilinadi, xatolar hisobot qilinadi. Vazifa tool'i va o'zimizning uchrashuvdagi ovoz yo'llari alohida o'lchanishi mumkin. |
+| QT-04 · Bo'lib qo'yish (barge-in) | p95 ≤ 500 ms | Bo'lib qo'yuvchi nutq yozishda boshlanganidan to'xtatilgan javobning oxirgi eshitiladigan namunasigacha. Faol ijroning turli nuqtalarida bo'lib qo'yiladi. | Vaqt belgili audio loopback test fayli ishlatiladi, muvaffaqiyatsiz bo'lib qo'yishlar va fon shovqini sharoitlari hisobot qilinadi. |
+| QT-05 · Ko'p soatlik test fayli | Kamida 3 soat | Qabul qilingan uzun yozuvning media vaqt chizig'i bo'yicha davomiyligi. Yuklash, audioni tayyorlash, bo'laklash, nutqni qayta ishlash va ijro sinaladi. Bitta provayder so'rovi chegarasidan oshadigan audio yoki video test fayli kiritiladi. | O'tgan vaqt, xotiraning eng yuqori qiymati, vaqtinchalik joy, provayder so'rovlari hajmi va tugaganligi yoziladi. Uch soat — taklif qilingan minimal test fayli; qo'llab-quvvatlanadigan chegaralar benchmark'ga bog'liq. |
+| QT-06 · Vaqt belgilarining mosligi | p95 absolyut xato ≤ 1 s | Qayta tiklangan umumiy vaqt belgilari va ko'rib chiqilgan media nuqtalari orasidagi absolyut farq: boshida, segment chegaralari yaqinida va uzun yozuvlar oxirida. | Umumiy media vaqt chizig'ida qat'iy nuqtalar, jumladan QT-05, baholanadi. Nuqtalar soni va taqsimoti e'lon qilinadi. |
+| QT-07 · Ajratib olish aniqligi | ≥ 90% | Hujjatlashtirilgan moslik qoidasi bo'yicha to'g'ri topilganlar / barcha bashorat qilinganlar. Va'dalar, takliflar va chalg'ituvchi gaplari bor belgilangan ko'p spikerli uchrashuvlarda qarorlar va vazifalar alohida baholanadi. | Ajratib qo'yilgan natijalar namunalarga nisbatan audit qilinadi, maxrajlar va recall ham hisobot qilinadi. Bo'sh bashoratlar to'plamida precision aniqlanmagan. |
+| QT-08 · Dalil tekshiruvi qamrovi | Tasdiqlangan qaror va vazifalarning 100% belgilangan tekshiruvdan o'tadi | Iqtibos mavjudligi va ma'no tekshiruvidan o'tgani yozilgan tasdiqlangan bandlar / barcha tasdiqlangan qaror va vazifalar. To'g'ri, to'qilgan, ruxsatsiz, noaniq va haqiqiy lekin chalg'ituvchi dalillar kiritiladi. | Saqlangan holatlar tekshiriladi, tanlab olingan ma'no to'g'riligi alohida audit qilinadi. Bo'sh tasdiqlangan to'plam testdan o'tib ketmasligi uchun ma'lum to'g'ri ijobiy misollar kiritiladi. Tekshiruv bosqichining o'zi topshiriq bo'yicha majburiy bo'lib qoladi. |
+| QT-09 · Qidiruv sifati | Recall@10 ≥ 85% | Har bir savol uchun belgilangan tegishli ruxsat berilgan parchalardan eng yaxshi 10 talikda topilganlar ulushining o'rtachasi. Spiker, sana, loyiha va manba filtrlari bilan uchrashuvlararo va hujjat savollari ishlatiladi. | Taklif qilingan yakuniy qidiruv konfiguratsiyasi baholanadi va teng nomzodlar ustida reranking bilan va reranking'siz bir xil o'lchov hisobot qilinadi. Tegishli parchasi yo'q savollar alohida baholanadi. |
+| QT-10 · Workspace'lararo sizib chiqish | Belgilangan xavfsizlik testlarida nol | Oldindan to'ldirilgan shaxsiy va jamoa workspace'lari bo'ylab API javoblari, media, indekslar, havolalar, keshlar, AI kirish va chiqishlari va hisobotlardagi ruxsatsiz oshkor qilishlar soni. Noto'g'ri workspace ID'lari va bekor qilingan ruxsatlar sinaladi. | Ijobiy va salbiy xavfsizlik nazoratlari ishga tushiriladi. Nol — test to'plamini qabul qilish maqsadi. Ajratish talabining o'zi majburiy bo'lib qoladi. |
+| QT-11 · Takroriy tashqi ta'sirlar | Belgilangan qayta urinish va idempotentlik testlarida nol | Parallel yuborishlar, qayta urinish, qayta ishga tushirish va provayder qabul qilgandan keyingi timeout holatlarida har bir tasdiqlangan amal uchun birdan ortiq ta'sirlar soni. | Amallar daftari (ledger) va yozib oluvchi integratsiya stub'i solishtiriladi. Xavfsiz tasdiqlash imkoni bo'lmasa, solishtirish kutilayotgan holatda qoladigan noaniq javob holati kiritiladi. Tegishli bo'lsa, haqiqiy provayder xatti-harakati alohida hisobot qilinadi. |
 
-## Evaluation methodology
+## Baholash metodologiyasi
 
-1. **Freeze inputs and scoring.** Version the multi-speaker corpus and reference questions. Include long recordings, different speakers and audio conditions, overlaps, unknown speakers, and project documents. Use consented or synthetic evaluation material. Define ground-truth timestamps, task and decision labels, evidence spans, and relevant retrieved passages before scoring.
-2. **Separate tuning and evaluation.** Reserve held-out recordings and questions. Record corpus composition, acceptance scenarios, metric denominators, normalization, and reviewer rules. Compare configurations on the same references and record disagreements in human judgment.
-3. **Declare the run envelope.** Document application and model configuration, hardware, concurrency, provider conditions, dataset size, and timeout rules. Use the same workload for comparative performance runs, log resource consumption, and include failed and incomplete samples in the run report.
-4. **Exercise success and failure paths.** Run unit, API, security, and automated end-to-end tests using local fixtures and mock providers without paid calls. Run real-provider checks independently in authorized environments for selected integrations and document supported capabilities and deviations.
-5. **Report evidence and limits.** Publish counts, errors, percentiles, configuration details, and target comparisons. Keep quantitative results separate from the original assignment obligations and from any targets still awaiting approval.
+1. **Kirish ma'lumotlari va baholashni muzlatish.** Ko'p spikerli korpus va namunaviy savollar versiyalanadi. Uzun yozuvlar, turli spikerlar va audio sharoitlari, ustma-ust gapirish, noma'lum spikerlar va loyiha hujjatlari kiritiladi. Rozilik olingan yoki sintetik baholash materiallari ishlatiladi. Baholashdan oldin haqiqiy vaqt belgilari, vazifa va qaror belgilari, dalil oraliqlari va tegishli topiladigan parchalar belgilanadi.
+2. **Sozlash va baholashni ajratish.** Ajratib qo'yilgan yozuvlar va savollar saqlanadi. Korpus tarkibi, qabul ssenariylari, metrika maxrajlari, normallashtirish va tekshiruvchi qoidalari yoziladi. Konfiguratsiyalar bir xil namunalarda solishtiriladi va inson baholashidagi kelishmovchiliklar yoziladi.
+3. **Ishga tushirish chegarasini e'lon qilish.** Ilova va model konfiguratsiyasi, apparat, parallellik, provayder sharoitlari, ma'lumotlar hajmi va timeout qoidalari hujjatlashtiriladi. Solishtirma tezlik o'lchovlari uchun bir xil ish yuki ishlatiladi, resurs sarfi yoziladi va xato bergan va tugallanmagan namunalar ham hisobotga kiritiladi.
+4. **Muvaffaqiyat va xato yo'llarini sinash.** Unit, API, xavfsizlik va avtomatik boshidan oxirigacha testlar lokal test fayllari va mock provayderlar bilan, pullik chaqiruvlarsiz ishga tushiriladi. Haqiqiy provayder tekshiruvlari tanlangan integratsiyalar uchun ruxsat berilgan muhitlarda alohida o'tkaziladi va qo'llab-quvvatlanadigan imkoniyatlar va og'ishlar hujjatlashtiriladi.
+5. **Dalil va cheklovlarni hisobot qilish.** Sonlar, xatolar, persentillar, konfiguratsiya tafsilotlari va maqsadlar bilan solishtirish e'lon qilinadi. Miqdoriy natijalar asl topshiriq majburiyatlaridan va hali tasdiq kutayotgan maqsadlardan alohida saqlanadi.
 
-## Unresolved decisions
+## Hal qilinmagan qarorlar
 
-| Area | Decisions for review |
+| Soha | Ko'rib chiqiladigan qarorlar |
 | --- | --- |
-| Capacity and availability | Reference hardware, representative dataset and load, concurrent users and rooms, capture and worker limits, queue depth, availability targets, and overload policy. |
-| Speech and AI quality | WER and DER targets, diarization collar and overlap rules, supported language mix, speaker matching thresholds and unknown-speaker rejection, scoring rubrics, and dataset size. |
-| Storage and recovery | Backup scope, cadence, rotation, retention, RPO, RTO, integrity-check cadence, and restore ownership. |
-| Privacy and authorization | Consent and withdrawal policy, recording and voice-profile retention, deletion timelines for derived and backup copies, external AI processing policy, and permission propagation bounds. |
-| Integration capabilities | AI provider selection, per-platform Attendee validation and bot resource limits (task management is native per ADR-0004, Attendee is the primary bot provider per ADR-0006), track support, provider-specific limits, verification mechanisms, task-source freshness, and external side-effect reconciliation. |
-| Test and delivery envelope | Provisional target approval, test environment, browser and viewport support, real-provider credentials and test scope, and MVP sequencing within the three-week project. |
-| Resource spending | Request and token budgets, per-job memory and disk bounds, usage monitoring granularity, and any approved API budget. |
+| Sig'im va mavjudlik | Namunaviy apparat, vakillik qiluvchi ma'lumotlar va yuklama, parallel foydalanuvchilar va xonalar, yozib olish va worker chegaralari, navbat chuqurligi, mavjudlik maqsadlari va ortiqcha yuklama siyosati. |
+| Nutq va AI sifati | WER va DER maqsadlari, diarization collar va ustma-ust gapirish qoidalari, qo'llab-quvvatlanadigan tillar aralashmasi, spikerni moslashtirish chegaralari va noma'lum spikerni rad etish, baholash rubrikalari va ma'lumotlar hajmi. |
+| Saqlash va tiklash | Zaxira nusxa doirasi, chastotasi, almashinishi, saqlash muddati, RPO, RTO, butunlik tekshiruvi chastotasi va tiklashga kim mas'ulligi. |
+| Maxfiylik va ruxsat | Rozilik va uni qaytarib olish siyosati, yozuvlar va ovoz profillarini saqlash muddati, hosila va zaxira nusxalarni o'chirish muddatlari, tashqi AI qayta ishlash siyosati va ruxsat o'zgarishi tarqalish chegaralari. |
+| Integratsiya imkoniyatlari | AI provayderini tanlash, har bir platforma bo'yicha Attendee tekshiruvi va bot resurs chegaralari (vazifalarni boshqarish ADR-0004 bo'yicha o'zimizniki, Attendee ADR-0006 bo'yicha asosiy bot provayderi), treklarni qo'llab-quvvatlash, provayderga xos chegaralar, tekshiruv mexanizmlari, vazifa manbasi yangiligi va tashqi side-effect'larni solishtirish. |
+| Test va yetkazish chegarasi | Vaqtinchalik maqsadlarni tasdiqlash, test muhiti, brauzer va ekran o'lchamlarini qo'llab-quvvatlash, haqiqiy provayder kalitlari va test doirasi hamda uch haftalik loyiha ichida MVP ketma-ketligi. |
+| Resurs sarfi | So'rov va token byudjetlari, har bir job uchun xotira va disk chegaralari, foydalanishni kuzatish aniqligi va har qanday tasdiqlangan API byudjeti. |

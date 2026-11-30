@@ -1,18 +1,18 @@
-# C4 Level 4 — Code
+# C4 4-daraja — Kod (Code)
 
-**What it shows:** the main classes inside three components.
+**Nimani ko'rsatadi:** uchta komponent ichidagi asosiy klasslar.
 
-**Why it is needed:** C4 treats this level as optional, and it is usually drawn from code. OnMeeting has no code yet, so these are **design sketches** for the three places where a wrong design would break a promise of the system:
+**Nega kerak:** C4 bu darajani ixtiyoriy deb hisoblaydi va odatda u koddan chiziladi. OnMeeting'da hali kod yo'q, shuning uchun bular noto'g'ri dizayn tizimning va'dasini buzadigan uchta joy uchun **dizayn eskizlari**:
 
-| Diagram | Promise it protects |
+| Diagramma | Qaysi va'dani himoya qiladi |
 | --- | --- |
-| 1. Recap approval | No email is sent without approval, and none is sent twice |
-| 2. Verified findings | Nothing becomes "confirmed" without a real quote in the transcript |
-| 3. Meeting bot port | Attendee can be replaced, and one request sends only one bot |
+| 1. Recap tasdig'i | Tasdiqsiz hech qanday email yuborilmaydi va hech biri ikki marta yuborilmaydi |
+| 2. Tekshirilgan topilmalar | Transkriptda haqiqiy iqtibos bo'lmasa, hech narsa "tasdiqlangan" bo'lmaydi |
+| 3. Meeting bot port'i | Attendee'ni almashtirish mumkin va bitta so'rov faqat bitta bot yuboradi |
 
-Class names are proposals and may change in implementation.
+Klass nomlari — takliflar va implementatsiyada o'zgarishi mumkin.
 
-## 1. Recap Approval
+## 1. Recap tasdig'i
 
 ```mermaid
 classDiagram
@@ -36,17 +36,17 @@ classDiagram
     class RealEmailSender
     class MockEmailSender
 
-    ApprovalRequest "1" --> "0..1" ApprovalDecision : one per version
-    ApprovalRequest --> ExecutionLedger : after approval
-    ExecutionLedger --> EmailSender : sends once
+    ApprovalRequest "1" --> "0..1" ApprovalDecision : har versiyaga bitta
+    ApprovalRequest --> ExecutionLedger : tasdiqdan keyin
+    ExecutionLedger --> EmailSender : bir marta yuboradi
     EmailSender <|.. RealEmailSender
     EmailSender <|.. MockEmailSender
 ```
 
-- **Edit means new version.** Editing the email creates a new version, which needs a new approval.
-- **`claim_once`.** It lets only one send happen, even after a double click or a restart.
+- **Tahrir — bu yangi versiya.** Emailni tahrirlash yangi versiya yaratadi va u yangi tasdiq talab qiladi.
+- **`claim_once`.** U ikki marta bosilganda yoki qayta ishga tushgandan keyin ham faqat bitta yuborishga ruxsat beradi.
 
-## 2. Verified Findings
+## 2. Tekshirilgan topilmalar
 
 ```mermaid
 classDiagram
@@ -72,15 +72,15 @@ classDiagram
     }
 
     Finding "1" --> "1..*" Evidence
-    EvidenceVerifier --> Finding : sets status
-    EvidenceVerifier --> QuoteMatcher : step 1
-    EvidenceVerifier --> MeaningJudge : step 2
+    EvidenceVerifier --> Finding : holatni belgilaydi
+    EvidenceVerifier --> QuoteMatcher : 1-qadam
+    EvidenceVerifier --> MeaningJudge : 2-qadam
 ```
 
-- **Two checks before "verified".** The quote must exist in the transcript, and its meaning must support the claim. "I can ask Maya" does not make Maya the owner.
-- **Speaker and time** always come from the transcript, never from the AI model.
+- **"Tekshirilgan"dan oldin ikki tekshiruv.** Iqtibos transkriptda bo'lishi va uning ma'nosi da'voni qo'llab-quvvatlashi kerak. "Mayadan so'rashim mumkin" degan gap Mayani mas'ul qilmaydi.
+- **Spiker va vaqt** doim transkriptdan olinadi, hech qachon AI modeldan emas.
 
-## 3. Meeting Bot Port
+## 3. Meeting bot port'i
 
 ```mermaid
 classDiagram
@@ -101,11 +101,11 @@ classDiagram
     class AttendeeAdapter
     class MockBotProvider
 
-    BotService --> CaptureRequest : creates
-    BotService --> MeetingBotProvider : uses
+    BotService --> CaptureRequest : yaratadi
+    BotService --> MeetingBotProvider : ishlatadi
     MeetingBotProvider <|.. AttendeeAdapter
     MeetingBotProvider <|.. MockBotProvider
 ```
 
-- **Replaceable provider.** The rest of the code only knows `MeetingBotProvider`. Tests use the mock, and Recall.ai or Vexa could replace Attendee later ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)).
-- **One bot per request.** The `deduplication_key` stops a second bot for the same request.
+- **Almashtiriladigan provayder.** Kodning qolgan qismi faqat `MeetingBotProvider`'ni biladi. Testlar mock'dan foydalanadi, keyinroq Attendee o'rniga Recall.ai yoki Vexa qo'yilishi mumkin ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)).
+- **Bir so'rovga bitta bot.** `deduplication_key` xuddi shu so'rov uchun ikkinchi botni to'xtatadi.

@@ -1,65 +1,65 @@
-# ADR-0006: Attendee as the Primary External Meeting Bot Provider
+# ADR-0006: Asosiy tashqi meeting bot provayderi sifatida Attendee
 
-- **Status** — Accepted. Attendee is the developer-approved primary provider. **Practical integration validation is pending.**
-- **Date** — 2026-11-27
-- **Supersedes** — The Recall.ai decision in [ADR-0003](0003-livekit-plane-and-recall-integrations.md), item 3. Recall.ai becomes an alternative provider. The LiveKit decision in ADR-0003 is unchanged.
-- **Scope** — External meeting participation and recording (`FR-CAP-004`). Native meetings remain on LiveKit.
-- **Amended (2026-11-27)** — [ADR-0007](0007-phase-a-scope-refocus.md) makes Attendee capture the **Phase A core flow**, moving it from P2 to P0. LiveKit native meetings move to Phase B. Practical validation (DEC-006) and the license review are now on the critical path.
+- **Holat** — Qabul qilingan. Attendee — dasturchi tasdiqlagan asosiy provayder. **Amaliy integratsiya tekshiruvi kutilmoqda.**
+- **Sana** — 2026-11-27
+- **Nimaning o'rnini egallaydi** — [ADR-0003](0003-livekit-plane-and-recall-integrations.md)dagi Recall.ai qarori, 3-band. Recall.ai muqobil provayderga aylanadi. ADR-0003'dagi LiveKit qarori o'zgarmaydi.
+- **Doira** — Tashqi uchrashuvlarda qatnashish va yozib olish (`FR-CAP-004`). O'zimizning uchrashuvlar LiveKit'da qoladi.
+- **O'zgartirilgan (2026-11-27)** — [ADR-0007](0007-phase-a-scope-refocus.md) Attendee orqali yozib olishni **Phase A asosiy oqimi**ga aylantiradi: P2 dan P0 ga ko'tariladi. LiveKit uchrashuvlari Phase B'ga o'tadi. Amaliy tekshiruv (DEC-006) va litsenziyani ko'rib chiqish endi muhim yo'lda (critical path).
 
-Provider facts come from official repositories and documentation accessed on 2026-11-27. Nothing was installed or run. Capabilities documented by a provider may differ by meeting platform, platform account settings, and deployment mode. Each capability counts as validated only after the checks listed in [Attendee meeting bot integration](../architecture/03-attendee-meeting-bot-integration.md) § 12.
+Provayder faktlari 2026-11-27 da ochilgan rasmiy repozitoriylar va hujjatlardan olingan. Hech narsa o'rnatilmagan yoki ishga tushirilmagan. Provayder hujjatlashtirgan imkoniyatlar meeting platformasi, platforma akkaunt sozlamalari va joylashtirish rejimiga qarab farq qilishi mumkin. Har bir imkoniyat faqat [Attendee meeting bot integratsiyasi](../architecture/03-attendee-meeting-bot-integration.md) § 12 dagi tekshiruvlardan keyin tasdiqlangan hisoblanadi.
 
-## Context
+## Kontekst
 
-OnMeeting must capture meetings held on external platforms (Zoom, Google Meet, Microsoft Teams, and others) through a meeting bot, then process the recordings in its own pipeline ([product vision](../requirements/01-product-vision.md) § 5, `FR-CAP-004`, `FR-CAP-007`). ADR-0003 selected Recall.ai, a hosted SaaS. The developer has selected **Attendee**, a self-hostable meeting bot API, as the primary provider. The decision keeps the hybrid local and cloud AI direction ([ADR-0002](0002-hybrid-ai-provider-architecture.md)): meeting media stays inside infrastructure that OnMeeting operates unless a disclosure policy allows otherwise.
+OnMeeting tashqi platformalarda (Zoom, Google Meet, Microsoft Teams va boshqalar) o'tkaziladigan uchrashuvlarni meeting bot orqali yozib olishi, keyin yozuvlarni o'z pipeline'ida qayta ishlashi kerak ([mahsulot g'oyasi](../requirements/01-product-vision.md) § 5, `FR-CAP-004`, `FR-CAP-007`). ADR-0003 hosted SaaS bo'lgan Recall.ai'ni tanlagan edi. Dasturchi asosiy provayder sifatida o'zimiz joylashtira oladigan meeting bot API — **Attendee**'ni tanladi. Qaror gibrid lokal va bulut AI yo'nalishini saqlaydi ([ADR-0002](0002-hybrid-ai-provider-architecture.md)): oshkor qilish siyosati boshqacha ruxsat bermasa, uchrashuv mediasi OnMeeting boshqaradigan infratuzilma ichida qoladi.
 
-## Decision
+## Qaror
 
-1. **Attendee** is the primary external meeting bot provider. It runs as an **independently deployed, self-hosted service**, with its own application, PostgreSQL, Redis, and bot runtime. It shares no database with OnMeeting.
-2. OnMeeting integrates through a **provider adapter** behind a `MeetingBotProvider` port. The adapter uses Attendee's **REST API with HTTPX** and receives Attendee **webhooks** through the OnMeeting API.
-3. **LiveKit** remains responsible for native audio and video meetings. Attendee handles only external meeting participation and recording.
-4. OnMeeting's own media pipeline performs transcription, diarization, and intelligence on imported recordings, using local or cloud AI per [ADR-0002](0002-hybrid-ai-provider-architecture.md). Attendee-side transcription is **not used by default**. If it is enabled, it counts as a disclosure to that transcription provider and needs policy approval.
-5. **Recall.ai** and **Vexa** remain documented alternative providers behind the same port.
-6. AI speech or media output into external meetings remains out of scope without separate approval, even though Attendee documents output endpoints (`FR-REP-001`, [MVP plan](../requirements/06-mvp-and-stretch-goals.md) § 2).
+1. **Attendee** — asosiy tashqi meeting bot provayderi. U o'z ilovasi, PostgreSQL, Redis va bot runtime'i bilan **mustaqil joylashtirilgan, o'zimiz joylashtirgan xizmat** sifatida ishlaydi. U OnMeeting bilan hech qanday ma'lumotlar bazasini bo'lishmaydi.
+2. OnMeeting `MeetingBotProvider` port ortidagi **provider adapter** orqali ulanadi. Adapter Attendee'ning **REST API'sidan HTTPX bilan** foydalanadi va Attendee **webhook'larini** OnMeeting API orqali qabul qiladi.
+3. **LiveKit** o'zimizning audio va video uchrashuvlar uchun mas'ul bo'lib qoladi. Attendee faqat tashqi uchrashuvda qatnashish va yozib olish bilan shug'ullanadi.
+4. Import qilingan yozuvlarni transkripsiya, diarization va tahlil qilishni OnMeeting'ning o'z media pipeline'i, [ADR-0002](0002-hybrid-ai-provider-architecture.md) bo'yicha lokal yoki bulut AI bilan bajaradi. Attendee tomonidagi transkripsiya **odatiy holatda ishlatilmaydi**. Agar yoqilsa, bu o'sha transkripsiya provayderiga oshkor qilish hisoblanadi va siyosat tasdig'ini talab qiladi.
+5. **Recall.ai** va **Vexa** xuddi shu port ortidagi hujjatlashtirilgan muqobil provayderlar bo'lib qoladi.
+6. Attendee chiqish endpoint'larini hujjatlashtirgan bo'lsa ham, tashqi uchrashuvlarga AI nutqi yoki media chiqarish alohida ruxsatsiz doiradan tashqarida qoladi (`FR-REP-001`, [MVP rejasi](../requirements/06-mvp-and-stretch-goals.md) § 2).
 
-## Provider Comparison
+## Provayderlarni solishtirish
 
-| Criterion | Attendee (primary) | Recall.ai (alternative, previous choice) | Vexa (alternative) |
+| Mezon | Attendee (asosiy) | Recall.ai (muqobil, oldingi tanlov) | Vexa (muqobil) |
 | --- | --- | --- | --- |
-| Delivery model | Self-hosted Django application, plus a hosted instance at app.attendee.dev | Hosted SaaS with region-specific deployments | Self-hosted Docker Compose stack, plus a hosted service |
-| License | **Elastic License 2.0** (source-available, not OSI open source). It restricts offering the software to third parties as a hosted or managed service. [LICENSE](https://github.com/attendee-labs/attendee/blob/main/LICENSE) | Proprietary service | Apache-2.0 per its README. [Repository](https://github.com/Vexa-ai/vexa) |
-| Platforms (documented) | Zoom, Google Meet, Microsoft Teams, and Webex marked done in the README roadmap. Zoom has documented setup. [Repository](https://github.com/attendee-labs/attendee), [Docs](https://docs.attendee.dev/) | Zoom, Google Meet, Microsoft Teams, Webex, and GoTo Meeting (beta). [Bot overview](https://docs.recall.ai/docs/bot-overview) | Google Meet, Microsoft Teams, and Zoom listed as production-ready. Jitsi live validation pending. |
-| Bot lifecycle | 16 documented states, including waiting room, recording, recording paused, recording permission denied, post processing, ended, fatal error, and data deleted | Lifecycle events documented in provider reference | Not reviewed in detail |
-| Duplicate prevention | `deduplication_key` on bot creation. A bot with the same key in a non-terminal state blocks creation. | Not reviewed for this decision | Not reviewed |
-| Webhook authenticity | `X-Webhook-Signature`, HMAC-SHA256, base64-encoded, plus a per-delivery `idempotency_key` | HMAC-SHA256 via `webhook-*` headers, or Svix headers on legacy accounts | Not reviewed. Transcripts are polled, and a WebSocket feed is planned. |
-| Recording retrieval | `GET /api/v1/bots/{id}/recording` returns a short-lived S3 URL and `start_timestamp_ms`. Optional upload to an external bucket. | Media shortcuts and expiring download URLs, with configurable retention | Not reviewed |
-| Data location | Operator's infrastructure. Storage is configured with AWS details in the reviewed README. | Recall.ai region selected per account | Operator's infrastructure |
-| Production operation | The README calls the default Celery mode "not suitable for production" and says to use Kubernetes with "each bot ... in its own isolated pod". Official Kubernetes guidance is part of a paid plan. | Managed by the vendor | Ubuntu 24.04 production target. Docker engine v26 or later. |
-| Transcription | Provider-side options documented. The README lists a Deepgram key as needed for Zoom transcription. | Provider and platform caption options | Bundled Whisper-based transcription. A capture-only mode exists. |
+| Yetkazish modeli | O'zimiz joylashtiradigan Django ilova, hamda app.attendee.dev'dagi hosted nusxa | Regionlarga bo'lingan hosted SaaS | O'zimiz joylashtiradigan Docker Compose stack, hamda hosted xizmat |
+| Litsenziya | **Elastic License 2.0** (manbasi ochiq, lekin OSI bo'yicha open source emas). Dasturni uchinchi tomonlarga hosted yoki managed xizmat sifatida taklif qilishni cheklaydi. [LICENSE](https://github.com/attendee-labs/attendee/blob/main/LICENSE) | Yopiq (proprietary) xizmat | README bo'yicha Apache-2.0. [Repository](https://github.com/Vexa-ai/vexa) |
+| Platformalar (hujjatlashtirilgan) | README yo'l xaritasida Zoom, Google Meet, Microsoft Teams va Webex "bajarilgan" deb belgilangan. Zoom uchun sozlash hujjatlashtirilgan. [Repository](https://github.com/attendee-labs/attendee), [Docs](https://docs.attendee.dev/) | Zoom, Google Meet, Microsoft Teams, Webex va GoTo Meeting (beta). [Bot overview](https://docs.recall.ai/docs/bot-overview) | Google Meet, Microsoft Teams va Zoom production'ga tayyor deb sanalgan. Jitsi jonli tekshiruvi kutilmoqda. |
+| Bot hayot sikli | 16 ta hujjatlashtirilgan holat, jumladan kutish zali, yozilmoqda, yozish pauzada, yozishga ruxsat berilmadi, keyingi qayta ishlash, tugadi, jiddiy xato va ma'lumotlar o'chirildi | Hayot sikli hodisalari provayder ma'lumotnomasida hujjatlashtirilgan | Batafsil ko'rib chiqilmagan |
+| Takrorning oldini olish | Bot yaratishda `deduplication_key`. Xuddi shu kalitli bot yakuniy bo'lmagan holatda bo'lsa, yaratish bloklanadi. | Bu qaror uchun ko'rib chiqilmagan | Ko'rib chiqilmagan |
+| Webhook haqiqiyligi | `X-Webhook-Signature`, HMAC-SHA256, base64 kodlangan, hamda har bir yetkazish uchun `idempotency_key` | `webhook-*` sarlavhalari orqali HMAC-SHA256, eski akkauntlarda Svix sarlavhalari | Ko'rib chiqilmagan. Transkriptlar so'rab olinadi (polling), WebSocket oqimi rejalashtirilgan. |
+| Yozuvni olish | `GET /api/v1/bots/{id}/recording` qisqa muddatli S3 URL va `start_timestamp_ms` qaytaradi. Tashqi bucket'ga ixtiyoriy yuklash. | Media yorliqlari va muddati tugaydigan yuklab olish URL'lari, sozlanadigan saqlash muddati bilan | Ko'rib chiqilmagan |
+| Ma'lumotlar joylashuvi | Operatorning infratuzilmasi. Ko'rib chiqilgan README'da saqlash AWS ma'lumotlari bilan sozlanadi. | Har bir akkaunt uchun tanlangan Recall.ai regioni | Operatorning infratuzilmasi |
+| Production'da ishlatish | README standart Celery rejimini "not suitable for production" (production uchun mos emas) deydi va Kubernetes'dan "each bot ... in its own isolated pod" (har bir bot o'zining alohida pod'ida) bilan foydalanishni aytadi. Rasmiy Kubernetes yo'riqnomasi pullik rejaning bir qismi. | Vendor boshqaradi | Ubuntu 24.04 production maqsadi. Docker engine v26 yoki undan yangi. |
+| Transkripsiya | Provayder tomonidagi variantlar hujjatlashtirilgan. README Zoom transkripsiyasi uchun Deepgram kaliti kerakligini aytadi. | Provayder va platforma subtitr variantlari | Whisper asosidagi transkripsiya ichida bor. Faqat-yozib-olish rejimi mavjud. |
 
-## Why Attendee Over Recall.ai
+## Nega Recall.ai emas, Attendee
 
-- **Data control.** A self-hosted bot service keeps raw meeting audio and video (data class C3 in [ADR-0002](0002-hybrid-ai-provider-architecture.md)) in infrastructure OnMeeting operates. This supports local-only processing modes.
-- **Lower vendor dependency.** Capture does not depend on a per-usage external SaaS account, region, or retention defaults. The Recall.ai facts recorded in ADR-0003 are preserved for comparison.
-- **Inspectable implementation.** Source availability allows review of bot behavior, state handling, and storage paths.
-- **Documented safety mechanisms** relevant to OnMeeting's idempotency requirements: a bot `deduplication_key`, a webhook `idempotency_key`, `delete_data` for provider-side data removal, and pause and resume recording endpoints.
-- **Fit with the stack.** Attendee runs as a separate Python/Django service with PostgreSQL and Redis, which are familiar to the team, and uses a plain REST API suited to an HTTPX adapter.
+- **Ma'lumotlar ustidan nazorat.** O'zimiz joylashtirgan bot xizmati xom uchrashuv audio va videosini ([ADR-0002](0002-hybrid-ai-provider-architecture.md)dagi C3 ma'lumot toifasi) OnMeeting boshqaradigan infratuzilmada saqlaydi. Bu faqat-lokal qayta ishlash rejimlarini qo'llab-quvvatlaydi.
+- **Vendorga kamroq bog'liqlik.** Yozib olish foydalanish bo'yicha to'lanadigan tashqi SaaS akkaunti, region yoki saqlash muddati standartlariga bog'liq emas. ADR-0003'da yozilgan Recall.ai faktlari solishtirish uchun saqlangan.
+- **Tekshirsa bo'ladigan implementatsiya.** Manba ochiqligi bot xatti-harakati, holatlar bilan ishlash va saqlash yo'llarini ko'rib chiqishga imkon beradi.
+- OnMeeting idempotentlik talablariga tegishli **hujjatlashtirilgan xavfsizlik mexanizmlari**: bot `deduplication_key`, webhook `idempotency_key`, provayder tomonidagi ma'lumotlarni o'chirish uchun `delete_data` va yozishni pauza qilish va davom ettirish endpoint'lari.
+- **Stack'ka moslik.** Attendee jamoaga tanish PostgreSQL va Redis bilan alohida Python/Django xizmati sifatida ishlaydi va HTTPX adapter uchun qulay oddiy REST API'dan foydalanadi.
 
-Recall.ai remains stronger on managed scaling and vendor-operated reliability. It is the preferred fallback if self-hosted operation proves infeasible.
+Boshqariladigan kengaytirish va vendor ta'minlaydigan ishonchlilikda Recall.ai kuchliroq bo'lib qoladi. O'zimiz joylashtirish amalda imkonsiz bo'lsa, u afzal zaxira variant.
 
-## Consequences and Accepted Trade-offs
+## Oqibatlar va qabul qilingan trade-off'lar
 
-- **License review required.** ELv2 prohibits providing the software to third parties as a managed service that exposes a substantial set of its features. Whether OnMeeting's external-meeting capture feature falls within that restriction needs legal review before any production or commercial use. This ADR does not conclude either way.
-- **Operational burden.**
-  - Production-grade bot isolation requires Kubernetes, while the three-week delivery uses Docker Compose.
-  - In Compose (Celery mode), bots "are killed on restart", and bots in one worker "share audio devices, so audio from separate meetings can bleed together." Development mode must run one bot per worker.
-- **Platform prerequisites.**
-  - Zoom bots need a developer-owned Zoom app with the Meeting SDK enabled. Unapproved apps can join only meetings hosted by the owning account.
-  - Recording can require host permission ("Joined - Recording Permission Denied").
-  - Google Meet and Teams admission behavior depends on meeting and organization settings, and on optional signed-in bot accounts.
-- **Storage.** The reviewed README configures storage with AWS details. Support for OnMeeting's chosen S3-compatible store is unverified, and the object storage product is itself still open ([ADR-0005](0005-core-technology-stack.md)).
-- **Resource requirements** per bot are not documented in the official sources reviewed and must be measured.
-- **Maturity.** The project states it is "rapidly adding features", so API behavior must be pinned to a tested version.
+- **Litsenziyani ko'rib chiqish kerak.** ELv2 dasturni uchinchi tomonlarga uning funksiyalarining katta qismini ochib beradigan managed xizmat sifatida taqdim etishni taqiqlaydi. OnMeeting'ning tashqi uchrashuvlarni yozib olish funksiyasi shu cheklovga tushadimi-yo'qmi, har qanday production yoki tijoriy foydalanishdan oldin huquqiy ko'rib chiqishni talab qiladi. Bu ADR hech qanday xulosa chiqarmaydi.
+- **Ishlatish yuki.**
+  - Production darajasidagi bot ajratilishi Kubernetes'ni talab qiladi, uch haftalik yetkazish esa Docker Compose'dan foydalanadi.
+  - Compose'da (Celery rejimi) botlar "are killed on restart" (qayta ishga tushganda o'chiriladi), bitta worker'dagi botlar esa "share audio devices, so audio from separate meetings can bleed together" (audio qurilmalarini bo'lishadi, shuning uchun turli uchrashuvlar audiosi aralashib ketishi mumkin). Development rejimi har worker'da bitta bot bilan ishlashi kerak.
+- **Platforma old shartlari.**
+  - Zoom botlari Meeting SDK yoqilgan, dasturchiga tegishli Zoom ilovasini talab qiladi. Tasdiqlanmagan ilovalar faqat egasi bo'lgan akkaunt o'tkazgan uchrashuvlarga qo'shila oladi.
+  - Yozish uchun tashkilotchi ruxsati kerak bo'lishi mumkin ("Joined - Recording Permission Denied").
+  - Google Meet va Teams'da kiritish xatti-harakati uchrashuv va tashkilot sozlamalariga hamda ixtiyoriy tizimga kirgan bot akkauntlariga bog'liq.
+- **Saqlash.** Ko'rib chiqilgan README saqlashni AWS ma'lumotlari bilan sozlaydi. OnMeeting tanlagan S3-mos omborni qo'llab-quvvatlashi tekshirilmagan, object storage mahsulotining o'zi ham hali ochiq ([ADR-0005](0005-core-technology-stack.md)).
+- Har bir bot uchun **resurs talablari** ko'rib chiqilgan rasmiy manbalarda hujjatlashtirilmagan va o'lchanishi kerak.
+- **Yetuklik.** Loyiha "rapidly adding features" (funksiyalarni tez qo'shmoqda) deydi, shuning uchun API xatti-harakati sinalgan versiyaga qotirilishi kerak.
 
-## Related Requirements
+## Bog'liq talablar
 
-`FR-CAP-004`, `FR-CAP-006`, `FR-CAP-007`, `FR-ACL-006`, `FR-MED-001`, `FR-MED-003`, `FR-MED-004`, `NFR-SEC-004`, `NFR-SEC-005`, `NFR-INT-001`, `NFR-PRIV-001`, `NFR-PRIV-003`, `NFR-PRIV-004`, `NFR-REL-002`, `NFR-CONS-001`, `NFR-DUR-001`, `NFR-SCALE-002`, `NFR-TEST-001`, `NFR-TEST-002`. This ADR resolves the meeting bot provider selection under DEC-006. Feasibility validation remains under DEC-006, consent and retention under DEC-005, capacity under DEC-011, and real-provider acceptance under DEC-013.
+`FR-CAP-004`, `FR-CAP-006`, `FR-CAP-007`, `FR-ACL-006`, `FR-MED-001`, `FR-MED-003`, `FR-MED-004`, `NFR-SEC-004`, `NFR-SEC-005`, `NFR-INT-001`, `NFR-PRIV-001`, `NFR-PRIV-003`, `NFR-PRIV-004`, `NFR-REL-002`, `NFR-CONS-001`, `NFR-DUR-001`, `NFR-SCALE-002`, `NFR-TEST-001`, `NFR-TEST-002`. Bu ADR DEC-006 ostidagi meeting bot provayderini tanlashni hal qiladi. Amalga oshirish tekshiruvi DEC-006, rozilik va saqlash muddati DEC-005, sig'im DEC-011, haqiqiy provayder bilan qabul esa DEC-013 ostida qoladi.

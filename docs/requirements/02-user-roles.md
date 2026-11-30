@@ -1,111 +1,111 @@
-# OnMeeting Target Users and User Roles
+# OnMeeting maqsadli foydalanuvchilari va rollari
 
-Task 02 · Requirements & Architecture
+02-vazifa · Talablar va arxitektura
 
-> **Updated 2026-11-28 ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).**
-> - Workspaces are now created by users; there is no automatic personal workspace.
-> - Two roles remain: Owner and Member. Admin and Project Manager are removed, and Guest is deferred to Phase B.
-> - Projects are labels, not permission scopes.
+> **Yangilangan 2026-11-28 ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).**
+> - Endi workspace'larni foydalanuvchilar o'zlari yaratadi; avtomatik shaxsiy workspace yo'q.
+> - Ikki rol qoldi: Owner va Member. Admin va Project Manager olib tashlandi, Guest esa Phase B'ga qoldirildi.
+> - Loyihalar (project) — bu yorliq (label), ruxsat doirasi emas.
 >
-> Earlier task, reporting, and absent-member items were removed on 2026-11-27 ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The previous five-role model remains in the Git history.
+> Avvalgi vazifa, hisobot va yo'q a'zolarga oid bandlar 2026-11-27 da olib tashlangan ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Oldingi besh rolli model Git tarixida saqlanib qolgan.
 
-## 1. Target Users
+## 1. Maqsadli foydalanuvchilar
 
-| User group | Primary needs |
+| Foydalanuvchi guruhi | Asosiy ehtiyojlari |
 | --- | --- |
-| Individual users | Record, upload, or send a bot to their meetings in their own workspace, and get a transcript, summary, and summary audio. |
-| Teams | Share meetings, transcripts, and documents in a common workspace, and send approved recaps to colleagues. |
-| People who missed a meeting | Catch up through the transcript, the summary audio, and cited answers. |
+| Alohida foydalanuvchilar | O'z workspace'ida uchrashuvni yozib olish, yuklash yoki unga bot yuborish, keyin transkript, xulosa va xulosa audiosini olish. |
+| Jamoalar | Umumiy workspace'da uchrashuvlar, transkriptlar va hujjatlarni bo'lishish, hamkasblarga tasdiqlangan recap jo'natish. |
+| Uchrashuvni o'tkazib yuborganlar | Transkript, xulosa audiosi va manbasi ko'rsatilgan javoblar orqali tezda xabardor bo'lish. |
 
-## 2. Workspaces
+## 2. Workspace'lar
 
-- A registered user has one account. **No workspace is created automatically.**
-- A user can **create any number of workspaces** and becomes the **Owner** of each.
-- A workspace that nobody else has joined is **private by construction**.
-- The Owner can **invite people** into a workspace to make it shared.
-- One user can belong to several workspaces, with a different role in each.
-- Every meeting, recording, transcript, document, output file, and recap belongs to exactly one workspace. Access is decided by membership in that workspace.
-- Meetings and documents can carry a **project or tag label** for filtering and search. The label grants no access.
+- Ro'yxatdan o'tgan foydalanuvchining bitta akkaunti bo'ladi. **Hech qanday workspace avtomatik yaratilmaydi.**
+- Foydalanuvchi **istalgancha workspace yaratishi** mumkin va har birining **Owner**'iga aylanadi.
+- Boshqa hech kim qo'shilmagan workspace **o'z-o'zidan shaxsiy** hisoblanadi.
+- Owner workspace'ni umumiy qilish uchun unga **odamlarni taklif qilishi** mumkin.
+- Bitta foydalanuvchi bir nechta workspace'ga a'zo bo'lishi va har birida turli rolga ega bo'lishi mumkin.
+- Har bir uchrashuv, yozuv, transkript, hujjat, natija fayli va recap aynan bitta workspace'ga tegishli. Kirish huquqi shu workspace'ga a'zolik bilan belgilanadi.
+- Uchrashuv va hujjatlarga filtrlash va qidirish uchun **loyiha yoki teg yorlig'i** qo'yish mumkin. Yorliq hech qanday kirish huquqini bermaydi.
 
 ```mermaid
 flowchart TB
-    User["Registered user"] -->|"Creates or is invited to"| Workspace["Workspace"]
-    Workspace -->|"Membership with a role"| Role["Owner or Member"]
-    Workspace -->|"Contains"| Content["Meetings, transcripts, documents, outputs"]
-    Content -.->|"Optional label"| Tag["Project or tag"]
+    User["Ro'yxatdan o'tgan foydalanuvchi"] -->|"Yaratadi yoki taklif qilinadi"| Workspace["Workspace"]
+    Workspace -->|"Rol bilan a'zolik"| Role["Owner yoki Member"]
+    Workspace -->|"Ichida"| Content["Uchrashuvlar, transkriptlar, hujjatlar, natijalar"]
+    Content -.->|"Ixtiyoriy yorliq"| Tag["Loyiha yoki teg"]
 ```
 
-## 3. Roles
+## 3. Rollar
 
-| Role | Can do | Cannot do |
+| Rol | Nima qila oladi | Nima qila olmaydi |
 | --- | --- | --- |
-| **Owner** | Everything a Member can. Also: rename and delete the workspace, invite and remove members, change roles, and approve recap emails. | — |
-| **Member** | Send the meeting bot, record from the microphone, upload files and documents, review and correct transcripts and speakers, download outputs, ask cited questions, propose recap emails. | Manage members or the workspace. Approve recap emails: only an Owner approves (DEC-008). |
+| **Owner** | Member qila oladigan hamma narsa. Qo'shimcha: workspace nomini o'zgartirish va o'chirish, a'zolarni taklif qilish va chiqarish, rollarni o'zgartirish, recap emaillarni tasdiqlash. | — |
+| **Member** | Meeting bot yuborish, mikrofondan yozish, fayl va hujjat yuklash, transkript va spikerlarni ko'rib chiqish va tuzatish, natijalarni yuklab olish, manbali savollar berish, recap email taklif qilish. | A'zolarni yoki workspace'ni boshqarish. Recap emailni tasdiqlash: faqat Owner tasdiqlaydi (DEC-008). |
 
-Governance rules:
-- Every workspace keeps at least one Owner.
-- The last Owner must transfer ownership or delete the workspace before leaving.
+Boshqaruv qoidalari:
+- Har bir workspace'da kamida bitta Owner bo'lishi shart.
+- Oxirgi Owner chiqib ketishidan oldin egalikni boshqaga o'tkazishi yoki workspace'ni o'chirishi kerak.
 
-Voice profiles are personal: only their owner can manage them, and roles grant no access to another person's samples or derived data.
+Ovoz profillari shaxsiy: ularni faqat egasi boshqaradi. Hech qaysi rol boshqa odamning ovoz namunalari yoki ulardan olingan ma'lumotlarga kirish huquqini bermaydi.
 
-## 4. Authorization Model
+## 4. Ruxsat (avtorizatsiya) modeli
 
-For each request, the backend checks:
-- the authenticated user;
-- an active membership in the resource's workspace;
-- the role;
-- the requested operation;
-- any required approval.
+Har bir so'rovda backend quyidagilarni tekshiradi:
+- tizimga kirgan foydalanuvchi;
+- resurs tegishli bo'lgan workspace'dagi faol a'zolik;
+- rol;
+- so'ralgan amal;
+- kerak bo'lsa, tasdiq.
 
-Anything not explicitly allowed is denied. Access never crosses a workspace boundary.
+Aniq ruxsat berilmagan hamma narsa rad etiladi. Kirish hech qachon workspace chegarasidan o'tmaydi.
 
-| Resource or action | Owner | Member |
+| Resurs yoki amal | Owner | Member |
 | --- | --- | --- |
-| Workspace settings and deletion | Yes | — |
-| Members and roles | Yes | — |
-| Meetings, recordings, bot capture, upload | Yes | Yes |
-| Transcripts and speaker labels | View and correct | View and correct |
-| Documents | Upload and manage | Upload and manage |
-| Output files (JSON transcript, MP3 summary) | View and download | View and download |
-| Recap email | Propose and approve | Propose |
-| Cited text Q&A | Yes | Yes |
-| Own voice profile | Own only | Own only |
+| Workspace sozlamalari va o'chirish | Ha | — |
+| A'zolar va rollar | Ha | — |
+| Uchrashuvlar, yozuvlar, bot orqali yozib olish, yuklash | Ha | Ha |
+| Transkriptlar va spiker nomlari | Ko'rish va tuzatish | Ko'rish va tuzatish |
+| Hujjatlar | Yuklash va boshqarish | Yuklash va boshqarish |
+| Natija fayllari (JSON transkript, MP3 xulosa) | Ko'rish va yuklab olish | Ko'rish va yuklab olish |
+| Recap email | Taklif qilish va tasdiqlash | Taklif qilish |
+| Manbali matnli Q&A | Ha | Ha |
+| O'z ovoz profili | Faqat o'zinikini | Faqat o'zinikini |
 
-## 5. AI Assistant Authorization
+## 5. AI yordamchining ruxsatlari
 
-The assistant is a scoped service identity with no privileges of its own.
-- It acts only within the requesting user's current permissions, checked by the backend for every retrieval and tool call.
-- Source access is checked before any content is sent to a model.
-- The assistant never impersonates anyone.
-- Meeting platform participant names are unverified labels, not identities.
+Yordamchi (assistant) — o'z imtiyozlari bo'lmagan, doirasi cheklangan xizmat identifikatori.
+- U faqat so'rov bergan foydalanuvchining joriy ruxsatlari doirasida ishlaydi. Har bir qidiruv va tool chaqiruvini backend tekshiradi.
+- Har qanday kontent modelga yuborilishidan oldin manbaga kirish huquqi tekshiriladi.
+- Yordamchi hech qachon boshqa odam nomidan gapirmaydi.
+- Meeting platformasidagi ishtirokchi ismlari tekshirilmagan yorliqlar, shaxsni tasdiqlovchi ma'lumot emas.
 
-## 6. Integration Access Boundaries
+## 6. Integratsiyalarga kirish chegaralari
 
-| Integration | Boundary |
+| Integratsiya | Chegara |
 | --- | --- |
-| External meeting bot (Attendee) | Check the requester's membership in the destination workspace and recording consent before sending a bot. Verify incoming events and bind them to the original capture request. Keep the Attendee API key, webhook secret, and Zoom credentials server-side. |
-| Email delivery | Send only approved recaps to the approved recipients. Prefer sign-in links over attachments ([ADR-0009](../adr/0009-output-delivery.md)). |
-| Object storage | Authorize each playback, upload, or download. Use short-lived access and keep credentials and paths private. |
-| RAG retrieval | Filter by workspace before retrieving anything. Recheck access before sending excerpts to a model or opening a citation. |
-| Native LiveKit meetings (Phase B) | Defined in Phase B, including how invited participants (Guest) are admitted. |
+| Tashqi meeting bot (Attendee) | Bot yuborishdan oldin so'rov beruvchining manzil workspace'dagi a'zoligi va yozib olishga rozilik tekshiriladi. Kiruvchi hodisalar tekshiriladi va asl yozib olish so'roviga bog'lanadi. Attendee API kaliti, webhook siri va Zoom ma'lumotlari faqat serverda saqlanadi. |
+| Email yetkazish | Faqat tasdiqlangan recap'lar faqat tasdiqlangan qabul qiluvchilarga yuboriladi. Fayl biriktirishdan ko'ra tizimga kirishni talab qiladigan havolalar afzal ([ADR-0009](../adr/0009-output-delivery.md)). |
+| Object storage | Har bir ijro, yuklash yoki yuklab olish uchun ruxsat tekshiriladi. Qisqa muddatli kirish ishlatiladi, kalitlar va fayl yo'llari sir saqlanadi. |
+| RAG qidiruv | Biror narsa qidirishdan oldin workspace bo'yicha filtrlanadi. Parchalar modelga yuborilishidan yoki manba (citation) ochilishidan oldin ruxsat qayta tekshiriladi. |
+| LiveKit orqali o'zimizning uchrashuvlar (Phase B) | Phase B'da belgilanadi, jumladan taklif qilingan ishtirokchilar (Guest) qanday kiritilishi ham. |
 
-## 7. Security and Edge Cases
+## 7. Xavfsizlik va chekka holatlar
 
-| Case | Handling |
+| Holat | Qanday hal qilinadi |
 | --- | --- |
-| Cross-workspace access | Validate the workspace for every reference, query, job, cache entry, and delivery. |
-| Removed member | Deny new operations at once. Recheck pending jobs and approvals that depend on the membership. |
-| Role change | Use the current role at the point of use. Recheck queued approvals. |
-| Voice profile privacy | Protect samples and derived data. Withdrawal disables future matching. |
-| Recording consent | Check consent before capture. Handle withdrawal and late joiners by the approved policy (DEC-005). |
-| Prompt injection | Treat transcripts and documents as data. Backend checks decide every tool call. |
+| Boshqa workspace'ga kirish urinishi | Har bir havola, so'rov (query), job, kesh yozuvi va yetkazishda workspace tekshiriladi. |
+| Chiqarilgan a'zo | Yangi amallar darhol rad etiladi. A'zolikka bog'liq kutilayotgan job va tasdiqlar qayta tekshiriladi. |
+| Rol o'zgarishi | Foydalanish paytidagi joriy rol ishlatiladi. Navbatdagi tasdiqlar qayta tekshiriladi. |
+| Ovoz profili maxfiyligi | Namunalar va ulardan olingan ma'lumotlar himoyalanadi. Rozilik qaytarib olinsa, keyingi moslashtirish o'chiriladi. |
+| Yozib olishga rozilik | Yozishdan oldin rozilik tekshiriladi. Rozilikni qaytarib olish va kech qo'shilganlar tasdiqlangan siyosat bo'yicha hal qilinadi (DEC-005). |
+| Prompt injection | Transkript va hujjatlar faqat ma'lumot sifatida qaraladi. Har bir tool chaqiruvini backend tekshiruvlari hal qiladi. |
 
-## 8. Open Decisions
+## 8. Ochiq qarorlar
 
-| Decision | Question |
+| Qaror | Savol |
 | --- | --- |
-| DEC-003 | Account verification and recovery, session and invitation expiry, ownership transfer, and workspace deletion. |
-| DEC-005 | Consent, retention, and deletion across capture sources and voice enrollment. |
-| DEC-008 | Resolved 2026-11-28: only a workspace Owner approves recap emails. Other sensitive-action rules stay open. |
+| DEC-003 | Akkauntni tasdiqlash va tiklash, sessiya va taklifnomalarning muddati, egalikni o'tkazish va workspace'ni o'chirish. |
+| DEC-005 | Barcha yozib olish manbalari va ovoz ro'yxatdan o'tkazish bo'yicha rozilik, saqlash muddati va o'chirish. |
+| DEC-008 | 2026-11-28 da hal qilingan: recap emaillarni faqat workspace Owner'i tasdiqlaydi. Boshqa nozik amallar qoidalari ochiq qolmoqda. |
 
-[Original assignment](original-task.md), [product vision](01-product-vision.md), [repository instructions](../../AGENTS.md).
+[Asl topshiriq](original-task.md), [mahsulot g'oyasi](01-product-vision.md), [repozitoriy qoidalari](../../AGENTS.md).

@@ -1,49 +1,49 @@
-# ADR-0002: Hybrid, Provider-Agnostic AI Architecture
+# ADR-0002: Gibrid, provayderga bog'lanmagan AI arxitekturasi
 
-- **Status** — Accepted (architecture direction from the developer)
-- **Date** — 2026-11-27
-- **Scope** — How AI capabilities are accessed, selected, isolated, and tested
+- **Holat** — Qabul qilingan (dasturchi bergan arxitektura yo'nalishi)
+- **Sana** — 2026-11-27
+- **Doira** — AI imkoniyatlariga qanday murojaat qilinadi, ular qanday tanlanadi, ajratiladi va test qilinadi
 
-Specific providers, models, fallback chains, and numeric limits are **not** selected by this ADR. They remain under DEC-010 and DEC-011.
+Aniq provayderlar, modellar, zaxira (fallback) zanjirlari va raqamli chegaralar bu ADR'da **tanlanmaydi**. Ular DEC-010 va DEC-011 ostida qoladi.
 
-## Context
+## Kontekst
 
-OnMeeting needs many AI capabilities: LLM generation and structured extraction, embeddings, reranking, batch and streaming speech-to-text, diarization, speaker embeddings, VAD, and text-to-speech. The assignment lists both hosted APIs and local options for each ([original assignment](../requirements/original-task.md) § 4). Privacy rules restrict what may leave the system (`NFR-PRIV-003`). Automated tests must not call paid AI services (`NFR-TEST-001`). No single provider is known to cover every capability, every language in scope, and every privacy requirement.
+OnMeeting'ga ko'p AI imkoniyatlari kerak: LLM bilan matn yaratish va tuzilgan ajratib olish, embedding'lar, reranking, batch va oqimli speech-to-text, diarization, spiker embedding'lari, VAD va text-to-speech. Topshiriq har biri uchun ham hosted API'larni, ham lokal variantlarni sanab o'tadi ([asl topshiriq](../requirements/original-task.md) § 4). Maxfiylik qoidalari tizimdan nima chiqishi mumkinligini cheklaydi (`NFR-PRIV-003`). Avtomatik testlar pullik AI xizmatlarini chaqirmasligi kerak (`NFR-TEST-001`). Har bir imkoniyatni, doiradagi har bir tilni va har bir maxfiylik talabini qamraydigan bitta provayder ma'lum emas.
 
-## Decision
+## Qaror
 
-Support a **hybrid AI architecture** that can use both company-provided AI APIs and local inference models, with:
+Kompaniya bergan AI API'lari va lokal inference modellaridan foydalana oladigan **gibrid AI arxitekturasi**ni qo'llab-quvvatlash:
 
-1. **Provider-agnostic interfaces** (ports) per AI capability. Domain code depends on the port, not on a vendor SDK.
-2. **Configurable provider selection per capability**, set through environment-based configuration.
-3. **Capability-aware fallback policies.** Whether and how a capability may fall back depends on that capability's compatibility and privacy constraints. No global "try the next provider" rule applies.
-4. **Independent deployment of local inference** where needed, as separate containers.
-5. **Resource isolation between batch processing and real-time voice interaction**, covering queues, worker processes, and inference instances.
-6. **Explicit privacy and data disclosure policies** that decide which data classes each provider may receive.
-7. **Provider-specific timeout and retry policies.**
-8. **No hard dependency on a single AI provider.** Every capability must have a documented replacement path. A capability may still run with one configured provider at a time.
-9. **Mock providers** for every port, used by automated tests.
+1. Har bir AI imkoniyati uchun **provayderga bog'lanmagan interfeyslar** (port'lar). Domen kodi vendor SDK'siga emas, port'ga bog'liq.
+2. Muhit konfiguratsiyasi orqali belgilanadigan **har bir imkoniyat bo'yicha sozlanadigan provayder tanlovi**.
+3. **Imkoniyatni hisobga oladigan zaxira siyosatlari.** Imkoniyat zaxira provayderga o'ta oladimi va qanday — bu shu imkoniyatning moslik va maxfiylik cheklovlariga bog'liq. "Keyingi provayderni sinab ko'r" degan umumiy qoida yo'q.
+4. Kerak bo'lganda **lokal inference'ni alohida joylashtirish**, alohida konteynerlar sifatida.
+5. **Batch qayta ishlash va real vaqtdagi ovozli muloqot o'rtasida resurslarni ajratish**: navbatlar, worker jarayonlari va inference nusxalari.
+6. Har bir provayder qaysi ma'lumot toifalarini olishi mumkinligini belgilaydigan **aniq maxfiylik va oshkor qilish siyosatlari**.
+7. **Har bir provayderga xos timeout va qayta urinish siyosatlari.**
+8. **Bitta AI provayderiga qattiq bog'lanmaslik.** Har bir imkoniyatning hujjatlashtirilgan almashtirish yo'li bo'lishi kerak. Imkoniyat baribir bir vaqtda bitta sozlangan provayder bilan ishlashi mumkin.
+9. Avtomatik testlar ishlatadigan, har bir port uchun **mock provayderlar**.
 
-## Consequences
+## Oqibatlar
 
-- **Positive.**
-  - Providers can be swapped after benchmarking without changing domain logic.
-  - Sensitive data can be pinned to local inference.
-  - Tests run offline.
-- **Positive.** Independent inference containers allow GPU or CPU sizing per workload, and keep long batch jobs from delaying voice turns.
-- **Negative.** The adapter layer must normalize different error semantics, usage reporting, timestamps, and streaming behaviors. This is real engineering work and must be tested per adapter.
-- **Negative.** Some capabilities cannot fall back transparently. Embeddings and speaker embeddings are tied to a model's vector space, so a fallback can mean a degraded mode or a failure rather than a substitute.
-- **Negative.** Local inference adds hardware requirements that are not yet known (DEC-011).
-- **Follow-up.** Ports, fallback matrix, disclosure classes, timeout and retry profiles, and the local-only, cloud-only, and hybrid comparison are documented in [Hybrid AI provider architecture](../architecture/02-hybrid-ai-provider-architecture.md).
+- **Ijobiy.**
+  - Benchmark'dan keyin provayderlarni domen mantiqini o'zgartirmasdan almashtirish mumkin.
+  - Nozik ma'lumotlarni lokal inference'ga bog'lab qo'yish mumkin.
+  - Testlar oflayn ishlaydi.
+- **Ijobiy.** Alohida inference konteynerlari har bir ish yuki uchun GPU yoki CPU hajmini tanlash imkonini beradi va uzun batch job'larning ovozli javoblarni kechiktirishiga yo'l qo'ymaydi.
+- **Salbiy.** Adapter qatlami turli xato ma'nolari, foydalanish hisobotlari, vaqt belgilari va oqim xatti-harakatlarini normallashtirishi kerak. Bu haqiqiy muhandislik ishi va har bir adapter uchun test qilinishi kerak.
+- **Salbiy.** Ba'zi imkoniyatlar sezdirmasdan zaxira provayderga o'ta olmaydi. Embedding'lar va spiker embedding'lari modelning vektor fazosiga bog'langan, shuning uchun zaxira o'rinbosar emas, balki pasaytirilgan rejim yoki xato bo'lishi mumkin.
+- **Salbiy.** Lokal inference hali noma'lum bo'lgan apparat talablarini qo'shadi (DEC-011).
+- **Keyingi ish.** Port'lar, zaxira matritsasi, oshkor qilish toifalari, timeout va qayta urinish profillari hamda faqat-lokal, faqat-bulut va gibrid variantlarni solishtirish [gibrid AI provayder arxitekturasi](../architecture/02-hybrid-ai-provider-architecture.md)da hujjatlashtirilgan.
 
-## Alternatives Considered
+## Ko'rib chiqilgan muqobillar
 
-| Alternative | Reason not chosen |
+| Muqobil | Nega tanlanmadi |
 | --- | --- |
-| Cloud-only | Simplest operations, but voice biometrics and private recordings would always leave the system. Also creates hard provider dependency, cost exposure, and unclear Uzbek coverage. |
-| Local-only | Strongest data control, but hardware, quality, and latency are uncertain within three weeks, especially for LLM generation and real-time voice. |
-| Single vendor SDK used directly in domain code | Creates lock-in, makes mocks harder, and spreads provider error handling across modules. |
+| Faqat bulut | Eng oddiy ishlatish, lekin ovoz biometrikasi va maxfiy yozuvlar doim tizimdan chiqib ketadi. Shuningdek, provayderga qattiq bog'liqlik, xarajat xavfi va o'zbek tilini qamrashi noaniqligi paydo bo'ladi. |
+| Faqat lokal | Ma'lumotlar ustidan eng kuchli nazorat, lekin uch hafta ichida apparat, sifat va kechikish noaniq, ayniqsa LLM bilan matn yaratish va real vaqtdagi ovoz uchun. |
+| Domen kodida to'g'ridan-to'g'ri bitta vendor SDK | Vendorga bog'lanib qolish, mock'larni qiyinlashtirish va provayder xatolarini boshqarishni modullar bo'ylab tarqatib yuborish. |
 
-## Related Requirements
+## Bog'liq talablar
 
-`NFR-INT-002`, `NFR-MAINT-001`, `NFR-PRIV-002`, `NFR-PRIV-003`, `NFR-REL-002`, `NFR-REL-003`, `NFR-COST-001`, `NFR-OBS-002`, `NFR-TEST-001`, `NFR-TEST-002`, `NFR-PERF-002`, `NFR-SCALE-002`. Informs DEC-005, DEC-010, DEC-011, and DEC-013.
+`NFR-INT-002`, `NFR-MAINT-001`, `NFR-PRIV-002`, `NFR-PRIV-003`, `NFR-REL-002`, `NFR-REL-003`, `NFR-COST-001`, `NFR-OBS-002`, `NFR-TEST-001`, `NFR-TEST-002`, `NFR-PERF-002`, `NFR-SCALE-002`. DEC-005, DEC-010, DEC-011 va DEC-013 uchun ma'lumot beradi.

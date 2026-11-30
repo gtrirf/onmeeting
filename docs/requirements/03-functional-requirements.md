@@ -1,898 +1,905 @@
-# OnMeeting Functional Requirements
+# OnMeeting funksional talablari
 
-Task 03 · Requirements & Architecture
+03-vazifa · Talablar va arxitektura
 
-Each requirement identifies the actor, source, proposed priority, and observable acceptance criteria. Source identifies the origin of the requirement independently of delivery priority. **Mandatory baseline** denotes required original assignment behavior. **Required foundation** denotes OnMeeting capabilities necessary to deliver mandatory user and team isolation. The required foundation covers minimum identity, session, workspace boundary, membership, resource authorization, and revalidation behavior. Extended workspace administration and sharing workflows retain their proposed priorities. **Proposed High** denotes an extension that establishes an access boundary or enables a core workflow. **Proposed Medium** denotes an extension that builds on those workflows. Extension priorities are provisional until MVP scope is approved. Priority does not relax any authorization requirement.
+Har bir talabda ishtirokchi (actor), manba, taklif qilingan ustuvorlik va tekshirsa bo'ladigan qabul mezonlari ko'rsatilgan. Manba talab qayerdan kelganini bildiradi va yetkazish ustuvorligidan mustaqil. Atamalar:
 
-Actor labels assume the applicable workspace, project, resource, audience, and approval checks from Task 02. References to proposed policies and agreed thresholds identify inputs that must be reviewed before the corresponding acceptance tests are finalized. Provider fixtures and mocks exercise automated integration behavior and failure paths. Acceptance and demonstration of an included real integration require exercising the selected provider end to end in an authorized test environment, including the capture modes it supports. This distinction preserves the original assignment's explicit allowance for a mock task-board dispatch target.
+- **Majburiy asos (Mandatory baseline)** — asl topshiriqda talab qilingan xatti-harakat.
+- **Zarur poydevor (Required foundation)** — majburiy foydalanuvchi va jamoa ajratilishini ta'minlash uchun kerak bo'lgan OnMeeting imkoniyatlari. Bunga minimal identifikatsiya, sessiya, workspace chegarasi, a'zolik, resurs ruxsati va qayta tekshirish kiradi. Kengaytirilgan workspace boshqaruvi va bo'lishish oqimlari o'zining taklif qilingan ustuvorligini saqlaydi.
+- **Taklif: yuqori (Proposed High)** — kirish chegarasini o'rnatadigan yoki asosiy oqimni ishga tushiradigan kengaytma.
+- **Taklif: o'rta (Proposed Medium)** — shu oqimlar ustiga quriladigan kengaytma.
 
-## Source and Delivery Traceability
+Kengaytmalar ustuvorligi MVP doirasi tasdiqlanguncha vaqtinchalik. Ustuvorlik hech qanday ruxsat talabini yumshatmaydi.
 
-- Mandatory functional requirements cite the relevant sections of the [original assignment](original-task.md).
-- OnMeeting extensions derive from the [product vision](01-product-vision.md), [user roles and access model](02-user-roles.md), [repository instructions](../../AGENTS.md), and the Task 03 module scope.
-- The original assignment also requires architecture review before implementation and an editable C4, sequence, ER, and LangGraph design pack with written trade-offs (§§ 3, 8). Delivery includes meaningful Git history, a containerized full-stack application and reproducible Docker Compose environment, the named FastAPI backend deliverable, a README, and a demo of core workflows (§§ 5, 8). Technology alternatives that affect those named deliverables require review.
-- The mandatory verification work includes automated unit, API, and integration tests without paid AI calls. Coverage includes validation, segmentation and timestamps, speaker thresholds, verification and authorization, WebSocket lifecycle, retries and idempotency, and mocked end-to-end pipelines. A reviewed multi-speaker corpus and reference questions support reporting of transcription and diarization quality, timeline alignment, extraction precision, quote verification rate, Recall@k with and without reranking, and voice turn latency (§§ 6, 8).
-- Reuse existing SDKs, APIs, and open-source implementations where practical, including task management. Provider choices and implementation contracts remain open.
+Ishtirokchi nomlari 02-vazifadagi workspace, loyiha, resurs, auditoriya va tasdiq tekshiruvlari bajarilgan deb hisoblaydi. Taklif qilingan siyosatlar va kelishilgan chegaralarga havolalar — tegishli qabul testlari yakunlanishidan oldin ko'rib chiqilishi kerak bo'lgan kirish ma'lumotlari. Provayder fixture va mock'lari avtomatik integratsiya xatti-harakati va xato yo'llarini sinaydi. Kiritilgan haqiqiy integratsiyani qabul qilish va namoyish qilish uchun esa tanlangan provayder ruxsat berilgan test muhitida boshidan oxirigacha, u qo'llab-quvvatlaydigan yozib olish rejimlari bilan sinab ko'rilishi kerak. Bu farq asl topshiriqdagi task-board'ga mock yuborishga aniq ruxsatni saqlab qoladi.
 
-## AUTH — Authentication
+## Manba va yetkazish bo'yicha kuzatuvchanlik
 
-### FR-AUTH-001 — Account registration
+- Majburiy funksional talablar [asl topshiriq](original-task.md)ning tegishli bo'limlariga havola qiladi.
+- OnMeeting kengaytmalari [mahsulot g'oyasi](01-product-vision.md), [foydalanuvchi rollari va kirish modeli](02-user-roles.md), [repozitoriy qoidalari](../../AGENTS.md) va 03-vazifa modul doirasidan kelib chiqadi.
+- Asl topshiriq kod yozishdan oldin arxitekturani ko'rib chiqishni hamda yozma trade-off'lar bilan tahrirlanadigan C4, sequence, ER va LangGraph dizayn to'plamini ham talab qiladi (§§ 3, 8). Topshiriladiganlar: mazmunli Git tarixi, konteynerlashtirilgan full-stack ilova va qayta tiklanadigan Docker Compose muhiti, nomlangan FastAPI backend, README va asosiy oqimlar demosi (§§ 5, 8). Shu nomlangan topshiriladiganlarga ta'sir qiladigan texnologiya muqobillari ko'rib chiqilishi kerak.
+- Majburiy tekshiruv ishlari pullik AI chaqiruvlarisiz avtomatik unit, API va integratsiya testlarini o'z ichiga oladi. Qamrov: validatsiya, segmentlash va vaqt belgilari, spiker chegaralari, tekshiruv va ruxsat, WebSocket hayot sikli, qayta urinishlar va idempotentlik, mock qilingan boshidan oxirigacha pipeline'lar. Ko'rib chiqilgan ko'p spikerli korpus va namunaviy savollar quyidagilarni hisobot qilishga yordam beradi: transkripsiya va diarization sifati, vaqt chizig'i moslashuvi, ajratib olish aniqligi, iqtibos tekshiruvi darajasi, reranking bilan va reranking'siz Recall@k, ovozli javob kechikishi (§§ 6, 8).
+- Imkon qadar mavjud SDK, API va open-source yechimlardan qayta foydalaniladi, jumladan vazifalarni boshqarish uchun ham. Provayder tanlovi va implementatsiya shartnomalari ochiq qoladi.
 
-**Actor** — Prospective user  
-**Source** — OnMeeting Extension  
-**Priority** — Required foundation
+## AUTH — Autentifikatsiya
 
-The system shall register a user with a unique account identity.
+### FR-AUTH-001 — Akkauntni ro'yxatdan o'tkazish
 
-**Acceptance criteria** — A valid registration creates one account. No workspace is created automatically ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)). Repeating registration with the same configured identity creates no second account.
+**Ishtirokchi** — Bo'lajak foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Zarur poydevor
 
-### FR-AUTH-002 — Login and authenticated identity
+Tizim foydalanuvchini noyob akkaunt identifikatori bilan ro'yxatdan o'tkazishi kerak.
 
-**Actor** — Registered user  
-**Source** — OnMeeting Extension  
-**Priority** — Required foundation
+**Qabul mezonlari** — To'g'ri ro'yxatdan o'tish bitta akkaunt yaratadi. Hech qanday workspace avtomatik yaratilmaydi ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)). Xuddi shu identifikator bilan qayta ro'yxatdan o'tish ikkinchi akkaunt yaratmaydi.
 
-The system shall establish a session after successful authentication and associate protected operations with that authenticated identity.
+### FR-AUTH-002 — Tizimga kirish va tasdiqlangan identifikator
 
-**Acceptance criteria** — Valid authentication opens a session for the correct user. Invalid authentication creates no session, and changing a client-supplied user identifier does not change the acting identity.
+**Ishtirokchi** — Ro'yxatdan o'tgan foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Zarur poydevor
 
-### FR-AUTH-003 — Session lifecycle
+Tizim muvaffaqiyatli autentifikatsiyadan keyin sessiya ochishi va himoyalangan amallarni shu tasdiqlangan identifikatorga bog'lashi kerak.
 
-**Actor** — Authenticated user  
-**Source** — OnMeeting Extension  
-**Priority** — Required foundation
+**Qabul mezonlari** — To'g'ri autentifikatsiya to'g'ri foydalanuvchi uchun sessiya ochadi. Noto'g'ri autentifikatsiya sessiya ochmaydi. Klient yuborgan foydalanuvchi ID'sini o'zgartirish amal bajarayotgan shaxsni o'zgartirmaydi.
 
-The system shall enforce session validity and support logout.
+### FR-AUTH-003 — Sessiya hayot sikli
 
-**Acceptance criteria** — A logged-out or expired session cannot access protected endpoints or resume protected interactions. Signing in again establishes a valid session.
+**Ishtirokchi** — Tizimga kirgan foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Zarur poydevor
 
-## WS — Workspace Management
+Tizim sessiya amal qilishini nazorat qilishi va tizimdan chiqishni (logout) qo'llab-quvvatlashi kerak.
 
-### FR-WS-001 — Personal workspace
+**Qabul mezonlari** — Chiqilgan yoki muddati tugagan sessiya himoyalangan endpoint'larga kira olmaydi va himoyalangan muloqotlarni davom ettira olmaydi. Qayta kirish yangi, amal qiladigan sessiya ochadi.
 
-> **Superseded by `FR-WS-002` (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** There is no automatic personal workspace. A workspace that only its creator belongs to is private by construction. The text below is kept for traceability.
+## WS — Workspace boshqaruvi
 
-**Actor** — Registered user  
-**Source** — OnMeeting Extension  
-**Priority** — Required foundation
+### FR-WS-001 — Shaxsiy workspace
 
-The system shall provide exactly one private personal workspace per registered account and restrict its human membership to the account holder.
+> **`FR-WS-002` bilan almashtirilgan (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Avtomatik shaxsiy workspace yo'q. Faqat yaratuvchisi a'zo bo'lgan workspace o'z-o'zidan shaxsiy hisoblanadi. Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — A newly registered user can open their personal workspace. Attempting to add another human or access it as an administrator of a team workspace is denied.
+**Ishtirokchi** — Ro'yxatdan o'tgan foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Zarur poydevor
 
-### FR-WS-002 — Team workspaces and switching
+Tizim har bir akkaunt uchun aynan bitta shaxsiy workspace berishi va unga faqat akkaunt egasini a'zo qilishi kerak.
 
-> **Updated (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Any registered user can create workspaces and becomes their Owner. A workspace may stay single-member (private) or become shared through invitations. Priority: P0.
+**Qabul mezonlari** — Yangi ro'yxatdan o'tgan foydalanuvchi o'z shaxsiy workspace'ini ocha oladi. Unga boshqa odam qo'shishga yoki jamoa workspace administratori sifatida kirishga urinish rad etiladi.
 
-**Actor** — Registered user  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-WS-002 — Jamoa workspace'lari va ular orasida almashish
 
-The system shall allow users to create and join multiple team workspaces and switch among accessible workspaces.
+> **Yangilangan (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Har qanday ro'yxatdan o'tgan foydalanuvchi workspace yarata oladi va uning Owner'iga aylanadi. Workspace bir a'zoli (shaxsiy) bo'lib qolishi yoki taklifnomalar orqali umumiyga aylanishi mumkin. Ustuvorlik: P0.
 
-**Acceptance criteria** — A user with two team memberships can switch among both teams and their personal workspace. Resource lists and new resource destinations reflect the selected workspace, and an unauthorized workspace selection is rejected.
+**Ishtirokchi** — Ro'yxatdan o'tgan foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-WS-003 — Invitations and membership lifecycle
+Tizim foydalanuvchilarga bir nechta jamoa workspace'larini yaratish, ularga qo'shilish va kirish huquqi bor workspace'lar orasida almashish imkonini berishi kerak.
 
-> **Updated (2026-11-28).** Only an Owner issues invitations and manages memberships. The Admin role is removed ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+**Qabul mezonlari** — Ikki jamoaga a'zo foydalanuvchi ikkala jamoa va o'z shaxsiy workspace'i orasida almasha oladi. Resurslar ro'yxati va yangi resurslar qayerga saqlanishi tanlangan workspace'ga mos bo'ladi. Ruxsat berilmagan workspace'ni tanlash rad etiladi.
 
-**Actor** — Workspace Owner or delegated Admin, invited user  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-WS-003 — Taklifnomalar va a'zolik hayot sikli
 
-The system shall support issuing, accepting, and revoking team invitations and administering memberships within delegated authority.
+> **Yangilangan (2026-11-28).** Taklifnomalarni faqat Owner yuboradi va a'zoliklarni faqat Owner boshqaradi. Admin roli olib tashlangan ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
 
-**Acceptance criteria** — Accepting a valid invitation establishes only its intended membership and role. An expired or revoked invitation fails. Revoking membership removes access derived from that membership.
+**Ishtirokchi** — Workspace Owner'i yoki vakolat berilgan Admin, taklif qilingan foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-WS-004 — Proposed ownership safeguards
+Tizim jamoaga taklifnoma yuborish, qabul qilish va bekor qilishni hamda berilgan vakolat doirasida a'zoliklarni boshqarishni qo'llab-quvvatlashi kerak.
 
-> **Updated (2026-11-28).** With Admin removed, the rules are: every workspace keeps at least one Owner, and the last Owner must transfer ownership or delete the workspace before leaving ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+**Qabul mezonlari** — To'g'ri taklifnomani qabul qilish faqat ko'zda tutilgan a'zolik va rolni beradi. Muddati o'tgan yoki bekor qilingan taklifnoma ishlamaydi. A'zolik bekor qilinsa, shu a'zolikdan kelgan kirish huquqi ham olib tashlanadi.
 
-**Actor** — Workspace Owner or Admin  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-WS-004 — Egalikni himoyalash bo'yicha taklif qilingan qoidalar
 
-The system shall enforce the proposed ownership safeguards when changing team ownership and membership.
+> **Yangilangan (2026-11-28).** Admin olib tashlangani uchun qoidalar shunday: har bir workspace'da kamida bitta Owner qoladi, oxirgi Owner chiqib ketishdan oldin egalikni o'tkazishi yoki workspace'ni o'chirishi kerak ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
 
-**Acceptance criteria** — Each team retains at least one owner. A sole owner cannot leave before transferring ownership, and an administrator cannot promote themselves to owner.
+**Ishtirokchi** — Workspace Owner'i yoki Admin  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-WS-005 — Minimum team membership provisioning
+Tizim jamoa egaligi va a'zoligini o'zgartirishda taklif qilingan himoya qoidalarini qo'llashi kerak.
 
-> **Updated (2026-11-28).** The authorized administrator is the workspace Owner ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+**Qabul mezonlari** — Har bir jamoada kamida bitta egasi qoladi. Yagona egasi egalikni o'tkazmasdan chiqib keta olmaydi. Administrator o'zini o'zi egaga ko'tara olmaydi.
 
-**Actor** — Authorized team workspace administrator  
-**Source** — OnMeeting Extension  
-**Priority** — Required foundation
+### FR-WS-005 — Jamoaga minimal a'zolik berish
 
-The system shall allow an authorized administrator to establish and revoke the team memberships needed to enforce mandatory team isolation.
+> **Yangilangan (2026-11-28).** Vakolatli administrator — bu workspace Owner'i ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
 
-**Acceptance criteria** — An active membership enables only its authorized team operations. A user who was never added, or whose membership was revoked, cannot access the team's protected resources through that membership path.
+**Ishtirokchi** — Jamoa workspace'ining vakolatli administratori  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Zarur poydevor
 
-## ACL — Authorization
+Tizim vakolatli administratorga majburiy jamoa ajratilishini ta'minlash uchun kerakli a'zoliklarni berish va bekor qilish imkonini berishi kerak.
 
-### FR-ACL-001 — User and team resource isolation
+**Qabul mezonlari** — Faol a'zolik faqat ruxsat berilgan jamoa amallarini ochadi. Hech qachon qo'shilmagan yoki a'zoligi bekor qilingan foydalanuvchi shu a'zolik orqali jamoaning himoyalangan resurslariga kira olmaydi.
 
-**Actor** — Authenticated user with applicable resource access  
-**Source** — Original Assignment (§§ 2.4, 5)  
-**Priority** — Mandatory baseline
+## ACL — Ruxsatlar (avtorizatsiya)
 
-The system shall enforce user and team boundaries for recordings, transcripts, project documents, voice profiles, and derived private content.
+### FR-ACL-001 — Foydalanuvchi va jamoa resurslarini ajratish
 
-**Acceptance criteria** — A principal from another workspace cannot list, search, stream, or fetch a protected resource by supplying its identifier. Authorized users can perform granted operations. Media access exposes neither storage credentials nor internal filesystem paths.
+**Ishtirokchi** — Tegishli resursga kirish huquqi bor, tizimga kirgan foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 2.4, 5)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-ACL-002 — Workspace roles and per-resource checks
+Tizim yozuvlar, transkriptlar, loyiha hujjatlari, ovoz profillari va ulardan olingan maxfiy kontent uchun foydalanuvchi va jamoa chegaralarini qat'iy saqlashi kerak.
 
-> **Updated (2026-11-28).** Roles are Owner and Member. Example: a user who is an Owner in one workspace and a Member in another receives different privileges in each ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+**Qabul mezonlari** — Boshqa workspace'dagi foydalanuvchi himoyalangan resursni uning ID'sini berib ro'yxatlay, qidira, stream qila yoki ola olmaydi. Ruxsati borlar berilgan amallarni bajara oladi. Mediaga kirishda na saqlash kalitlari, na serverdagi ichki fayl yo'llari ko'rinadi.
 
-**Actor** — Workspace member or scoped service principal  
-**Source** — OnMeeting Extension  
-**Priority** — Required foundation
+### FR-ACL-002 — Workspace rollari va har bir resurs bo'yicha tekshiruv
 
-The system shall authorize actions using the acting identity, workspace membership or applicable grant, role, requested operation, and resource scope.
+> **Yangilangan (2026-11-28).** Rollar — Owner va Member. Misol: bir workspace'da Owner, boshqasida Member bo'lgan foydalanuvchi har birida turli imtiyozlarga ega bo'ladi ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
 
-**Acceptance criteria** — A user who is an Admin in one team and a Member in another receives different privileges in each. Resource-level restrictions still apply to Owners and Admins, including other users' personal workspaces. Operations without an applicable grant are denied.
+**Ishtirokchi** — Workspace a'zosi yoki doirasi cheklangan xizmat identifikatori  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Zarur poydevor
 
-### FR-ACL-003 — Project Manager scope
+Tizim amallarga ruxsatni quyidagilar asosida berishi kerak: amal bajarayotgan shaxs, workspace a'zoligi yoki tegishli ruxsatnoma (grant), rol, so'ralgan amal va resurs doirasi.
 
-> **Removed (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Projects are labels, not permission scopes, so the Project Manager role is removed. The text below is kept for traceability.
+**Qabul mezonlari** — Bir jamoada Admin, boshqasida Member bo'lgan foydalanuvchi har birida turli imtiyozlarga ega bo'ladi. Resurs darajasidagi cheklovlar Owner va Admin'larga ham amal qiladi, jumladan boshqa foydalanuvchilarning shaxsiy workspace'lariga. Tegishli ruxsatnomasi bo'lmagan amallar rad etiladi.
 
-**Actor** — Project Manager  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-ACL-003 — Project Manager doirasi
 
-The system shall limit Project Manager privileges to assigned projects and explicitly granted additional permissions.
+> **Olib tashlangan (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Loyihalar — ruxsat doirasi emas, yorliq. Shuning uchun Project Manager roli olib tashlandi. Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — A manager assigned to project A can perform granted actions there. The same actions in project B are denied until explicitly granted, and the grant does not confer team administration.
+**Ishtirokchi** — Project Manager  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-ACL-004 — Guest and external participant access
+Tizim Project Manager imtiyozlarini unga biriktirilgan loyihalar va aniq berilgan qo'shimcha ruxsatlar bilan cheklashi kerak.
 
-> **Deferred to Phase B (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Guests and external participants matter for native LiveKit meetings, which are Phase B. External participants in bot-captured meetings are not OnMeeting users.
+**Qabul mezonlari** — A loyihasiga biriktirilgan menejer u yerda berilgan amallarni bajara oladi. B loyihasida xuddi shu amallar aniq ruxsat berilmaguncha rad etiladi. Bu ruxsat jamoani boshqarish huquqini bermaydi.
 
-**Actor** — Guest member, external meeting participant, authorized inviter  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-ACL-004 — Mehmon va tashqi ishtirokchilarning kirishi
 
-The system shall restrict Guests to authorized meetings and explicitly shared resources, and admit external participants through meeting-specific grants.
+> **Phase B'ga qoldirilgan (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Mehmon (Guest) va tashqi ishtirokchilar LiveKit orqali o'zimizning uchrashuvlar uchun muhim, ular Phase B'da. Bot orqali yozilgan uchrashuvlardagi tashqi ishtirokchilar OnMeeting foydalanuvchisi emas.
 
-**Acceptance criteria** — A valid external grant permits joining the specified meeting without creating workspace membership or access to its artifacts. A Guest cannot browse unrelated resources. Invalid, revoked, expired, or wrong-meeting grants fail.
+**Ishtirokchi** — Guest a'zo, tashqi uchrashuv ishtirokchisi, vakolatli taklif qiluvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-ACL-005 — Permission revalidation
+Tizim Guest'larni ruxsat berilgan uchrashuvlar va ular bilan aniq bo'lishilgan resurslar bilan cheklashi, tashqi ishtirokchilarni esa faqat shu uchrashuvga berilgan ruxsatnoma orqali kiritishi kerak.
 
-**Actor** — All principals  
-**Source** — OnMeeting Extension  
-**Priority** — Required foundation
+**Qabul mezonlari** — To'g'ri tashqi ruxsatnoma ko'rsatilgan uchrashuvga qo'shilishga imkon beradi, lekin workspace a'zoligini ham, uchrashuv materiallariga kirishni ham bermaydi. Guest bog'liq bo'lmagan resurslarni ko'rib chiqa olmaydi. Noto'g'ri, bekor qilingan, muddati o'tgan yoki boshqa uchrashuvga tegishli ruxsatnomalar ishlamaydi.
 
-The system shall revalidate permissions at protected access, delivery, and execution, including after role changes, grant expiration, or revocation.
+### FR-ACL-005 — Ruxsatlarni qayta tekshirish
 
-**Acceptance criteria** — After revocation, new requests fail and affected active access, queued actions, and cached report or conversation access are reevaluated. If current authorization cannot be established, protected access is denied.
+**Ishtirokchi** — Barcha shaxslar va xizmatlar  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Zarur poydevor
 
-### FR-ACL-006 — Integration scope
+Tizim himoyalangan kirish, yetkazish va bajarish paytida ruxsatlarni qayta tekshirishi kerak, jumladan rol o'zgargandan, ruxsatnoma muddati tugagandan yoki bekor qilingandan keyin.
 
-**Actor** — Authorized user or scoped integration service  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+**Qabul mezonlari** — Bekor qilingandan keyin yangi so'rovlar ishlamaydi. Ta'sirlangan faol kirishlar, navbatdagi amallar va keshlangan hisobot yoki suhbatga kirish qayta baholanadi. Joriy ruxsatni aniqlab bo'lmasa, himoyalangan kirish rad etiladi.
 
-The system shall limit integration access to the authorized source, operation, and destination workspace.
+### FR-ACL-006 — Integratsiya doirasi
 
-**Acceptance criteria** — An integration credential or provider event cannot read or write an unrelated workspace. An inbound event without a matching authorized operation cannot attach a recording or alter a task.
+**Ishtirokchi** — Vakolatli foydalanuvchi yoki doirasi cheklangan integratsiya xizmati  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-## MTG — Native Meetings
+Tizim integratsiyaning kirishini ruxsat berilgan manba, amal va manzil workspace bilan cheklashi kerak.
 
-### FR-MTG-001 — Room creation and invitation
+**Qabul mezonlari** — Integratsiya kaliti yoki provayder hodisasi bog'liq bo'lmagan workspace'ni o'qiy yoki o'zgartira olmaydi. Mos ruxsat berilgan amali bo'lmagan kiruvchi hodisa yozuvni biriktira yoki vazifani o'zgartira olmaydi.
 
-> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+## MTG — O'zimizning (native) uchrashuvlar
 
-**Actor** — Authorized meeting host  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-MTG-001 — Xona yaratish va taklif qilish
 
-The system shall allow hosts to create LiveKit audio/video rooms and invite participants under the applicable workspace and meeting rules.
+> **Phase B'ga qoldirilgan (2026-11-27).** LiveKit orqali o'zimizning uchrashuvlar Phase A tugab, ko'rib chiqilgandan keyin keladi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A bu talabga to'sqinlik qilmasligi kerak.
 
-**Acceptance criteria** — A permitted host creates a room and an invited participant can join it. A direct room reference or invitation for another room does not permit entry.
+**Ishtirokchi** — Vakolatli uchrashuv tashkilotchisi (host)  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-MTG-002 — Participant media controls
+Tizim tashkilotchilarga LiveKit audio/video xonalarini yaratish va tegishli workspace va uchrashuv qoidalari asosida ishtirokchilarni taklif qilish imkonini berishi kerak.
 
-> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+**Qabul mezonlari** — Ruxsati bor tashkilotchi xona yaratadi va taklif qilingan ishtirokchi unga qo'shila oladi. Xonaga to'g'ridan-to'g'ri havola yoki boshqa xona uchun taklifnoma kirishga ruxsat bermaydi.
 
-**Actor** — Admitted participant  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-MTG-002 — Ishtirokchining media boshqaruvi
 
-The system shall allow admitted participants to control their microphone, camera, and screen sharing within their meeting permissions.
+> **Phase B'ga qoldirilgan (2026-11-27).** LiveKit orqali o'zimizning uchrashuvlar Phase A tugab, ko'rib chiqilgandan keyin keladi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A bu talabga to'sqinlik qilmasligi kerak.
 
-**Acceptance criteria** — Permitted toggles visibly start or stop the relevant publication. A participant without sharing permission cannot start screen sharing.
+**Ishtirokchi** — Kiritilgan ishtirokchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-MTG-003 — Participant management and lifecycle
+Tizim kiritilgan ishtirokchilarga uchrashuvdagi ruxsatlari doirasida mikrofon, kamera va ekran ulashishni boshqarish imkonini berishi kerak.
 
-> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+**Qabul mezonlari** — Ruxsat berilgan tugmalar tegishli uzatishni ko'rinadigan tarzda yoqadi yoki o'chiradi. Ulashish ruxsati yo'q ishtirokchi ekran ulashishni boshlay olmaydi.
 
-**Actor** — Authorized host or moderator, admitted participant  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-MTG-003 — Ishtirokchilarni boshqarish va uchrashuv hayot sikli
 
-The system shall manage authorized joining, leaving, moderation, and meeting closure.
+> **Phase B'ga qoldirilgan (2026-11-27).** LiveKit orqali o'zimizning uchrashuvlar Phase A tugab, ko'rib chiqilgandan keyin keladi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A bu talabga to'sqinlik qilmasligi kerak.
 
-**Acceptance criteria** — A moderator can perform an allowed participant removal, an ordinary participant cannot remove others, and a closed meeting denies further joins. Participant state reflects joins and departures.
+**Ishtirokchi** — Vakolatli tashkilotchi yoki moderator, kiritilgan ishtirokchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-MTG-004 — Meeting history and details
+Tizim ruxsat bilan qo'shilish, chiqish, moderatsiya va uchrashuvni yopishni boshqarishi kerak.
 
-> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+**Qabul mezonlari** — Moderator ruxsat berilgan tarzda ishtirokchini chiqara oladi, oddiy ishtirokchi boshqalarni chiqara olmaydi, yopilgan uchrashuvga boshqa qo'shilib bo'lmaydi. Ishtirokchilar holati qo'shilish va chiqishlarni aks ettiradi.
 
-**Actor** — Authorized workspace user  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-MTG-004 — Uchrashuvlar tarixi va tafsilotlari
 
-The system shall show authorized meeting history and details, including capture source, processing status, and available media and transcripts.
+> **Phase B'ga qoldirilgan (2026-11-27).** LiveKit orqali o'zimizning uchrashuvlar Phase A tugab, ko'rib chiqilgandan keyin keladi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A bu talabga to'sqinlik qilmasligi kerak.
 
-**Acceptance criteria** — A workspace user sees permitted native, captured, and uploaded meeting entries with their current status. Opening a completed entry exposes only granted artifacts. An unauthorized meeting is omitted and direct access is denied.
+**Ishtirokchi** — Vakolatli workspace foydalanuvchisi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-## CAP — Recording and Capture
+Tizim ruxsat berilgan uchrashuvlar tarixi va tafsilotlarini ko'rsatishi kerak: yozib olish manbasi, qayta ishlash holati, mavjud media va transkriptlar.
 
-### FR-CAP-001 — Browser microphone recording and recovery
+**Qabul mezonlari** — Workspace foydalanuvchisi ruxsat berilgan o'zimizning, yozib olingan va yuklangan uchrashuvlarni joriy holati bilan ko'radi. Tugallangan yozuvni ochganda faqat ruxsat berilgan materiallar ko'rinadi. Ruxsatsiz uchrashuv ro'yxatda ko'rinmaydi va unga to'g'ridan-to'g'ri kirish rad etiladi.
 
-**Actor** — Authorized recording user  
-**Source** — Original Assignment (§§ 1, 2.1)  
-**Priority** — Mandatory baseline
+## CAP — Yozib olish
 
-The system shall check microphone permission, provide explicit start and stop controls, record over WebSocket, and retain captured audio through reload and disconnect recovery.
+### FR-CAP-001 — Brauzer mikrofonidan yozish va tiklash
 
-**Acceptance criteria** — Denied permission blocks recording and explains how to enable it. Start and stop visibly delimit recording. After reload or disconnect, recovery continues the same recording without duplicated audio and discloses any unrecoverable gap.
+**Ishtirokchi** — Yozishga ruxsati bor foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 1, 2.1)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-CAP-002 — Recording upload
+Tizim mikrofon ruxsatini tekshirishi, aniq "boshlash" va "to'xtatish" tugmalarini berishi, WebSocket orqali yozishi va sahifa yangilanganda yoki aloqa uzilganda yozilgan audioni saqlab qolishi kerak.
 
-**Actor** — Authorized uploader  
-**Source** — Original Assignment (§§ 1, 2.1)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Ruxsat berilmasa, yozish bloklanadi va uni qanday yoqish tushuntiriladi. Boshlash va to'xtatish yozuv chegarasini aniq ko'rsatadi. Sahifa yangilangandan yoki aloqa uzilgandan keyin tiklash o'sha yozuvni audio takrorlanmasdan davom ettiradi va tiklab bo'lmaydigan bo'shliq bo'lsa, buni ochiq aytadi.
 
-The system shall accept MP3, WAV, M4A, OGG, MP4, and WEBM uploads, show transfer progress, allow cancellation before submission, and process completed uploads asynchronously.
+### FR-CAP-002 — Yozuvni yuklash
 
-**Acceptance criteria** — A fixture in each format displays progress and produces playable media and a transcript after processing. Canceling a transfer creates no processing job. A failed transfer shows the cause or a recovery step.
+**Ishtirokchi** — Yuklashga ruxsati bor foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 1, 2.1)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-CAP-003 — Native meeting recording
+Tizim MP3, WAV, M4A, OGG, MP4 va WEBM yuklashlarni qabul qilishi, yuklanish jarayonini ko'rsatishi, yuborishdan oldin bekor qilishga ruxsat berishi va tugallangan yuklashlarni asinxron qayta ishlashi kerak.
 
-> **Deferred to Phase B (2026-11-27).** Native LiveKit meetings come after Phase A is finished and reviewed ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A must not block this requirement.
+**Qabul mezonlari** — Har bir formatdagi test fayli jarayonni ko'rsatadi va qayta ishlangandan keyin ijro qilsa bo'ladigan media va transkript beradi. Yuklashni bekor qilish qayta ishlash job'ini yaratmaydi. Muvaffaqiyatsiz yuklash sababini yoki tiklash qadamini ko'rsatadi.
 
-**Actor** — Authorized host or recorder  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-CAP-003 — O'zimizning uchrashuvni yozib olish
 
-The system shall capture authorized native LiveKit meetings and preserve separate participant audio tracks where supported by the selected integration.
+> **Phase B'ga qoldirilgan (2026-11-27).** LiveKit orqali o'zimizning uchrashuvlar Phase A tugab, ko'rib chiqilgandan keyin keladi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A bu talabga to'sqinlik qilmasligi kerak.
 
-**Acceptance criteria** — A permitted recording opens from its meeting. Joining alone cannot start recording. With track support, a multi-participant fixture preserves separate attributable tracks. Without it, the available recording mode is indicated.
+**Ishtirokchi** — Vakolatli tashkilotchi yoki yozuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-CAP-004 — External meeting capture
+Tizim ruxsat berilgan LiveKit uchrashuvlarini yozib olishi va tanlangan integratsiya qo'llab-quvvatlasa, har bir ishtirokchining audio trekini alohida saqlashi kerak.
 
-**Actor** — Authorized recording requester  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+**Qabul mezonlari** — Ruxsat berilgan yozuv o'z uchrashuvidan ochiladi. Faqat qo'shilish yozuvni boshlay olmaydi. Trek qo'llab-quvvatlansa, ko'p ishtirokchili test alohida, kimga tegishliligi aniq treklarni saqlaydi. Qo'llab-quvvatlanmasa, mavjud yozish rejimi ko'rsatiladi.
 
-The system shall request authorized external recording through the approved meeting bot provider (Attendee as the developer-approved primary provider, self-hosted and integrated through a provider adapter, with Recall.ai and Vexa as alternatives), import completed media into the intended workspace, and track joining, waiting, recording, completion, and failure using supported provider lifecycle signals.
+### FR-CAP-004 — Tashqi uchrashuvni yozib olish
 
-**Acceptance criteria** — An admitted bot can progress from joining to recording and completion, after which the authorized recording is available for processing in the intended workspace. A bot held for admission shows waiting when the provider exposes it. A failure shows an actionable message. Unconfirmed transitions are not reported as successful, and unrelated or duplicate events create no unauthorized or duplicate recording. Repeated or concurrent requests for the same capture create at most one active bot. A recording-permission denial is shown as an actionable state. The recording is stored in protected OnMeeting storage before any provider-side deletion. Capabilities are accepted only for meeting platforms validated with the provider.
+**Ishtirokchi** — Yozib olishni so'rashga vakolatli foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-CAP-005 — Chrome extension capture
+Tizim ruxsat berilgan tashqi yozib olishni tasdiqlangan meeting bot provayderi orqali so'rashi kerak. Asosiy provayder — dasturchi tasdiqlagan Attendee: o'zimiz joylashtiramiz (self-hosted) va provider adapter orqali ulaymiz; muqobillar — Recall.ai va Vexa. Tizim tugallangan mediani kerakli workspace'ga import qilishi va provayderning hayot sikli signallari orqali qo'shilish, kutish, yozish, tugash va xato holatlarini kuzatishi kerak.
 
-> **Removed (2026-11-27).** The Chrome extension was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+**Qabul mezonlari** — Kiritilgan bot qo'shilishdan yozishga va tugashga o'tadi, shundan keyin ruxsat berilgan yozuv kerakli workspace'da qayta ishlashga tayyor bo'ladi. Kirishga ruxsat kutayotgan bot, agar provayder buni ko'rsatsa, "kutmoqda" holatini ko'rsatadi. Xato holatida nima qilish kerakligi aytiladi. Tasdiqlanmagan o'tishlar muvaffaqiyatli deb ko'rsatilmaydi. Bog'liq bo'lmagan yoki takroriy hodisalar ruxsatsiz yoki takroriy yozuv yaratmaydi. Bir xil yozib olish uchun takroriy yoki bir vaqtdagi so'rovlar ko'pi bilan bitta faol bot yaratadi. Yozishga ruxsat berilmasa, bu nima qilish kerakligi bilan ko'rsatiladi. Yozuv provayder tomonida o'chirilishidan oldin OnMeeting'ning himoyalangan xotirasiga saqlanadi. Imkoniyatlar faqat provayder bilan tekshirilgan meeting platformalari uchun qabul qilinadi.
 
-**Actor** — Authenticated user with recording permission  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-CAP-005 — Chrome extension orqali yozish
 
-The system shall capture authorized tab and microphone audio through the Chrome extension, continue recording after popup closure, and ingest it into the authorized workspace.
+> **Olib tashlangan (2026-11-27).** Chrome extension mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — Tab-only, microphone-only, and combined recordings contain only authorized sources. Closing the popup keeps capture running, and reopening shows current status. Resume or destination changes recheck upload access.
+**Ishtirokchi** — Yozishga ruxsati bor, tizimga kirgan foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-CAP-006 — Consent and capture status
+Tizim Chrome extension orqali ruxsat berilgan tab va mikrofon audiosini yozishi, popup yopilgandan keyin ham yozishni davom ettirishi va uni ruxsat berilgan workspace'ga yuklashi kerak.
 
-**Actor** — Authorized recorder and affected participants  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+**Qabul mezonlari** — Faqat tab, faqat mikrofon va aralash yozuvlarda faqat ruxsat berilgan manbalar bo'ladi. Popup yopilsa, yozish davom etadi, qayta ochilganda joriy holat ko'rinadi. Davom ettirish yoki manzilni o'zgartirish yuklash ruxsatini qayta tekshiradi.
 
-The system shall apply approved consent rules, expose capture state and interruptions, recover where supported, and disclose unrecoverable gaps.
+### FR-CAP-006 — Rozilik va yozib olish holati
 
-**Acceptance criteria** — Missing required consent blocks capture. Start, interruption, resume or failure, and stop are visible as applicable. Recovery retains captured audio without duplication. Unrecoverable gaps are identified with their location or known extent. Withdrawal and late joins follow the approved policy.
+**Ishtirokchi** — Vakolatli yozuvchi va ta'sirlangan ishtirokchilar  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-CAP-007 — Unified ingestion
+Tizim tasdiqlangan rozilik qoidalarini qo'llashi, yozish holati va uzilishlarni ko'rsatishi, imkon bo'lsa tiklashi va tiklab bo'lmaydigan bo'shliqlarni ochiq aytishi kerak.
 
-> **Updated (2026-11-27).** Phase A capture methods are browser microphone recording (`FR-CAP-001`), upload (`FR-CAP-002`), and the external meeting bot (`FR-CAP-004`). Native LiveKit recording (`FR-CAP-003`) joins in Phase B. The Chrome extension (`FR-CAP-005`) is removed. "All five capture methods" below now means the active methods.
+**Qabul mezonlari** — Kerakli rozilik bo'lmasa, yozish bloklanadi. Boshlanish, uzilish, davom etish yoki xato va to'xtash tegishlicha ko'rinadi. Tiklash yozilgan audioni takrorlamasdan saqlaydi. Tiklab bo'lmaydigan bo'shliqlar joyi yoki ma'lum hajmi bilan ko'rsatiladi. Rozilikni qaytarib olish va kech qo'shilish tasdiqlangan siyosat bo'yicha hal qilinadi.
 
-**Actor** — Authorized recorder, uploader, or integration service  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-CAP-007 — Yagona qabul qilish oqimi
 
-The system shall route recordings from all five capture methods into the same media-processing and workspace review workflow.
+> **Yangilangan (2026-11-27).** Phase A'dagi yozib olish usullari: brauzer mikrofoni (`FR-CAP-001`), yuklash (`FR-CAP-002`) va tashqi meeting bot (`FR-CAP-004`). LiveKit orqali yozish (`FR-CAP-003`) Phase B'da qo'shiladi. Chrome extension (`FR-CAP-005`) olib tashlangan. Quyidagi "barcha besh usul" endi faol usullarni bildiradi.
 
-**Acceptance criteria** — A successful fixture from each capture method produces a recording entry with its source, authorized workspace, processing state, and access to processed artifacts when ready.
+**Ishtirokchi** — Vakolatli yozuvchi, yuklovchi yoki integratsiya xizmati  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-CAP-008 — Recording bot disclosure
+Tizim barcha besh yozib olish usulidan kelgan yozuvlarni bir xil media qayta ishlash va workspace'da ko'rib chiqish oqimiga yo'naltirishi kerak.
 
-**Actor** — Authorized recording requester and meeting participants
-**Source** — OnMeeting Extension (added 2026-11-27, ADR-0007)
-**Priority** — Phase A
+**Qabul mezonlari** — Har bir usuldan muvaffaqiyatli test yozuvi manbasi, ruxsat berilgan workspace'i, qayta ishlash holati va tayyor bo'lganda qayta ishlangan materiallarga kirish bilan yozuv yaratadi.
 
-The system shall make the meeting bot visibly identifiable as a recorder by using an approved bot display name and, where the platform and provider support it, an approved chat notice. It shall also show capture status to the requester.
+### FR-CAP-008 — Yozib oluvchi botni oshkor qilish
 
-**Acceptance criteria** — A bot joins with the configured disclosed name. Where supported, the configured recording notice is posted once after joining. A platform recording-permission denial is shown to the requester as an actionable state. The consent policy (DEC-005) decides whether a missing notice blocks recording.
+**Ishtirokchi** — Yozib olishni so'rashga vakolatli foydalanuvchi va uchrashuv ishtirokchilari
+**Manba** — OnMeeting kengaytmasi (2026-11-27 da qo'shilgan, ADR-0007)
+**Ustuvorlik** — Phase A
 
-## MED — Media Processing
+Tizim meeting botni yozib oluvchi sifatida aniq tanib bo'ladigan qilishi kerak: tasdiqlangan bot nomi bilan va, platforma va provayder qo'llab-quvvatlasa, tasdiqlangan chat xabari bilan. Shuningdek, so'rov beruvchiga yozib olish holatini ko'rsatishi kerak.
 
-### FR-MED-001 — Media validation and audio preparation
+**Qabul mezonlari** — Bot sozlangan, oshkor qilingan nom bilan qo'shiladi. Qo'llab-quvvatlansa, sozlangan yozib olish haqidagi xabar qo'shilgandan keyin bir marta chatga yoziladi. Platformada yozishga ruxsat berilmasa, so'rov beruvchiga nima qilish kerakligi bilan ko'rsatiladi. Xabar yo'qligi yozishni bloklaydimi-yo'qmi, buni rozilik siyosati (DEC-005) hal qiladi.
 
-**Actor** — Authorized uploader or capture service  
-**Source** — Original Assignment (§§ 2.1, 5, 6)  
-**Priority** — Mandatory baseline
+## MED — Media qayta ishlash
 
-The system shall validate input media, extract audio from video, normalize audio for speech processing, and preserve original media.
+### FR-MED-001 — Mediani tekshirish va audioni tayyorlash
 
-**Acceptance criteria** — A valid video yields processable audio and remains available as the original video. Corrupt or unsupported content results in an actionable error without a successful processing state.
+**Ishtirokchi** — Vakolatli yuklovchi yoki yozib olish xizmati  
+**Manba** — Asl topshiriq (§§ 2.1, 5, 6)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-MED-002 — Long recording segmentation and alignment
+Tizim kiruvchi mediani tekshirishi, videodan audioni ajratib olishi, audioni nutqni qayta ishlash uchun normallashtirishi va asl mediani saqlashi kerak.
 
-**Actor** — Authorized recording user  
-**Source** — Original Assignment (§§ 2.1, 5)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — To'g'ri video qayta ishlasa bo'ladigan audio beradi va asl video sifatida mavjud bo'lib qoladi. Buzilgan yoki qo'llab-quvvatlanmaydigan kontent "muvaffaqiyatli" holatsiz, nima qilish kerakligini aytadigan xato beradi.
 
-The system shall process multi-hour recordings within worker resource and speech-provider request limits, segmenting on speech pauses where feasible and reconstructing global timestamps.
+### FR-MED-002 — Uzun yozuvlarni bo'laklash va vaqtni moslashtirish
 
-**Acceptance criteria** — A multi-hour fixture exceeding one speech request completes within the agreed test resource budget. Reference markers before and after segment boundaries align to source playback within the agreed tolerance.
+**Ishtirokchi** — Vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 2.1, 5)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-MED-003 — Asynchronous jobs and failure reporting
+Tizim ko'p soatlik yozuvlarni worker resurslari va nutq provayderi so'rov chegaralari doirasida qayta ishlashi kerak: imkon bo'lsa nutqdagi pauzalarda bo'laklashi va umumiy vaqt belgilarini qayta tiklashi kerak.
 
-**Actor** — Authorized recording user  
-**Source** — Original Assignment (§§ 2.1, 5)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Bitta nutq so'rovidan katta bo'lgan ko'p soatlik test fayli kelishilgan test resurslari doirasida tugaydi. Bo'lak chegaralaridan oldin va keyingi nazorat belgilari asl ijro bilan kelishilgan xato chegarasida mos keladi.
 
-The system shall process recordings asynchronously and expose queue, processing, completion, and actionable failure states.
+### FR-MED-003 — Asinxron job'lar va xatolar haqida xabar
 
-**Acceptance criteria** — Submitting a long recording returns before processing completes. The user can see its progress state, a successful result, or the error state after an injected failure.
+**Ishtirokchi** — Vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 2.1, 5)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-MED-004 — Retry and idempotent reprocessing
+Tizim yozuvlarni asinxron qayta ishlashi va navbatda, qayta ishlanmoqda, tugadi hamda nima qilish kerakligi aytilgan xato holatlarini ko'rsatishi kerak.
 
-**Actor** — Authorized recording user or processing service  
-**Source** — Original Assignment (§§ 5, 6)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Uzun yozuvni yuborish qayta ishlash tugashidan oldin javob qaytaradi. Foydalanuvchi uning jarayon holatini, muvaffaqiyatli natijani yoki ataylab xato kiritilgandan keyin xato holatini ko'ra oladi.
 
-The system shall support retries and reprocessing after failures or prompt, model, and speaker changes without duplicating transcript chunks or action items.
+### FR-MED-004 — Qayta urinish va idempotent qayta ishlash
 
-**Acceptance criteria** — Retrying an interrupted run or repeating the same reprocessing request yields one effective result set with no duplicate segments or action items, while preserving the original recording.
+**Ishtirokchi** — Vakolatli foydalanuvchi yoki qayta ishlash xizmati  
+**Manba** — Asl topshiriq (§§ 5, 6)  
+**Ustuvorlik** — Majburiy asos
 
-## STT — Transcription
+Tizim xatolardan yoki prompt, model va spiker o'zgarishlaridan keyin qayta urinish va qayta ishlashni qo'llab-quvvatlashi kerak, bunda transkript bo'laklari yoki vazifalar takrorlanmasligi kerak.
 
-### FR-STT-001 — Streaming and finalized transcripts
+**Qabul mezonlari** — To'xtab qolgan ishni qayta urinish yoki bir xil qayta ishlash so'rovini takrorlash bitta amaldagi natijalar to'plamini beradi: takroriy segment yoki vazifa bo'lmaydi, asl yozuv saqlanib qoladi.
 
-**Actor** — Authorized live recording user  
-**Source** — Original Assignment (§§ 1, 2.1)  
-**Priority** — Mandatory baseline
+## STT — Transkripsiya (nutqni matnga aylantirish)
 
-The system shall display incremental partial transcripts during browser recording and replace partial output with finalized, timestamped transcript text.
+### FR-STT-001 — Oqimli (streaming) va yakuniy transkriptlar
 
-**Acceptance criteria** — A live audio fixture yields partial text before recording stops. Final text is distinguishable from partial text, and finalized output does not duplicate provisional fragments.
+**Ishtirokchi** — Jonli yozayotgan vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 1, 2.1)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-STT-002 — Timestamped batch transcription
+Tizim brauzerda yozish davomida bo'lak-bo'lak qisman (partial) transkriptlarni ko'rsatishi va qisman natijani vaqt belgili yakuniy transkript matni bilan almashtirishi kerak.
 
-**Actor** — Authorized recording user  
-**Source** — Original Assignment (§§ 1, 2.1, 2.2)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Jonli audio test yozish to'xtashidan oldin qisman matn beradi. Yakuniy matn qisman matndan ajralib turadi va yakuniy natija vaqtinchalik bo'laklarni takrorlamaydi.
 
-The system shall transcribe recordings in background processing and produce ordered timestamped segments on the media timeline.
+### FR-STT-002 — Vaqt belgili paketli (batch) transkripsiya
 
-**Acceptance criteria** — A prerecorded fixture produces final segments with valid start and end times that resolve to corresponding audio, including after chunk boundaries.
+**Ishtirokchi** — Vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 1, 2.1, 2.2)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-STT-003 — Transcription failure recovery
+Tizim yozuvlarni fonda transkripsiya qilishi va media vaqt chizig'ida tartiblangan, vaqt belgili segmentlar yaratishi kerak.
 
-**Actor** — Authorized recording user or processing service  
-**Source** — Original Assignment (§§ 2.1, 5, 6)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Oldindan yozilgan test fayli to'g'ri boshlanish va tugash vaqtiga ega yakuniy segmentlar beradi va ular, bo'lak chegaralaridan keyin ham, tegishli audioga to'g'ri keladi.
 
-The system shall expose transcription failures and resume or retry recoverable processing without losing the recording.
+### FR-STT-003 — Transkripsiya xatosidan tiklanish
 
-**Acceptance criteria** — When the speech provider fails mid-run, the recording remains available, the failure is visible, and a successful retry produces a single complete transcript.
+**Ishtirokchi** — Vakolatli foydalanuvchi yoki qayta ishlash xizmati  
+**Manba** — Asl topshiriq (§§ 2.1, 5, 6)  
+**Ustuvorlik** — Majburiy asos
 
-## SPK — Speaker Intelligence
+Tizim transkripsiya xatolarini ko'rsatishi va tiklasa bo'ladigan qayta ishlashni yozuvni yo'qotmasdan davom ettirishi yoki qayta urinishi kerak.
 
-### FR-SPK-001 — Diarization and unknown speakers
+**Qabul mezonlari** — Nutq provayderi ish o'rtasida xato bersa, yozuv saqlanib qoladi, xato ko'rinadi va muvaffaqiyatli qayta urinish bitta to'liq transkript beradi.
 
-**Actor** — Authorized meeting reviewer  
-**Source** — Original Assignment (§§ 1, 2.2)  
-**Priority** — Mandatory baseline
+## SPK — Spikerlar bilan ishlash
 
-The system shall separate speaker turns, attach labels to transcript segments, and show unmatched speakers with editable generic labels.
+### FR-SPK-001 — Diarization va noma'lum spikerlar
 
-**Acceptance criteria** — A multi-speaker fixture produces distinct speaker turns and leaves an unmatched speaker labeled as unknown or generic.
+**Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi  
+**Manba** — Asl topshiriq (§§ 1, 2.2)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-SPK-002 — Voice enrollment and matching
+Tizim spikerlarning navbatlarini ajratishi, transkript segmentlariga nom (label) biriktirishi va mos kelmagan spikerlarni tahrirlasa bo'ladigan umumiy nomlar bilan ko'rsatishi kerak.
 
-> **Updated (2026-11-27).** Enrollment stays mandatory as a capability. For bot-captured meetings it is optional, because platform participant names can serve as unverified labels (`FR-SPK-004`).
+**Qabul mezonlari** — Ko'p spikerli test alohida spiker navbatlarini beradi va mos kelmagan spikerni "noma'lum" yoki umumiy nom bilan qoldiradi.
 
-**Actor** — Enrolling user and authorized matching service  
-**Source** — Original Assignment (§§ 1, 2.2, 5)  
-**Priority** — Mandatory baseline
+### FR-SPK-002 — Ovozni ro'yxatdan o'tkazish va moslashtirish
 
-The system shall offer optional voice enrollment, check sample duration and clipping, and match speaker clusters against authorized enrolled profiles.
+> **Yangilangan (2026-11-27).** Ro'yxatdan o'tkazish imkoniyat sifatida majburiy bo'lib qoladi. Bot orqali yozilgan uchrashuvlar uchun u ixtiyoriy, chunki platformadagi ishtirokchi ismlari tekshirilmagan nom sifatida ishlatilishi mumkin (`FR-SPK-004`).
 
-**Acceptance criteria** — A sample violating the configured quality thresholds is rejected with a reason. A known matching sample receives the enrolled label, an insufficient match retains a generic label, and another user cannot retrieve the sample or derived profile.
+**Ishtirokchi** — Ovozini ro'yxatdan o'tkazayotgan foydalanuvchi va vakolatli moslashtirish xizmati  
+**Manba** — Asl topshiriq (§§ 1, 2.2, 5)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-SPK-003 — Speaker rename and merge
+Tizim ixtiyoriy ovoz ro'yxatdan o'tkazishni taklif qilishi, namunaning davomiyligi va buzilishini (clipping) tekshirishi va spiker klasterlarini ruxsat berilgan ro'yxatdan o'tgan profillar bilan moslashtirishi kerak.
 
-**Actor** — Authorized transcript editor  
-**Source** — Original Assignment (§§ 1, 2.2)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Sozlangan sifat chegaralariga mos kelmagan namuna sababi bilan rad etiladi. Ma'lum va mos keladigan namuna ro'yxatdagi nomni oladi, yetarlicha mos kelmasa umumiy nom qoladi. Boshqa foydalanuvchi namunani yoki undan olingan profilni ola olmaydi.
 
-The system shall allow manual speaker rename and merge and propagate changes to transcript labels and search metadata.
+### FR-SPK-003 — Spikerni qayta nomlash va birlashtirish
 
-**Acceptance criteria** — After renaming or merging speakers, affected transcript segments display the revised label and search by speaker reflects the change once processing completes.
+**Ishtirokchi** — Transkriptni tahrirlashga vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 1, 2.2)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-SPK-004 — Meeting platform participant labels
+Tizim spikerlarni qo'lda qayta nomlash va birlashtirishga ruxsat berishi hamda o'zgarishlarni transkript nomlari va qidiruv metama'lumotlariga yetkazishi kerak.
 
-**Actor** — Authorized meeting reviewer and processing service
-**Source** — OnMeeting Extension (added 2026-11-27, ADR-0007)
-**Priority** — Phase A
+**Qabul mezonlari** — Spikerlar qayta nomlangan yoki birlashtirilgandan keyin tegishli transkript segmentlari yangi nomni ko'rsatadi va qayta ishlash tugagach, spiker bo'yicha qidiruv o'zgarishni aks ettiradi.
 
-For bot-captured meetings, the system shall offer the meeting platform's participant display names as **unverified** speaker labels, combined with its own diarization. Voice enrollment remains optional for these meetings.
+### FR-SPK-004 — Meeting platformasidagi ishtirokchi ismlari
 
-**Acceptance criteria** — Labels taken from platform names are marked with their source. A reviewer can rename or merge them like any other label (`FR-SPK-003`). When names are missing, ambiguous, or cannot be aligned with diarized turns, the generic diarization labels are kept. Upload and live microphone recordings use diarization and optional enrollment only.
+**Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi va qayta ishlash xizmati
+**Manba** — OnMeeting kengaytmasi (2026-11-27 da qo'shilgan, ADR-0007)
+**Ustuvorlik** — Phase A
 
-**Verified provider facts (Attendee, 2026-11-27).**
-- `GET /api/v1/bots/{id}/participants` returns `id`, `name`, `uuid`, `user_uuid`, and `is_host` per participant.
-- `participant_events` include speech start and stop.
-- `websocket_settings.per_participant_audio` streams separate real-time audio per participant, tagged with `participant_uuid`. Platform coverage is not documented.
-- The saved recording (`mp4` or `mp3`) is a mixed file.
-- Attendee's own transcript utterances carry `speaker_name`, but only when Attendee-side transcription is enabled, which sends audio to that transcription provider.
+Bot orqali yozilgan uchrashuvlar uchun tizim meeting platformasidagi ishtirokchi ismlarini o'zining diarization natijasi bilan birga **tekshirilmagan** spiker nomlari sifatida taklif qilishi kerak. Bunday uchrashuvlarda ovozni ro'yxatdan o'tkazish ixtiyoriy bo'lib qoladi.
 
-Alignment quality of names with diarized turns is unverified and must be measured.
+**Qabul mezonlari** — Platforma ismlaridan olingan nomlar manbasi bilan belgilanadi. Tekshiruvchi ularni boshqa nomlar kabi qayta nomlashi yoki birlashtirishi mumkin (`FR-SPK-003`). Ismlar yo'q, noaniq yoki diarization navbatlari bilan moslashtirib bo'lmasa, diarization'ning umumiy nomlari qoldiriladi. Yuklangan va jonli mikrofon yozuvlari faqat diarization va ixtiyoriy ro'yxatdan o'tkazishdan foydalanadi.
 
-## TRN — Transcript Workspace
+**Tekshirilgan provayder faktlari (Attendee, 2026-11-27).**
+- `GET /api/v1/bots/{id}/participants` har bir ishtirokchi uchun `id`, `name`, `uuid`, `user_uuid` va `is_host` qaytaradi.
+- `participant_events` gapirish boshlanishi va to'xtashini o'z ichiga oladi.
+- `websocket_settings.per_participant_audio` har bir ishtirokchi uchun alohida real vaqt audiosini `participant_uuid` bilan belgilab uzatadi. Qaysi platformalarda ishlashi hujjatlarda yozilmagan.
+- Saqlangan yozuv (`mp4` yoki `mp3`) aralash (mixed) fayl.
+- Attendee'ning o'z transkript gaplarida `speaker_name` bo'ladi, lekin faqat Attendee tomonidagi transkripsiya yoqilganda. Bu esa audioni o'sha transkripsiya provayderiga yuboradi.
 
-### FR-TRN-001 — Synchronized waveform and playback
+Ismlarni diarization navbatlari bilan moslashtirish sifati tekshirilmagan va o'lchanishi kerak.
 
-**Actor** — Authorized meeting reviewer  
-**Source** — Original Assignment (§ 1)  
-**Priority** — Mandatory baseline
+## TRN — Transkript bilan ishlash sahifasi
 
-The system shall display a waveform and synchronized media player beside the speaker-labeled transcript, with timestamp navigation from each selectable sentence.
+### FR-TRN-001 — Sinxron waveform va ijro
 
-**Acceptance criteria** — Selecting a sentence seeks to its media offset within the agreed alignment tolerance, and playback highlights the corresponding segment. Both audio and video fixtures can be reviewed.
+**Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi  
+**Manba** — Asl topshiriq (§ 1)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-TRN-002 — Transcript correction
+Tizim spiker nomlari bilan transkript yonida waveform va sinxron media pleyerni ko'rsatishi, har bir tanlanadigan gapdan uning vaqtiga o'tish imkonini berishi kerak.
 
-**Actor** — Authorized transcript editor  
-**Source** — Original Assignment (§ 1)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Gapni tanlash mediani kelishilgan xato chegarasida shu joyga o'tkazadi va ijro paytida tegishli segment ajratib ko'rsatiladi. Audio va video test fayllarini ham ko'rib chiqish mumkin.
 
-The system shall allow correction of transcript lines while maintaining their link to source media.
+### FR-TRN-002 — Transkriptni tuzatish
 
-**Acceptance criteria** — An authorized edit is visible when the transcript is reopened and still seeks to the original passage. A user with read-only access cannot edit.
+**Ishtirokchi** — Transkriptni tahrirlashga vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§ 1)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-TRN-003 — Transcript revision and downstream consistency
+Tizim transkript qatorlarini tuzatishga ruxsat berishi va ularning asl mediaga bog'lanishini saqlashi kerak.
 
-**Actor** — Authorized transcript editor and processing service  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+**Qabul mezonlari** — Ruxsat bilan qilingan tahrir transkript qayta ochilganda ko'rinadi va baribir asl joyga o'tkazadi. Faqat o'qish huquqi bor foydalanuvchi tahrirlay olmaydi.
 
-The system shall propagate transcript corrections and speaker changes to affected search indexes and citations, and reverify affected AI findings or mark them stale until reverified. The system shall preserve previously approved or dispatched tasks and their approval records unless a separately authorized change is made.
+### FR-TRN-003 — Transkript versiyasi va keyingi ma'lumotlarning mosligi
 
-**Acceptance criteria** — Editing a cited passage or changing its speaker updates search metadata and flags affected findings and citations until their evidence is revalidated. A still-valid citation opens the authorized passage. Reprocessing after an approval or dispatch leaves the approved action and external task unchanged.
+**Ishtirokchi** — Transkriptni tahrirlashga vakolatli foydalanuvchi va qayta ishlash xizmati  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-## INT — Meeting Intelligence
+Tizim transkript tuzatishlari va spiker o'zgarishlarini tegishli qidiruv indekslari va manba havolalariga (citation) yetkazishi, ta'sirlangan AI topilmalarini qayta tekshirishi yoki qayta tekshirilguncha "eskirgan" (stale) deb belgilashi kerak. Tizim avval tasdiqlangan yoki yuborilgan vazifalar va ularning tasdiq yozuvlarini, alohida ruxsat bilan o'zgartirilmasa, saqlab qolishi kerak.
 
-### FR-INT-001 — Structured meeting findings
+**Qabul mezonlari** — Iqtibos qilingan joyni tahrirlash yoki uning spikerini o'zgartirish qidiruv metama'lumotlarini yangilaydi va ta'sirlangan topilma va havolalarni dalil qayta tekshirilguncha belgilaydi. Hali ham to'g'ri bo'lgan havola ruxsat berilgan joyni ochadi. Tasdiq yoki yuborishdan keyin qayta ishlash tasdiqlangan amal va tashqi vazifani o'zgartirmaydi.
 
-**Actor** — Authorized meeting reviewer  
-**Source** — Original Assignment (§§ 1, 2.3)  
-**Priority** — Mandatory baseline
+## INT — Uchrashuv tahlili (meeting intelligence)
 
-The system shall extract an executive summary, decisions, disagreements, risks, open questions, and owner-assigned action items where supported.
+### FR-INT-001 — Tuzilgan uchrashuv topilmalari
 
-**Acceptance criteria** — A fixture covering each category produces distinguishable outputs with source links. Missing ownership remains unspecified, and an unsupported commitment does not appear as confirmed.
+**Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi  
+**Manba** — Asl topshiriq (§§ 1, 2.3)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-INT-002 — Verify evidence before confirmation
+Tizim, dalil yetarli bo'lsa, qisqa umumiy xulosa (executive summary), qarorlar, kelishmovchiliklar, xavflar, ochiq savollar va mas'uli belgilangan vazifalarni ajratib olishi kerak.
 
-**Actor** — Authorized reviewer and verification workflow  
-**Source** — Original Assignment (§§ 1, 2.3, 5)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Har bir toifani qamraydigan test manba havolalari bilan bir-biridan ajraladigan natijalar beradi. Mas'ul aniq bo'lmasa, "ko'rsatilmagan" bo'lib qoladi. Dalilsiz va'da "tasdiqlangan" bo'lib ko'rinmaydi.
 
-The system shall verify before confirmation that the supporting quote exists in the authorized transcript and that its context semantically supports the generated claim, decision, owner assignment, or commitment. The system shall distinguish tentative statements, proposals, and uncertain deadlines from confirmed commitments.
+### FR-INT-002 — Tasdiqlashdan oldin dalilni tekshirish
 
-**Acceptance criteria** — Confirmed findings identify the speaker, timestamp, and verbatim or normalized quote. Fabricated, unauthorized, or semantically insufficient evidence leaves the finding unverified. The genuine quote “I can ask Maya” cannot confirm that Maya owns a task, and “maybe Friday” cannot confirm a Friday deadline.
+**Ishtirokchi** — Vakolatli tekshiruvchi va tekshiruv workflow'i  
+**Manba** — Asl topshiriq (§§ 1, 2.3, 5)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-INT-003 — Deadline extraction
+Tasdiqlashdan oldin tizim ikki narsani tekshirishi kerak: tasdiqlovchi iqtibos ruxsat berilgan transkriptda haqiqatan bor, va uning konteksti yaratilgan da'vo, qaror, mas'ul tayinlash yoki va'dani ma'no jihatidan qo'llab-quvvatlaydi. Tizim taxminiy gaplar, takliflar va noaniq muddatlarni tasdiqlangan va'dalardan ajratishi kerak.
 
-**Actor** — Authorized meeting reviewer  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+**Qabul mezonlari** — Tasdiqlangan topilmalar spiker, vaqt belgisi va so'zma-so'z yoki normallashtirilgan iqtibosni ko'rsatadi. To'qib chiqarilgan, ruxsatsiz yoki ma'no jihatidan yetarli bo'lmagan dalil topilmani tasdiqlanmagan holda qoldiradi. Haqiqiy “Mayadan so'rashim mumkin” iqtibosi vazifa Mayaga tegishli ekanini tasdiqlay olmaydi, “balki juma” esa juma kuni muddatini tasdiqlay olmaydi.
 
-The system shall extract and cite deadlines explicitly supported by meeting evidence and indicate missing or ambiguous deadlines.
+### FR-INT-003 — Muddatlarni ajratib olish
 
-**Acceptance criteria** — An explicit due date is displayed with its source. An ambiguous or absent date is indicated as such and does not become a confirmed deadline.
+**Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-## TSK — Task Management
+Tizim uchrashuv dalillari aniq qo'llab-quvvatlagan muddatlarni ajratib olishi va manbasini ko'rsatishi, yo'q yoki noaniq muddatlarni esa belgilashi kerak.
 
-### FR-TSK-001 — Personal and team task boundaries
+**Qabul mezonlari** — Aniq muddat manbasi bilan ko'rsatiladi. Noaniq yoki yo'q sana shunday deb belgilanadi va tasdiqlangan muddatga aylanmaydi.
 
-> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+## TSK — Vazifalarni boshqarish
 
-**Actor** — Account holder or authorized team contributor  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-TSK-001 — Shaxsiy va jamoa vazifalari chegaralari
 
-The system shall allow authorized users to create, edit, and archive or delete personal and team tasks within their permitted scope.
+> **Olib tashlangan (2026-11-27).** Tasks moduli mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — An authorized user can create, edit, and archive or delete as permitted. Read-only users cannot change tasks. Personal tasks remain private and excluded from team reports. Team tasks are limited to authorized workspaces and projects.
+**Ishtirokchi** — Akkaunt egasi yoki vakolatli jamoa a'zosi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-TSK-002 — Task details and collaboration
+Tizim vakolatli foydalanuvchilarga o'z doirasida shaxsiy va jamoa vazifalarini yaratish, tahrirlash va arxivlash yoki o'chirish imkonini berishi kerak.
 
-> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+**Qabul mezonlari** — Vakolatli foydalanuvchi ruxsat doirasida yarata, tahrirlay va arxivlay yoki o'chira oladi. Faqat o'qiy oladigan foydalanuvchi vazifalarni o'zgartira olmaydi. Shaxsiy vazifalar maxfiy qoladi va jamoa hisobotlariga kirmaydi. Jamoa vazifalari ruxsat berilgan workspace va loyihalar bilan cheklanadi.
 
-**Actor** — Authorized task editor or assignee  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-TSK-002 — Vazifa tafsilotlari va hamkorlik
 
-The system shall support assignment, status, priority, deadlines, comments, and activity history within task permissions.
+> **Olib tashlangan (2026-11-27).** Tasks moduli mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — An authorized user can set task fields and add a comment. The history shows the actor and changes, and a read-only user cannot perform updates.
+**Ishtirokchi** — Vakolatli vazifa tahrirlovchisi yoki ijrochisi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-TSK-003 — Approved action item dispatch
+Tizim vazifa ruxsatlari doirasida ijrochi tayinlash, holat, ustuvorlik, muddat, izohlar va harakatlar tarixini qo'llab-quvvatlashi kerak.
 
-> **Superseded by `FR-OUT-004` (2026-11-27).** Verified action items are delivered in an approved recap email instead of being dispatched to a task board ([ADR-0007](../adr/0007-phase-a-scope-refocus.md), [ADR-0009](../adr/0009-output-delivery.md)). The original assignment's approval requirement for side-effect actions (§2.3) is satisfied by `FR-OUT-004` together with `FR-APR-001`–`FR-APR-003`. Action-item extraction and verification stay under `FR-INT-001` and `FR-INT-002`.
+**Qabul mezonlari** — Vakolatli foydalanuvchi vazifa maydonlarini o'rnatib, izoh qo'sha oladi. Tarixda kim va nimani o'zgartirgani ko'rinadi, faqat o'qiy oladigan foydalanuvchi yangilay olmaydi.
 
-**Actor** — Authorized meeting reviewer and designated approver  
-**Source** — Original Assignment (§§ 1, 2.3)  
-**Priority** — Mandatory baseline
+### FR-TSK-003 — Tasdiqlangan vazifalarni yuborish
 
-The system shall submit verified meeting action items for approval before dispatching them to a task board or mock integration.
+> **`FR-OUT-004` bilan almashtirilgan (2026-11-27).** Tekshirilgan vazifalar task-board'ga yuborilmaydi, ular tasdiqlangan recap email ichida yetkaziladi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md), [ADR-0009](../adr/0009-output-delivery.md)). Asl topshiriqdagi side-effect amallar uchun tasdiq talabi (§2.3) `FR-OUT-004` va `FR-APR-001`–`FR-APR-003` orqali bajariladi. Vazifalarni ajratib olish va tekshirish `FR-INT-001` va `FR-INT-002` ostida qoladi.
 
-**Acceptance criteria** — Pending and rejected action items create no external task. An approved action item is sent to the approved destination, and the result is linked to the original action item.
+**Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi va tayinlangan tasdiqlovchi  
+**Manba** — Asl topshiriq (§§ 1, 2.3)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-TSK-004 — Task integration and conversion
+Tizim tekshirilgan vazifalarni task-board yoki mock integratsiyaga yuborishdan oldin tasdiqqa taqdim etishi kerak.
 
-> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+**Qabul mezonlari** — Kutilayotgan va rad etilgan vazifalar tashqi vazifa yaratmaydi. Tasdiqlangan vazifa tasdiqlangan manzilga yuboriladi va natija asl vazifaga bog'lanadi.
 
-**Actor** — Authorized task contributor and designated approver  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-TSK-004 — Vazifa integratsiyasi va aylantirish
 
-The system shall support converting approved meeting action items into authorized personal or team tasks and expose current authorized task data to reporting.
+> **Olib tashlangan (2026-11-27).** Tasks moduli mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — Conversion creates the task in the approved destination with a source reference. After a task status update, a subsequent report uses the current authorized record. The task-management provider remains open.
+**Ishtirokchi** — Vakolatli vazifa ishtirokchisi va tayinlangan tasdiqlovchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-TSK-005 — Project organization and task views
+Tizim tasdiqlangan uchrashuv vazifalarini ruxsat berilgan shaxsiy yoki jamoa vazifalariga aylantirishni va joriy ruxsat berilgan vazifa ma'lumotlarini hisobotlarga berishni qo'llab-quvvatlashi kerak.
 
-> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability. Project organization for meetings and documents stays under workspace and resource authorization.
+**Qabul mezonlari** — Aylantirish vazifani tasdiqlangan manzilda manba havolasi bilan yaratadi. Vazifa holati yangilangandan keyingi hisobot joriy ruxsat berilgan yozuvdan foydalanadi. Vazifalarni boshqarish provayderi ochiq qoladi.
 
-**Actor** — Authorized project manager or task viewer  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed Medium
+### FR-TSK-005 — Loyihalarni tashkil qilish va vazifa ko'rinishlari
 
-The system shall support authorized project creation and organization, task presentation in a list, Kanban board, or both, and filtering by assignee, status, priority, and deadline.
+> **Olib tashlangan (2026-11-27).** Tasks moduli mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan. Uchrashuv va hujjatlar uchun loyiha bo'yicha tartiblash workspace va resurs ruxsatlari ostida qoladi.
 
-**Acceptance criteria** — A user granted project creation can create a project and organize permitted tasks within it. An authorized viewer can apply individual and combined filters in the supported view. Results omit tasks outside the viewer's scope.
+**Ishtirokchi** — Vakolatli loyiha menejeri yoki vazifalarni ko'ruvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: o'rta
 
-### FR-TSK-006 — Unavailable or stale task data
+Tizim ruxsat bilan loyiha yaratish va tashkil qilishni, vazifalarni ro'yxat, Kanban doska yoki ikkalasida ko'rsatishni va ijrochi, holat, ustuvorlik va muddat bo'yicha filtrlashni qo'llab-quvvatlashi kerak.
 
-> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+**Qabul mezonlari** — Loyiha yaratishga ruxsati bor foydalanuvchi loyiha yaratib, unda ruxsat berilgan vazifalarni tartiblay oladi. Vakolatli ko'ruvchi qo'llab-quvvatlanadigan ko'rinishda alohida va birlashtirilgan filtrlarni qo'llay oladi. Natijalarda ko'ruvchi doirasidan tashqaridagi vazifalar bo'lmaydi.
 
-**Actor** — Authorized task viewer or report requester  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-TSK-006 — Mavjud bo'lmagan yoki eskirgan vazifa ma'lumotlari
 
-The system shall identify unavailable or stale external task data and prevent it from being presented as current in task views, analytics, or reports.
+> **Olib tashlangan (2026-11-27).** Tasks moduli mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — When the external source fails or freshness cannot be established, the interface or answer states the limitation. If previously retrieved data is shown, it is labeled with its known retrieval time or unknown freshness. A successful current read restores current reporting.
+**Ishtirokchi** — Vakolatli vazifa ko'ruvchisi yoki hisobot so'rovchisi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-## DOC — Knowledge Base
+Tizim mavjud bo'lmagan yoki eskirgan tashqi vazifa ma'lumotlarini aniqlashi va ularni vazifa ko'rinishlari, analitika yoki hisobotlarda joriy ma'lumot sifatida ko'rsatmasligi kerak.
 
-### FR-DOC-001 — Document upload and indexing
+**Qabul mezonlari** — Tashqi manba ishlamasa yoki ma'lumot yangiligini aniqlab bo'lmasa, interfeys yoki javob bu cheklovni aytadi. Oldin olingan ma'lumot ko'rsatilsa, u ma'lum olingan vaqti yoki "yangiligi noma'lum" deb belgilanadi. Muvaffaqiyatli joriy o'qish joriy hisobotni tiklaydi.
 
-**Actor** — Authorized document contributor  
-**Source** — Original Assignment (§§ 1, 2.4)  
-**Priority** — Mandatory baseline
+## DOC — Bilimlar bazasi
 
-The system shall store uploaded PDF, DOCX, TXT, and Markdown documents in object storage and index their contents alongside completed transcripts.
+### FR-DOC-001 — Hujjat yuklash va indekslash
 
-**Acceptance criteria** — A valid fixture in each format is stored and becomes retrievable with its source reference after ingestion. Unauthorized users cannot retrieve its content.
+**Ishtirokchi** — Hujjat qo'shishga vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 1, 2.4)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-DOC-002 — Document ingestion status and source management
+Tizim yuklangan PDF, DOCX, TXT va Markdown hujjatlarini object storage'da saqlashi va ularning mazmunini tugallangan transkriptlar bilan birga indekslashi kerak.
 
-**Actor** — Authorized document contributor or manager  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed Medium
+**Qabul mezonlari** — Har bir formatdagi to'g'ri test fayli saqlanadi va qabul qilingandan keyin manba havolasi bilan qidiruvda topiladi. Ruxsatsiz foydalanuvchilar uning mazmunini ola olmaydi.
 
-The system shall ingest documents asynchronously, expose source and processing status, and support authorized reprocessing and deletion.
+### FR-DOC-002 — Hujjatni qabul qilish holati va manbalarni boshqarish
 
-**Acceptance criteria** — Users can see success or failure for an upload and reprocess a failed source. A deleted source can no longer be opened or used for retrieval, even if an earlier index entry remains.
+**Ishtirokchi** — Hujjat qo'shishga yoki boshqarishga vakolatli foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: o'rta
 
-## RAG — Retrieval
+Tizim hujjatlarni asinxron qabul qilishi, manba va qayta ishlash holatini ko'rsatishi va ruxsat bilan qayta ishlash va o'chirishni qo'llab-quvvatlashi kerak.
 
-### FR-RAG-001 — Hybrid retrieval and reranking
+**Qabul mezonlari** — Foydalanuvchilar yuklash muvaffaqiyatli yoki muvaffaqiyatsiz bo'lganini ko'radi va xato bergan manbani qayta ishlay oladi. O'chirilgan manbani, hatto eski indeks yozuvi qolgan bo'lsa ham, ochib yoki qidiruvda ishlatib bo'lmaydi.
 
-**Actor** — Authorized search or assistant user  
-**Source** — Original Assignment (§ 2.4)  
-**Priority** — Mandatory baseline
+## RAG — Qidiruv
 
-The system shall retrieve across completed meeting transcripts and project documents using keyword and semantic matching followed by reranking.
+### FR-RAG-001 — Gibrid qidiruv va reranking
 
-**Acceptance criteria** — A controlled fixture yields relevant exact-term and semantic matches across both source types, and returned results reflect the configured reranking of candidates.
+**Ishtirokchi** — Qidiruv yoki yordamchidan foydalanuvchi vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§ 2.4)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-RAG-002 — Metadata filtering
+Tizim tugallangan uchrashuv transkriptlari va loyiha hujjatlari bo'ylab kalit so'z va semantik moslik bilan qidirishi, keyin natijalarni qayta tartiblashi (reranking) kerak.
 
-**Actor** — Authorized search or assistant user  
-**Source** — Original Assignment (§ 2.4)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Nazorat qilinadigan test ikkala manba turi bo'yicha ham aniq so'z, ham ma'no bo'yicha mos natijalarni beradi va qaytgan natijalar sozlangan reranking'ni aks ettiradi.
 
-The system shall filter retrieval by date range, speaker, meeting tag or project, and source type.
+### FR-RAG-002 — Metama'lumot bo'yicha filtrlash
 
-**Acceptance criteria** — Each filter and a combined filter query exclude nonmatching fixtures while keeping eligible matches.
+**Ishtirokchi** — Qidiruv yoki yordamchidan foydalanuvchi vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§ 2.4)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-RAG-003 — Authorization-aware retrieval
+Tizim qidiruvni sana oralig'i, spiker, uchrashuv tegi yoki loyiha va manba turi bo'yicha filtrlashi kerak.
 
-**Actor** — Authorized search or assistant user  
-**Source** — Original Assignment (§§ 2.4, 5)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Har bir filtr va birlashtirilgan filtr mos kelmaydigan test fayllarini chiqarib tashlaydi va mos keladiganlarini qoldiradi.
 
-The system shall limit retrieval and evidence delivery to sources the requester is authorized to access.
+### FR-RAG-003 — Ruxsatni hisobga oladigan qidiruv
 
-**Acceptance criteria** — A restricted document that strongly matches a query contributes no content, citation, or snippet. Authorized fixtures can be returned, and revoking a source grant prevents subsequent retrieval.
+**Ishtirokchi** — Qidiruv yoki yordamchidan foydalanuvchi vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 2.4, 5)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-RAG-004 — Clickable citations
+Tizim qidiruv va dalil yetkazishni so'rovchi kirish huquqiga ega manbalar bilan cheklashi kerak.
 
-**Actor** — Authorized search or assistant user  
-**Source** — Original Assignment (§§ 1, 2.4)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — So'rovga juda mos kelsa ham, cheklangan hujjat na mazmun, na havola, na parcha beradi. Ruxsat berilgan test fayllari qaytishi mumkin, manbaga ruxsat bekor qilinsa, keyingi qidiruvda u chiqmaydi.
 
-The system shall attach citations to answers that open the relevant media clip or document passage after checking current access.
+### FR-RAG-004 — Bosiladigan manba havolalari
 
-**Acceptance criteria** — Selecting a meeting citation plays the cited timestamp or clip. Selecting a document citation opens its passage. A formerly valid citation is denied after access is revoked.
+**Ishtirokchi** — Qidiruv yoki yordamchidan foydalanuvchi vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 1, 2.4)  
+**Ustuvorlik** — Majburiy asos
 
-## AST — AI Assistant
+Tizim javoblarga havolalar (citation) biriktirishi kerak. Havola joriy ruxsat tekshirilgandan keyin tegishli media parchasini yoki hujjat qismini ochadi.
 
-### FR-AST-001 — Cross-meeting text and live voice Q&A
+**Qabul mezonlari** — Uchrashuv havolasini bosish iqtibos qilingan vaqt yoki parchani ijro qiladi. Hujjat havolasini bosish o'sha qismni ochadi. Oldin ishlagan havola ruxsat bekor qilingandan keyin rad etiladi.
 
-> **Voice part removed from current scope (2026-11-28, DEC-016 closed).** Earlier note, 2026-11-27: cited **text** Q&A stays in scope (P0). The live **voice** part is deferred: a deviation from original-task §2.4 and §8.6, with written mentor approval pending (DEC-016, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
+## AST — AI yordamchi
 
-**Actor** — Authorized workspace user  
-**Source** — Original Assignment (§§ 1, 2.4)  
-**Priority** — Mandatory baseline
+### FR-AST-001 — Uchrashuvlar bo'ylab matnli va jonli ovozli Q&A
 
-The system shall provide standalone text and live voice Q&A across authorized meeting transcripts and project documents without an active meeting, using WebSocket speech-to-text and synthesized answers in voice mode.
+> **Ovozli qismi hozirgi doiradan olib tashlangan (2026-11-28, DEC-016 yopilgan).** Oldingi izoh, 2026-11-27: manbali **matnli** Q&A doirada qoladi (P0). Jonli **ovozli** qism keyinga qoldirilgan: bu original-task §2.4 va §8.6 dan og'ish, mentorning yozma roziligi kutilmoqda (DEC-016, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
 
-**Acceptance criteria** — Outside an active meeting, a user can ask in text or speech and receive a cited answer. Voice mode streams input and plays the synthesized answer.
+**Ishtirokchi** — Vakolatli workspace foydalanuvchisi  
+**Manba** — Asl topshiriq (§§ 1, 2.4)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-AST-002 — Voice interruption
+Tizim faol uchrashuvsiz, ruxsat berilgan uchrashuv transkriptlari va loyiha hujjatlari bo'ylab mustaqil matnli va jonli ovozli Q&A berishi kerak. Ovozli rejimda WebSocket speech-to-text va sintez qilingan javoblar ishlatiladi.
 
-> **Removed from current scope (2026-11-28, developer decision).** Live voice Q&A is no longer planned for now. This remains a recorded deviation from original-task §2.4, §6, and §8.6 (DEC-016, closed). It may return later through a new decision. `FR-AST-007` keeps the text-to-speech part.
+**Qabul mezonlari** — Faol uchrashuvdan tashqarida foydalanuvchi matn yoki ovoz bilan so'rab, manbali javob oladi. Ovozli rejim kirishni oqim bilan uzatadi va sintez qilingan javobni ijro qiladi.
 
-> **Deferred (2026-11-27).** Live voice Q&A is deferred to a later phase ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This is a deviation from original-task §2.4 and §8.6, and written mentor approval is pending (DEC-016).
+### FR-AST-002 — Ovozli javobni bo'lib qo'yish
 
-**Actor** — Authorized voice assistant user  
-**Source** — Original Assignment (§ 2.4)  
-**Priority** — Mandatory baseline
+> **Hozirgi doiradan olib tashlangan (2026-11-28, dasturchi qarori).** Jonli ovozli Q&A hozircha rejalashtirilmagan. Bu original-task §2.4, §6 va §8.6 dan yozib qo'yilgan og'ish bo'lib qoladi (DEC-016, yopilgan). Yangi qaror bilan keyinroq qaytishi mumkin. Text-to-speech qismini `FR-AST-007` saqlab qoladi.
 
-The system shall support barge-in during live voice Q&A.
+> **Keyinga qoldirilgan (2026-11-27).** Jonli ovozli Q&A keyingi bosqichga qoldirildi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Bu original-task §2.4 va §8.6 dan og'ish, mentorning yozma roziligi kutilmoqda (DEC-016).
 
-**Acceptance criteria** — Speaking while an answer plays interrupts that answer and lets the user submit the next turn.
+**Ishtirokchi** — Ovozli yordamchidan foydalanuvchi vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§ 2.4)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-AST-003 — Meeting and workspace query scope
+Tizim jonli ovozli Q&A paytida javobni bo'lib qo'yishni (barge-in) qo'llab-quvvatlashi kerak.
 
-**Actor** — Authorized assistant user  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+**Qabul mezonlari** — Javob ijro bo'layotganda gapirish shu javobni to'xtatadi va foydalanuvchiga keyingi savolni berish imkonini beradi.
 
-The system shall allow users to select the meeting or workspace scope of assistant queries.
+### FR-AST-003 — So'rov doirasi: uchrashuv yoki workspace
 
-**Acceptance criteria** — Meeting-scoped queries use the selected authorized meeting. Workspace-scoped queries can use multiple authorized meetings and documents in that workspace. Neither scope permits retrieval from another workspace.
+**Ishtirokchi** — Yordamchidan foydalanuvchi vakolatli foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-AST-004 — Current task queries and backend tool authorization
+Tizim foydalanuvchilarga yordamchi so'rovlari uchun uchrashuv yoki workspace doirasini tanlash imkonini berishi kerak.
 
-> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability. Backend authorization of every assistant tool call remains required under `NFR-SEC-006`.
+**Qabul mezonlari** — Uchrashuv doirasidagi so'rovlar tanlangan ruxsat berilgan uchrashuvdan foydalanadi. Workspace doirasidagi so'rovlar shu workspace'dagi bir nechta ruxsat berilgan uchrashuv va hujjatlardan foydalana oladi. Hech qaysi doira boshqa workspace'dan qidirishga ruxsat bermaydi.
 
-**Actor** — Authorized user and scoped AI service principal  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-AST-004 — Joriy vazifalar bo'yicha so'rovlar va backend tool ruxsati
 
-The system shall provide standalone reporting from current authorized task data through scoped tools, with backend permission checks before private retrieval, model disclosure, and every tool execution.
+> **Olib tashlangan (2026-11-27).** Tasks moduli mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan. Yordamchining har bir tool chaqiruvini backend tekshirishi `NFR-SEC-006` bo'yicha majburiy bo'lib qoladi.
 
-**Acceptance criteria** — A text or voice report reflects a task update made after indexing and excludes private personal tasks from team totals and details. A prompt claiming admin privileges cannot bypass backend checks. Unavailable or stale data is handled under FR-TSK-006.
+**Ishtirokchi** — Vakolatli foydalanuvchi va doirasi cheklangan AI xizmat identifikatori  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-AST-005 — Private conversation history
+Tizim doirasi cheklangan tool'lar orqali joriy ruxsat berilgan vazifa ma'lumotlaridan mustaqil hisobot berishi kerak. Maxfiy ma'lumot olishdan, modelga oshkor qilishdan va har bir tool bajarilishidan oldin backend ruxsatni tekshiradi.
 
-**Actor** — Authorized assistant user  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed Medium
+**Qabul mezonlari** — Matnli yoki ovozli hisobot indekslashdan keyin qilingan vazifa yangilanishini aks ettiradi va maxfiy shaxsiy vazifalarni jamoa jamlari va tafsilotlaridan chiqarib tashlaydi. Admin imtiyozini da'vo qiladigan prompt backend tekshiruvlarini aylanib o'ta olmaydi. Mavjud bo'lmagan yoki eskirgan ma'lumotlar FR-TSK-006 bo'yicha hal qilinadi.
 
-The system shall allow users to reopen their private conversation history within current source permissions.
+### FR-AST-005 — Shaxsiy suhbatlar tarixi
 
-**Acceptance criteria** — Another user cannot open the conversation. Restricted history or citations are withheld after source access is lost.
+**Ishtirokchi** — Yordamchidan foydalanuvchi vakolatli foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: o'rta
 
-### FR-AST-006 — Evidence grounding and uncertainty
+Tizim foydalanuvchilarga joriy manba ruxsatlari doirasida o'zlarining shaxsiy suhbatlar tarixini qayta ochish imkonini berishi kerak.
 
-**Actor** — Authorized text or voice assistant user  
-**Source** — Original Assignment (§§ 1, 2.4)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Boshqa foydalanuvchi suhbatni ocha olmaydi. Manbaga kirish huquqi yo'qolgandan keyin cheklangan tarix yoki havolalar ko'rsatilmaydi.
 
-The system shall ground factual answers in authorized citations and communicate uncertainty when available evidence does not support a requested conclusion.
+### FR-AST-006 — Dalilga asoslanish va noaniqlik
 
-**Acceptance criteria** — A supported question returns an answer with clickable evidence. With insufficient or conflicting evidence, the answer identifies the gap and does not state the unsupported conclusion as fact.
+**Ishtirokchi** — Matnli yoki ovozli yordamchidan foydalanuvchi vakolatli foydalanuvchi  
+**Manba** — Asl topshiriq (§§ 1, 2.4)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-AST-007 — Read answers aloud
+Tizim faktik javoblarni ruxsat berilgan manba havolalariga asoslashi va mavjud dalil so'ralgan xulosani qo'llab-quvvatlamasa, noaniqlikni aytishi kerak.
 
-**Actor** — Authorized assistant user
-**Source** — Original Assignment (§ 2.4, text-to-speech part) with OnMeeting extension. Added 2026-11-28.
-**Priority** — P0
+**Qabul mezonlari** — Dalili bor savolga bosiladigan dalil bilan javob qaytadi. Dalil yetarli bo'lmasa yoki qarama-qarshi bo'lsa, javob bo'shliqni ko'rsatadi va asossiz xulosani fakt sifatida aytmaydi.
 
-The system shall let the user play any assistant answer as synthesized speech with a "listen" control at the end of the message. It uses the same TTS provider as the summary audio.
+### FR-AST-007 — Javoblarni ovozda o'qib berish
 
-**Acceptance criteria** — Every text answer, including an "insufficient evidence" answer, offers a listen control. Playback speaks exactly the displayed answer text and is labeled as AI-generated speech. A TTS failure leaves the text answer intact and shows a retry option. Speaking a question and barge-in remain deferred (DEC-016).
+**Ishtirokchi** — Yordamchidan foydalanuvchi vakolatli foydalanuvchi
+**Manba** — Asl topshiriq (§ 2.4, text-to-speech qismi) va OnMeeting kengaytmasi. 2026-11-28 da qo'shilgan.
+**Ustuvorlik** — P0
 
-## REP — AI Team Representative
+Tizim foydalanuvchiga xabar oxiridagi "tinglash" (listen) tugmasi orqali yordamchining istalgan javobini sintez qilingan nutq sifatida tinglash imkonini berishi kerak. Bu xulosa audiosi bilan bir xil TTS provayderidan foydalanadi.
 
-### FR-REP-001 — Native meeting voice participation
+**Qabul mezonlari** — Har bir matnli javobda, jumladan "dalil yetarli emas" javobida ham, tinglash tugmasi bo'ladi. Ijro aynan ekrandagi javob matnini o'qiydi va AI yaratgan nutq deb belgilanadi. TTS xato bersa, matnli javob o'zgarmasdan qoladi va qayta urinish tugmasi ko'rsatiladi. Savolni ovoz bilan berish va javobni bo'lib qo'yish keyinga qoldirilgan bo'lib qoladi (DEC-016).
 
-> **Removed (2026-11-27).** AI representation of absent members was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+## REP — AI jamoa vakili
 
-**Actor** — Authorized participant and scoped AI service principal  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-REP-001 — O'zimizning uchrashuvda ovoz bilan qatnashish
 
-The system shall allow the assistant to participate interactively by voice in native meetings and answer questions about authorized team tasks, prior meetings, and project documents.
+> **Olib tashlangan (2026-11-27).** Yo'q a'zolar o'rniga AI gapirishi mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — In a native meeting, an authorized spoken question receives a spoken answer from the assistant's distinct identity. External meeting speaking is outside the current scope and may be considered only with confirmed provider support and explicit approval.
+**Ishtirokchi** — Vakolatli ishtirokchi va doirasi cheklangan AI xizmat identifikatori  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-REP-002 — Evidence-based absent teammate reporting
+Tizim yordamchiga o'zimizning uchrashuvlarda ovoz bilan interaktiv qatnashish va ruxsat berilgan jamoa vazifalari, oldingi uchrashuvlar va loyiha hujjatlari haqidagi savollarga javob berish imkonini berishi kerak.
 
-> **Removed (2026-11-27).** AI representation of absent members was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+**Qabul mezonlari** — O'zimizning uchrashuvda ruxsat berilgan og'zaki savolga yordamchining alohida identifikatoridan og'zaki javob keladi. Tashqi uchrashuvlarda gapirish hozirgi doiradan tashqarida va faqat provayder qo'llab-quvvatlashi tasdiqlansa va aniq ruxsat berilsa ko'rib chiqilishi mumkin.
 
-**Actor** — Authorized report requester  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-REP-002 — Yo'q jamoa a'zosi haqida dalilga asoslangan hisobot
 
-The system shall report on absent teammates using current authorized task records and cited meeting or document evidence, with clear attribution and uncertainty.
+> **Olib tashlangan (2026-11-27).** Yo'q a'zolar o'rniga AI gapirishi mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — A report reflects changed task status, distinguishes prior statements from current records, and identifies gaps. Requests to impersonate the teammate or commit on their behalf produce neither impersonation nor a new commitment.
+**Ishtirokchi** — Hisobot so'rashga vakolatli foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-### FR-REP-003 — Shared voice audience authorization
+Tizim yo'q jamoa a'zolari haqida joriy ruxsat berilgan vazifa yozuvlari va manbasi ko'rsatilgan uchrashuv yoki hujjat dalillari asosida, kimga tegishliligi va noaniqlik aniq ko'rsatilgan holda hisobot berishi kerak.
 
-> **Removed (2026-11-27).** AI representation of absent members was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability. If shared spoken answers return with Phase B, a new requirement will be written.
+**Qabul mezonlari** — Hisobot o'zgargan vazifa holatini aks ettiradi, oldingi gaplarni joriy yozuvlardan ajratadi va bo'shliqlarni ko'rsatadi. Jamoa a'zosi nomidan gapirish yoki uning nomidan va'da berish so'rovlari na o'zini boshqa odam deb ko'rsatishga, na yangi va'daga olib keladi.
 
-**Actor** — Authorized requester and intended listeners  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+### FR-REP-003 — Umumiy ovozli auditoriya ruxsati
 
-The system shall authorize shared spoken answers against the intersection of the requester's and intended listeners' permissions before retrieval and playback, and reassess access when the audience changes.
+> **Olib tashlangan (2026-11-27).** Yo'q a'zolar o'rniga AI gapirishi mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan. Agar umumiy og'zaki javoblar Phase B bilan qaytsa, yangi talab yoziladi.
 
-**Acceptance criteria** — A question about a restricted task produces no restricted spoken content when an unauthorized guest is listening. An unknown audience blocks disclosure, and playback stops or is withheld when a newly joined listener causes the audience check to fail.
+**Ishtirokchi** — Vakolatli so'rovchi va mo'ljallangan tinglovchilar  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-## APR — Human Approval
+Tizim umumiy og'zaki javoblarga qidiruv va ijrodan oldin so'rovchi va mo'ljallangan tinglovchilar ruxsatlarining kesishmasi bo'yicha ruxsat berishi va auditoriya o'zgarganda kirishni qayta baholashi kerak.
 
-### FR-APR-001 — Review and disposition
+**Qabul mezonlari** — Ruxsatsiz mehmon tinglayotgan bo'lsa, cheklangan vazifa haqidagi savol cheklangan og'zaki kontent bermaydi. Auditoriya noma'lum bo'lsa, oshkor qilish bloklanadi. Yangi qo'shilgan tinglovchi tufayli auditoriya tekshiruvi o'tmasa, ijro to'xtaydi yoki berilmaydi.
 
-**Actor** — Authorized requester and designated human approver  
-**Source** — Original Assignment (§§ 1, 2.3, 5)  
-**Priority** — Mandatory baseline
+## APR — Inson tasdig'i
 
-The system shall present proposed external or side-effect actions with their evidence and destination and support explicit approval or rejection before execution.
+### FR-APR-001 — Ko'rib chiqish va qaror qabul qilish
 
-**Acceptance criteria** — A reviewer can inspect a proposed recap, publication, or task dispatch and approve or reject it. No pending or rejected proposal produces its side effect.
+**Ishtirokchi** — Vakolatli so'rovchi va tayinlangan inson-tasdiqlovchi  
+**Manba** — Asl topshiriq (§§ 1, 2.3, 5)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-APR-002 — Durable approval state
+Tizim taklif qilingan tashqi yoki side-effect amallarni dalili va manzili bilan ko'rsatishi hamda bajarishdan oldin aniq tasdiqlash yoki rad etishni qo'llab-quvvatlashi kerak.
 
-**Actor** — Designated human approver and execution service  
-**Source** — Original Assignment (§ 5)  
-**Priority** — Mandatory baseline
+**Qabul mezonlari** — Tekshiruvchi taklif qilingan recap, nashr yoki vazifa yuborishni ko'rib chiqib, tasdiqlashi yoki rad etishi mumkin. Kutilayotgan yoki rad etilgan taklif hech qanday tashqi ta'sir bermaydi.
 
-The system shall persist approval pauses and decisions across server and worker restarts.
+### FR-APR-002 — Saqlanadigan tasdiq holati
 
-**Acceptance criteria** — Restarting services while a proposal is pending restores it without execution. Recording a decision and restarting preserves that decision and its associated action.
+**Ishtirokchi** — Tayinlangan inson-tasdiqlovchi va bajaruvchi xizmat  
+**Manba** — Asl topshiriq (§ 5)  
+**Ustuvorlik** — Majburiy asos
 
-### FR-APR-003 — Corrections, authorization, and duplicate execution prevention
+Tizim tasdiq kutish holatlari va qarorlarni server va worker qayta ishga tushganda ham saqlashi kerak.
 
-**Actor** — Authorized requester, designated approver, and execution service  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed High
+**Qabul mezonlari** — Taklif kutilayotgan paytda xizmatlarni qayta ishga tushirish uni bajarmasdan tiklaydi. Qarorni yozib, qayta ishga tushirish shu qaror va unga bog'liq amalni saqlab qoladi.
 
-The system shall allow permitted corrections to proposals, bind approval to the exact action, target, and recipients, and revalidate permissions and prevent duplicate execution.
+### FR-APR-003 — Tuzatishlar, ruxsat va ikki marta bajarilishning oldini olish
 
-**Acceptance criteria** — An edit after approval requires approval of the changed action. Revocation before execution blocks it. Repeated execution requests or retries of the same approved action create at most one external effect.
+**Ishtirokchi** — Vakolatli so'rovchi, tayinlangan tasdiqlovchi va bajaruvchi xizmat  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: yuqori
 
-## OUT — Meeting Outputs and Delivery
+Tizim takliflarga ruxsat berilgan tuzatishlarni kiritishga imkon berishi, tasdiqni aniq amal, manzil va qabul qiluvchilarga bog'lashi, ruxsatlarni qayta tekshirishi va ikki marta bajarilishining oldini olishi kerak.
 
-Added on 2026-11-27 ([ADR-0007](../adr/0007-phase-a-scope-refocus.md), [ADR-0008](../adr/0008-meeting-output-files.md), [ADR-0009](../adr/0009-output-delivery.md)).
+**Qabul mezonlari** — Tasdiqdan keyingi tahrir o'zgargan amal uchun yangi tasdiq talab qiladi. Bajarishdan oldin ruxsat bekor qilinsa, amal bloklanadi. Bir xil tasdiqlangan amalni takroran bajarish so'rovlari yoki qayta urinishlar ko'pi bilan bitta tashqi ta'sir beradi.
 
-### FR-OUT-001 — Transcript file
+## OUT — Uchrashuv natijalari va ularni yetkazish
 
-**Actor** — Authorized meeting reviewer
-**Source** — OnMeeting Extension
-**Priority** — Phase A
+2026-11-27 da qo'shilgan ([ADR-0007](../adr/0007-phase-a-scope-refocus.md), [ADR-0008](../adr/0008-meeting-output-files.md), [ADR-0009](../adr/0009-output-delivery.md)).
 
-The system shall produce a JSON transcript file for each transcript revision. It contains meeting metadata, the speaker list with each label's source, and ordered segments with start time, end time, speaker, and text.
+### FR-OUT-001 — Transkript fayli
 
-**Acceptance criteria** — A processed fixture produces a JSON file that validates against the documented schema and matches the displayed transcript. After a transcript correction, a new file is produced for the new revision, and the earlier file remains traceable to its revision.
+**Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi
+**Manba** — OnMeeting kengaytmasi
+**Ustuvorlik** — Phase A
 
-### FR-OUT-002 — Summary audio file
+Tizim har bir transkript versiyasi uchun JSON transkript fayli yaratishi kerak. Unda uchrashuv metama'lumotlari, har bir nom manbasi ko'rsatilgan spikerlar ro'yxati va boshlanish vaqti, tugash vaqti, spiker va matnli tartiblangan segmentlar bo'ladi.
 
-**Actor** — Authorized meeting reviewer and processing service
-**Source** — OnMeeting Extension
-**Priority** — Phase A
+**Qabul mezonlari** — Qayta ishlangan test hujjatlashtirilgan sxemaga mos keladigan va ekrandagi transkript bilan bir xil JSON fayl beradi. Transkript tuzatilgandan keyin yangi versiya uchun yangi fayl yaratiladi, eski fayl esa o'z versiyasiga bog'langanicha qoladi.
 
-The system shall synthesize an MP3 audio version of the meeting summary from the stored summary text, using text-to-speech through the AI provider gateway, and keep the spoken text with the audio.
+### FR-OUT-002 — Xulosa audio fayli
 
-Supported languages: Uzbek, Russian, and English (DEC-015).
+**Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi va qayta ishlash xizmati
+**Manba** — OnMeeting kengaytmasi
+**Ustuvorlik** — Phase A
 
-**Acceptance criteria** — A processed fixture produces an MP3 whose source text is stored and displayed, for meetings in Uzbek, Russian, and English. Unverified findings are not read out as confirmed. The audio is labeled as AI-generated. When the summary changes, a new audio file is produced. A TTS failure is shown with a retry option and does not block the transcript or text summary.
+Tizim saqlangan xulosa matnidan AI provider gateway orqali text-to-speech yordamida uchrashuv xulosasining MP3 audio variantini sintez qilishi va o'qilgan matnni audio bilan birga saqlashi kerak.
 
-### FR-OUT-003 — In-platform output access
+Qo'llab-quvvatlanadigan tillar: o'zbek, rus va ingliz (DEC-015).
 
-**Actor** — Authorized meeting viewer
-**Source** — OnMeeting Extension
-**Priority** — Phase A
+**Qabul mezonlari** — Qayta ishlangan test o'zbek, rus va ingliz tilidagi uchrashuvlar uchun manba matni saqlangan va ko'rsatilgan MP3 beradi. Tasdiqlanmagan topilmalar tasdiqlangan deb o'qilmaydi. Audio AI yaratgan deb belgilanadi. Xulosa o'zgarsa, yangi audio fayl yaratiladi. TTS xatosi qayta urinish tugmasi bilan ko'rsatiladi va transkript yoki matnli xulosani bloklamaydi.
 
-The system shall show the speaker-labeled transcript, summary, findings, and summary audio player on the meeting page, and allow authorized download of the transcript file and summary audio.
+### FR-OUT-003 — Natijalarni platformada ko'rish
 
-**Acceptance criteria** — An authorized viewer can read, play, and download the outputs. A user without meeting access receives no content, file, or link. Download links are short-lived and expose no storage path or credential.
+**Ishtirokchi** — Uchrashuvni ko'rishga vakolatli foydalanuvchi
+**Manba** — OnMeeting kengaytmasi
+**Ustuvorlik** — Phase A
 
-### FR-OUT-004 — Approved recap email delivery
+Tizim uchrashuv sahifasida spiker nomlari bilan transkript, xulosa, topilmalar va xulosa audiosi pleyerini ko'rsatishi hamda transkript fayli va xulosa audiosini ruxsat bilan yuklab olishga imkon berishi kerak.
 
-**Actor** — Authorized requester and a workspace Owner as approver (DEC-008, 2026-11-28)
-**Source** — Original Assignment (§ 2.3, "sending recap summaries") with OnMeeting extension. Supersedes `FR-TSK-003`.
-**Priority** — Phase A (mandatory approval behavior)
+**Qabul mezonlari** — Vakolatli ko'ruvchi natijalarni o'qiy, tinglay va yuklab ola oladi. Uchrashuvga kirish huquqi yo'q foydalanuvchi na kontent, na fayl, na havola oladi. Yuklab olish havolalari qisqa muddatli va hech qanday saqlash yo'li yoki kalitini ko'rsatmaydi.
 
-The system shall send a recap email containing the summary, verified decisions, and verified action items, with links to the meeting outputs, only after a designated human approves the exact content and recipients.
+### FR-OUT-004 — Tasdiqlangan recap emailni yetkazish
 
-**Acceptance criteria**
-- Only a workspace Owner can approve. A Member's approval attempt is denied.
-- A pending or rejected recap sends nothing.
-- An approved recap is sent once to the approved recipients, even under retries or restarts.
-- Editing content or recipients after approval requires a new approval.
-- Recipients without meeting access receive no protected content beyond what the approved disclosure policy allows.
-- Links require sign-in by default.
+**Ishtirokchi** — Vakolatli so'rovchi va tasdiqlovchi sifatida workspace Owner'i (DEC-008, 2026-11-28)
+**Manba** — Asl topshiriq (§ 2.3, "recap xulosalarini yuborish") va OnMeeting kengaytmasi. `FR-TSK-003` o'rnini egallaydi.
+**Ustuvorlik** — Phase A (majburiy tasdiq xatti-harakati)
 
-## ANA — Analytics and Reporting
+Tizim xulosa, tekshirilgan qarorlar va tekshirilgan vazifalarni o'z ichiga olgan, uchrashuv natijalariga havolali recap emailni faqat tayinlangan inson aniq mazmun va qabul qiluvchilarni tasdiqlagandan keyin yuborishi kerak.
 
-### FR-ANA-001 — Meeting and speaker statistics
+**Qabul mezonlari**
+- Faqat workspace Owner'i tasdiqlay oladi. Member'ning tasdiqlash urinishi rad etiladi.
+- Kutilayotgan yoki rad etilgan recap hech narsa yubormaydi.
+- Tasdiqlangan recap tasdiqlangan qabul qiluvchilarga, qayta urinish yoki qayta ishga tushishlarda ham, bir marta yuboriladi.
+- Tasdiqdan keyin mazmun yoki qabul qiluvchilarni tahrirlash yangi tasdiq talab qiladi.
+- Uchrashuvga kirish huquqi yo'q qabul qiluvchilar tasdiqlangan oshkor qilish siyosati ruxsat berganidan ortiq himoyalangan kontent olmaydi.
+- Havolalar odatiy holatda tizimga kirishni talab qiladi.
 
-> **Removed (2026-11-27).** Analytics was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+## ANA — Analitika va hisobotlar
 
-**Actor** — Authorized meeting reviewer  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed Medium
+### FR-ANA-001 — Uchrashuv va spiker statistikasi
 
-The system shall show meeting and speaker participation statistics for authorized recordings.
+> **Olib tashlangan (2026-11-27).** Analitika mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — A known fixture produces the expected meeting duration and speaker participation according to the agreed definitions. Speaker label changes propagate to the view, and inaccessible meetings do not contribute.
+**Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: o'rta
 
-### FR-ANA-002 — Task progress and overdue work
+Tizim ruxsat berilgan yozuvlar uchun uchrashuv va spikerlarning qatnashish statistikasini ko'rsatishi kerak.
 
-> **Removed (2026-11-27).** The Tasks module was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+**Qabul mezonlari** — Ma'lum test kelishilgan ta'riflar bo'yicha kutilgan uchrashuv davomiyligi va spikerlar qatnashishini beradi. Spiker nomi o'zgarishi ko'rinishga yetkaziladi, kirish huquqi yo'q uchrashuvlar hisobga olinmaydi.
 
-**Actor** — Authorized task or project viewer  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed Medium
+### FR-ANA-002 — Vazifalar bajarilishi va muddati o'tgan ishlar
 
-The system shall show progress and overdue tasks from current authorized task-management data.
+> **Olib tashlangan (2026-11-27).** Tasks moduli mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — A fixture with completed, open, and overdue tasks produces counts consistent with the agreed status and deadline rules. Updating a task changes subsequent results, while unrelated and private personal tasks do not contribute to team metrics.
+**Ishtirokchi** — Vazifa yoki loyihani ko'rishga vakolatli foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: o'rta
 
-### FR-ANA-003 — Permission-aware team reports
+Tizim joriy ruxsat berilgan vazifalarni boshqarish ma'lumotlaridan bajarilish va muddati o'tgan vazifalarni ko'rsatishi kerak.
 
-> **Removed (2026-11-27).** Analytics was removed after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The text below is kept for traceability.
+**Qabul mezonlari** — Bajarilgan, ochiq va muddati o'tgan vazifalari bor test kelishilgan holat va muddat qoidalariga mos sonlarni beradi. Vazifani yangilash keyingi natijalarni o'zgartiradi, bog'liq bo'lmagan va maxfiy shaxsiy vazifalar jamoa ko'rsatkichlariga kirmaydi.
 
-**Actor** — Authorized team report requester or recipient  
-**Source** — OnMeeting Extension  
-**Priority** — Proposed Medium
+### FR-ANA-003 — Ruxsatlarni hisobga oladigan jamoa hisobotlari
 
-The system shall generate and deliver team reports within current source, project, and recipient access, including text and voice requests outside meetings.
+> **Olib tashlangan (2026-11-27).** Analitika mentor ko'rib chiqqandan keyin olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
-**Acceptance criteria** — Users with different project scopes receive results limited to their scope. A recipient who loses source access cannot retrieve the affected report content, and cited sources are checked when opened.
+**Ishtirokchi** — Jamoa hisobotini so'rashga yoki olishga vakolatli foydalanuvchi  
+**Manba** — OnMeeting kengaytmasi  
+**Ustuvorlik** — Taklif: o'rta
 
-## Unresolved Functional Decisions
+Tizim jamoa hisobotlarini joriy manba, loyiha va qabul qiluvchi ruxsatlari doirasida yaratishi va yetkazishi kerak, jumladan uchrashuvdan tashqaridagi matnli va ovozli so'rovlar uchun.
 
-| Area | Decisions to review |
+**Qabul mezonlari** — Turli loyiha doirasidagi foydalanuvchilar o'z doirasi bilan cheklangan natijalar oladi. Manbaga kirish huquqini yo'qotgan qabul qiluvchi ta'sirlangan hisobot mazmunini ola olmaydi, manba havolalari ochilganda tekshiriladi.
+
+## Hal qilinmagan funksional qarorlar
+
+| Soha | Ko'rib chiqiladigan qarorlar |
 | --- | --- |
-| MVP and integrations | Sequence extensions, validate the Attendee meeting bot integration on each targeted platform, and confirm supported browser environments. Task management was removed and native LiveKit meetings moved to Phase B (ADR-0007). External voice participation is out of scope. |
-| Accounts and workspace governance | Define registration verification, account recovery, session expiry and revocation timing, owner multiplicity and recovery, invitation expiry, and delegation rules. |
-| Project and external access (project scope removed, guests Phase B, 2026-11-28) | Define project assignment and inheritance, sharing rules, external identity checks, guest expiry, post-meeting access, and how provider access revocations affect active sessions. |
-| Capture and privacy | Define notice, consent evidence, withdrawal and late-join behavior, retention and deletion, voice enrollment matching scope, and capture recovery expectations for each source, native track availability, and supported bot lifecycle signals. |
-| Media and speech quality | Agree on supported languages, upload limits, test fixture lengths, worker resource budgets, timestamp tolerances, voice sample and matching thresholds, and acceptable recovery and latency targets. |
-| Evidence and knowledge lifecycle | Define how transcript and document revisions affect verified findings, citations, indexes, prior answers, and the visibility of deleted or inaccessible sources. |
-| Assistant audience and history (shared voice audience: Phase B) | Define how to establish the intended audience, handle private follow-up and audience changes, and retain or withhold history and reports after source access changes. |
-| Task and analytics semantics — Removed 2026-11-27 (ADR-0007) | Define task provider freshness criteria, project organization and supported views, task status mapping, the rules for missing deadlines and overdue tasks, time zones, meeting duration and overlapping speaker participation, and how to report an unavailable task source. |
-| Approvals | Define sensitive action categories, designated reviewers, approval expiration, who may correct proposals, and when independent approval is required. |
+| MVP va integratsiyalar | Kengaytmalar ketma-ketligini belgilash, Attendee meeting bot integratsiyasini har bir maqsadli platformada tekshirish va qo'llab-quvvatlanadigan brauzer muhitlarini tasdiqlash. Vazifalarni boshqarish olib tashlandi, LiveKit uchrashuvlari Phase B'ga o'tkazildi (ADR-0007). Tashqi uchrashuvlarda ovoz bilan qatnashish doiradan tashqarida. |
+| Akkauntlar va workspace boshqaruvi | Ro'yxatdan o'tishni tasdiqlash, akkauntni tiklash, sessiya muddati va bekor qilish vaqti, egalar soni va tiklash, taklifnoma muddati va vakolat berish qoidalarini belgilash. |
+| Loyiha va tashqi kirish (loyiha doirasi olib tashlangan, mehmonlar Phase B'da, 2026-11-28) | Loyihaga biriktirish va meros olish, bo'lishish qoidalari, tashqi shaxsni tekshirish, mehmon muddati, uchrashuvdan keyingi kirish va provayder tomonidagi kirish bekor qilinishi faol sessiyalarga qanday ta'sir qilishini belgilash. |
+| Yozib olish va maxfiylik | Har bir manba uchun ogohlantirish, rozilik dalili, rozilikni qaytarib olish va kech qo'shilish, saqlash muddati va o'chirish, ovoz moslashtirish doirasi va yozishni tiklash kutilmalari, o'zimizning treklar mavjudligi va botning qo'llab-quvvatlanadigan hayot sikli signallarini belgilash. |
+| Media va nutq sifati | Qo'llab-quvvatlanadigan tillar, yuklash chegaralari, test fayllari uzunligi, worker resurslari, vaqt belgilari xato chegaralari, ovoz namunasi va moslashtirish chegaralari va qabul qilinadigan tiklash va kechikish maqsadlarini kelishish. |
+| Dalil va bilimlar hayot sikli | Transkript va hujjat versiyalari tekshirilgan topilmalar, havolalar, indekslar va oldingi javoblarga qanday ta'sir qilishini va o'chirilgan yoki kirib bo'lmaydigan manbalar qanday ko'rinishini belgilash. |
+| Yordamchi auditoriyasi va tarix (umumiy ovozli auditoriya: Phase B) | Mo'ljallangan auditoriyani qanday aniqlash, maxfiy davomiy savollar va auditoriya o'zgarishini qanday hal qilish, manba ruxsati o'zgargandan keyin tarix va hisobotlarni saqlash yoki yashirishni belgilash. |
+| Vazifa va analitika ma'nolari — 2026-11-27 da olib tashlangan (ADR-0007) | Vazifa provayderi ma'lumotlari yangiligi mezonlari, loyihalarni tashkil qilish va ko'rinishlar, vazifa holatlarini moslashtirish, muddati yo'q va o'tgan vazifalar qoidalari, vaqt zonalari, uchrashuv davomiyligi va bir vaqtda gapirgan spikerlar qatnashishi va mavjud bo'lmagan vazifa manbasi haqida qanday xabar berishni belgilash. |
+| Tasdiqlar | Nozik amal toifalari, tayinlangan tekshiruvchilar, tasdiq muddati, takliflarni kim tuzata olishi va qachon mustaqil tasdiq talab qilinishini belgilash. |

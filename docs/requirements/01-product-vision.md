@@ -1,105 +1,111 @@
-# OnMeeting Product Vision
+# OnMeeting mahsulot g'oyasi (Product Vision)
 
-> **Scope update (2026-11-27).** After a mentor review, the scope was refocused on one platform with a single core flow (Phase A), with native LiveKit meetings as a later Phase B. The Tasks module, Chrome extension, AI representation of absent members, and analytics were removed. Live voice Q&A is deferred pending written mentor approval. See [ADR-0007](../adr/0007-phase-a-scope-refocus.md). The original assignment remains the authority for the mandatory baseline.
+> **Doiradagi o'zgarish (2026-11-27).** Mentor ko'rib chiqqandan keyin loyiha doirasi bitta platforma va bitta asosiy oqimga (Phase A) jamlandi. LiveKit orqali o'zimizning uchrashuvlar keyinroq, Phase B'da bo'ladi. Tasks moduli, Chrome extension, yo'q a'zolar o'rniga AI gapirishi va analitika olib tashlandi. Jonli ovozli Q&A mentorning yozma roziligi kelguncha keyinga qoldirildi. Qarang: [ADR-0007](../adr/0007-phase-a-scope-refocus.md). Majburiy asos (mandatory baseline) uchun asl topshiriq asosiy manba bo'lib qoladi.
 
-## 1. Product Identity
+## 1. Mahsulot haqida
 
-- **Product** — OnMeeting
-- **Project ID** — AI-APP-02
-- **Product type** — Full-stack AI web application for meeting intelligence
-- **Primary users** — Meeting participants and reviewers who need a reliable record of what was said and decided, and who need to share an approved recap
-- **Development phase** — Architecture & Design (Phase 2 of the original assignment)
+- **Mahsulot** — OnMeeting
+- **Loyiha ID** — AI-APP-02
+- **Mahsulot turi** — Uchrashuvlarni tahlil qiladigan to'liq (full-stack) AI web ilova
+- **Asosiy foydalanuvchilar** — Uchrashuvda nima deyilgani va nima qaror qilinganini ishonchli yozuv sifatida ko'rishi kerak bo'lgan ishtirokchilar va tekshiruvchilar. Ular tasdiqlangan qisqa xulosani (recap) boshqalarga ham jo'natishi kerak.
+- **Ishlab chiqish bosqichi** — Arxitektura va dizayn (asl topshiriqdagi 2-bosqich)
 
-## 2. Product Vision
+## 2. Mahsulot g'oyasi
 
-OnMeeting turns meetings into a verified record. It joins external meetings with a recording bot, or accepts a live browser recording or an uploaded file. It then produces a speaker-labeled transcript, an evidence-verified summary with decisions and action items, and a spoken audio version of the summary. Users review the results in the platform and can send an approved recap by email. They can also ask cited questions across their meetings and project documents.
+OnMeeting uchrashuvlarni tekshirilgan yozuvga aylantiradi. U tashqi uchrashuvlarga yozib oluvchi bot orqali kiradi, yoki brauzerdan jonli yozuvni yoxud yuklangan faylni qabul qiladi. Keyin quyidagilarni tayyorlaydi:
 
-## 3. Problem Statement
+- kim gapirgani belgilangan transkript;
+- dalil bilan tekshirilgan xulosa (qarorlar va vazifalar bilan);
+- xulosaning ovozli varianti.
 
-Decisions, risks, and commitments often remain buried in long recordings or scattered notes. Tracing a commitment back to the speaker and exact moment takes time, and people who missed a meeting need a quick, trustworthy catch-up. Teams need to verify owners, deadlines, and other details before an AI-generated recap is shared.
+Foydalanuvchilar natijani platformaning o'zida ko'rib chiqadi va tasdiqlangan recap'ni email orqali jo'natishi mumkin. Shuningdek, barcha uchrashuvlar va loyiha hujjatlari bo'yicha savol berib, manbasi ko'rsatilgan javob olishi mumkin.
 
-## 4. Proposed Solution — Phase A Core Flow
+## 3. Muammo
 
-1. **Join and record.** An authorized user sends the OnMeeting bot to a Zoom, Google Meet, or Microsoft Teams meeting. The bot is provided by Attendee, the developer-approved primary provider, through a provider adapter ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)). Live browser recording and file upload use the same pipeline.
-2. **Transcribe and separate speakers.** Speech-to-text, diarization, and speaker labels. For bot meetings, meeting platform participant names can be used as unverified labels. Optional voice enrollment can identify enrolled teammates.
-3. **Summarize with evidence.** LangGraph extracts the summary, decisions, action items, risks, and open questions. Decisions and action items become confirmed only after quote and meaning verification.
-4. **Produce outputs.** A JSON transcript file and an MP3 summary audio file made with text-to-speech ([ADR-0008](../adr/0008-meeting-output-files.md)).
-5. **Deliver.** Results appear inside the platform. A recap email is sent only after an authorized human approves it ([ADR-0009](../adr/0009-output-delivery.md)).
+Qarorlar, xavflar va va'dalar ko'pincha uzun yozuvlar yoki tarqoq qaydlar ichida ko'milib qoladi. Va'dani kim va qaysi daqiqada aytganini topish vaqt oladi. Uchrashuvni o'tkazib yuborgan odamga esa tez va ishonchli qisqacha ma'lumot kerak. AI yozgan recap boshqalarga jo'natilishidan oldin jamoa mas'ul shaxslar, muddatlar va boshqa tafsilotlarni tekshirib olishi kerak.
 
-## 5. Core Product Pillars
+## 4. Taklif qilinayotgan yechim — Phase A asosiy oqimi
 
-- **Meeting capture and ingestion.**
-  - Record external meetings through a self-hosted meeting bot service: Attendee as primary, with Recall.ai and Vexa as alternatives.
-  - Record directly from the browser microphone, and upload audio or video files.
-  - Native LiveKit meetings are Phase B.
-- **Speaker-aware review.** Diarization, optional voice enrollment, meeting platform participant names for bot meetings, manual speaker and transcript corrections, and timestamp-synchronized playback.
-- **Evidence-verified meeting intelligence.** Summaries, decisions, disagreements, risks, open questions, and owner-assigned action items, each linked to the speaker, timestamp, and supporting quote.
-- **Meeting outputs and delivery.** A transcript file, summary audio, in-platform viewing and download, and approved recap email.
-- **Cross-meeting and document retrieval.** RAG over transcripts and project documents with cited text answers. Live voice Q&A is deferred.
-- **Human approval.** Authorized reviewers inspect the evidence, content, and recipients before a recap is sent or any other side-effect action runs.
+1. **Kirish va yozib olish.** Ruxsati bor foydalanuvchi OnMeeting botini Zoom, Google Meet yoki Microsoft Teams uchrashuviga yuboradi. Botni Attendee taqdim etadi. Attendee — dasturchi tasdiqlagan asosiy provayder, u provider adapter orqali ulanadi ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)). Brauzerdan jonli yozish va fayl yuklash ham xuddi shu oqimdan o'tadi.
+2. **Matnga aylantirish va spikerlarni ajratish.** Nutqni matnga aylantirish (speech-to-text), diarization (kim qachon gapirganini ajratish) va spiker nomlari. Bot uchrashuvlarida platformadagi ishtirokchi ismlari tekshirilmagan (unverified) nom sifatida ishlatilishi mumkin. Ixtiyoriy ovoz ro'yxatdan o'tkazish (voice enrollment) orqali jamoa a'zolarini tanish mumkin.
+3. **Dalil bilan xulosa.** LangGraph xulosa, qarorlar, vazifalar (action items), xavflar va ochiq savollarni ajratib oladi. Qarorlar va vazifalar faqat iqtibos va ma'no tekshiruvidan o'tgandan keyin "tasdiqlangan" bo'ladi.
+4. **Natija fayllarini tayyorlash.** JSON transkript fayli va text-to-speech yordamida yaratilgan MP3 xulosa audiosi ([ADR-0008](../adr/0008-meeting-output-files.md)).
+5. **Yetkazish.** Natijalar platformaning ichida ko'rinadi. Recap email faqat ruxsati bor inson tasdiqlagandan keyin jo'natiladi ([ADR-0009](../adr/0009-output-delivery.md)).
 
-## 6. Product Principles
+## 5. Mahsulotning asosiy ustunlari
 
-- **Traceability.** Make source evidence easy to inspect, distinguish proposed findings from verified outcomes, and communicate uncertainty when evidence is incomplete.
-- **Privacy and access control.** Enforce workspace and user access boundaries across recordings, transcripts, documents, output files, emails, and voice profiles. Verify authorization for every AI tool call and protect storage credentials and private content.
-- **Human control.** Let users correct the record and require explicit approval for sensitive actions. Attribute statements to their actual sources.
-- **Reliable processing.** Preserve recordings through supported recovery flows, surface processing failures, and keep retries and reprocessing consistent without duplicate outputs.
+- **Uchrashuvni yozib olish va qabul qilish.**
+  - Tashqi uchrashuvlarni o'zimiz joylashtirgan (self-hosted) bot xizmati orqali yozib olish: asosiysi Attendee, muqobillari Recall.ai va Vexa.
+  - Brauzer mikrofonidan to'g'ridan-to'g'ri yozish va audio yoki video fayl yuklash.
+  - LiveKit orqali o'zimizning uchrashuvlar — Phase B.
+- **Spikerlarni hisobga olgan holda ko'rib chiqish.** Diarization, ixtiyoriy ovoz ro'yxatdan o'tkazish, bot uchrashuvlarida platformadagi ishtirokchi ismlari, spiker va transkriptni qo'lda tuzatish, vaqt bilan sinxron ijro (playback).
+- **Dalil bilan tekshirilgan uchrashuv tahlili.** Xulosalar, qarorlar, kelishmovchiliklar, xavflar, ochiq savollar va mas'uli belgilangan vazifalar. Har biri spiker, vaqt belgisi (timestamp) va tasdiqlovchi iqtibosga bog'langan.
+- **Uchrashuv natijalari va ularni yetkazish.** Transkript fayli, xulosa audiosi, platformada ko'rish va yuklab olish, tasdiqlangan recap email.
+- **Uchrashuvlar va hujjatlar bo'yicha qidiruv.** Transkriptlar va loyiha hujjatlari ustida RAG, manbasi ko'rsatilgan matnli javoblar bilan. Jonli ovozli Q&A keyinga qoldirilgan.
+- **Inson tasdig'i.** Recap jo'natilishidan yoki boshqa tashqi ta'sirli (side-effect) amal bajarilishidan oldin vakolatli tekshiruvchi dalillar, mazmun va qabul qiluvchilarni ko'rib chiqadi.
 
-## 7. Engineering Strategy
+## 6. Mahsulot tamoyillari
 
-- Reuse existing SDKs, APIs, and open-source solutions for established capabilities such as meeting bots and media transport, where they fit product and access-control requirements.
-- Focus engineering effort on speech processing, speaker attribution, timeline alignment, evidence verification, retrieval quality, and reliable delivery.
-- Establish an AI-ready foundation for reliable ingestion, source references, authorization, and durable workflow state. Integrate AI capabilities incrementally and evaluate each capability against representative inputs.
-- Favor a modular, maintainable architecture with services justified by operational needs.
-- Preserve the original assignment's mandatory features and deliverables. Record any approved deviation explicitly.
+- **Kuzatuvchanlik (traceability).** Manba dalilini oson tekshirish mumkin bo'lsin. Taklif qilingan topilmalar tekshirilgan natijalardan ajralib tursin. Dalil to'liq bo'lmasa, noaniqlik ochiq aytilsin.
+- **Maxfiylik va kirish nazorati.** Yozuvlar, transkriptlar, hujjatlar, natija fayllari, emaillar va ovoz profillari bo'yicha workspace va foydalanuvchi chegaralari qat'iy saqlansin. Har bir AI tool chaqiruvida ruxsat tekshirilsin, saqlash (storage) kalitlari va maxfiy kontent himoyalansin.
+- **Inson nazorati.** Foydalanuvchilar yozuvni tuzata olsin, nozik amallar uchun aniq tasdiq talab qilinsin. Gaplar haqiqiy manbasiga (kim aytganiga) bog'lansin.
+- **Ishonchli qayta ishlash.** Qo'llab-quvvatlanadigan tiklash oqimlarida yozuvlar saqlanib qolsin, qayta ishlashdagi xatolar ko'rsatilsin, qayta urinish (retry) va qayta ishlashda natijalar takrorlanmasin.
 
-## 8. Expected Product Value
+## 7. Muhandislik strategiyasi
 
-- Participants can revisit a decision or commitment by opening the relevant passage directly.
-- Reviewers can check owners, risks, and open questions before an approved recap is emailed.
-- People who missed a meeting can read the transcript or listen to the summary audio.
-- Teams can retrieve context across meetings and project documents with citations.
+- Meeting botlar va media uzatish kabi tayyor imkoniyatlar uchun mavjud SDK, API va open-source yechimlardan foydalanish — agar ular mahsulot va kirish nazorati talablariga mos kelsa.
+- Muhandislik kuchini nutqni qayta ishlash, spikerni aniqlash, vaqt chizig'ini moslashtirish, dalil tekshiruvi, qidiruv sifati va ishonchli yetkazishga qaratish.
+- AI uchun tayyor poydevor qurish: ishonchli qabul qilish, manba havolalari, ruxsat tekshiruvi va saqlanadigan (durable) workflow holati. AI imkoniyatlarini bosqichma-bosqich qo'shish va har birini haqiqiy namunaviy ma'lumotlar ustida baholash.
+- Modulli va qo'llab-quvvatlash oson arxitekturani tanlash. Alohida servis faqat amaliy ehtiyoj asoslansa qo'shiladi.
+- Asl topshiriqdagi majburiy funksiyalar va topshiriladigan ishlar saqlanadi. Har qanday tasdiqlangan og'ish (deviation) aniq yozib qo'yiladi.
 
-## 9. Scope Boundaries
+## 8. Kutilayotgan foyda
 
-### Mandatory Original Assignment
+- Ishtirokchilar kerakli qaror yoki va'daga tegishli joyni to'g'ridan-to'g'ri ochib, qayta ko'ra oladi.
+- Tekshiruvchilar recap email jo'natilishidan oldin mas'ullar, xavflar va ochiq savollarni tekshira oladi.
+- Uchrashuvni o'tkazib yuborganlar transkriptni o'qishi yoki xulosa audiosini tinglashi mumkin.
+- Jamoalar uchrashuvlar va loyiha hujjatlari bo'yicha manbasi ko'rsatilgan ma'lumot topa oladi.
 
-- Browser live recording over WebSocket with incremental transcripts, reload and disconnect recovery, and full recording preservation. Asynchronous ingestion of MP3, WAV, M4A, OGG, MP4, and WEBM with visible job states and errors, reliable multi-hour processing, and accurate global timestamps.
-- Speaker diarization, optional quality-checked voice enrollment and matching, editable labels for unknown speakers, speaker merge and rename, transcript correction, and a synchronized waveform and media player. Speaker changes must also update search metadata.
-- Structured meeting intelligence with transcript verification before decisions and action items become confirmed, durable human approval for external or side-effect actions, and idempotent reprocessing.
-- Indexing of transcripts and PDF, DOCX, TXT, and Markdown documents backed by object storage. Hybrid semantic and keyword search with reranking and metadata filters for date, speaker, meeting tag or project, and source type. Cited text and live voice Q&A with WebSocket speech-to-text, text-to-speech, and support for interrupting spoken responses.
-  - **Deviation:** live voice Q&A is removed from the current scope (DEC-016 closed, 2026-11-28). Answers can still be played aloud (`FR-AST-007`).
-- User and team isolation, protected recordings and voice profiles, safe media delivery, and a reproducible Docker Compose stack. The assignment names a FastAPI backend in its application deliverable and LangGraph design diagrams in its architecture deliverable.
-- Editable C4 context, container, and component views, sequence diagrams, a database ER diagram, LangGraph design diagrams, and written rationale before implementation. Final deliverables include meaningful Git history, the containerized application, automated tests that run without paid AI calls, a README and demo, and an evaluation dataset and report covering speech and timeline quality, extraction precision and quote verification, retrieval Recall@k with and without reranking, and voice latency.
-  - **Deviation:** voice latency evaluation depends on the deferred voice Q&A.
+## 9. Loyiha doirasi chegaralari
 
-### Phase A Product Extensions
+### Asl topshiriqdagi majburiy qism
 
-- External meeting capture through the Attendee meeting bot.
-- JSON transcript file and MP3 summary audio.
-- In-platform output delivery and approved recap email.
+- Brauzerdan WebSocket orqali jonli yozish: transkript bo'lak-bo'lak chiqadi, sahifa yangilansa yoki aloqa uzilsa tiklanadi, to'liq yozuv saqlanadi. MP3, WAV, M4A, OGG, MP4 va WEBM fayllarini asinxron qabul qilish: ish holati va xatolar ko'rinib turadi, ko'p soatlik yozuvlar ishonchli qayta ishlanadi, umumiy vaqt belgilari aniq bo'ladi.
+- Spikerlarni ajratish (diarization), sifati tekshiriladigan ixtiyoriy ovoz ro'yxatdan o'tkazish va moslashtirish, noma'lum spikerlar uchun tahrirlanadigan nomlar, spikerlarni birlashtirish va qayta nomlash, transkriptni tuzatish, sinxron waveform va media pleyer. Spikerga oid o'zgarishlar qidiruv metama'lumotlarini ham yangilashi kerak.
+- Tuzilgan uchrashuv tahlili: qarorlar va vazifalar "tasdiqlangan" bo'lishidan oldin transkript bo'yicha tekshiriladi; tashqi yoki side-effect amallar uchun saqlanadigan inson tasdig'i; idempotent qayta ishlash (qayta ishlaganda natija ikki marta paydo bo'lmaydi).
+- Transkriptlar hamda PDF, DOCX, TXT va Markdown hujjatlarini indekslash (object storage asosida). Semantik va kalit so'z bo'yicha gibrid qidiruv, reranking va sana, spiker, uchrashuv tegi yoki loyiha hamda manba turi bo'yicha filtrlar. Manbasi ko'rsatilgan matnli Q&A va jonli ovozli Q&A (WebSocket speech-to-text, text-to-speech, ovozli javobni bo'lib qo'yish imkoniyati bilan).
+  - **Og'ish:** jonli ovozli Q&A hozirgi doiradan olib tashlangan (DEC-016 yopilgan, 2026-11-28). Javoblarni baribir ovozda tinglash mumkin (`FR-AST-007`).
+- Foydalanuvchi va jamoa ajratilishi, himoyalangan yozuvlar va ovoz profillari, xavfsiz media yetkazish, qayta tiklanadigan Docker Compose stack. Topshiriq ilova qismida FastAPI backend'ni, arxitektura qismida esa LangGraph dizayn diagrammalarini nomlaydi.
+- Kod yozishdan oldin: tahrirlanadigan C4 context, container va component ko'rinishlari, sequence diagrammalar, ma'lumotlar bazasi ER diagrammasi, LangGraph dizayn diagrammalari va yozma asoslash. Yakuniy topshiriladiganlar: mazmunli Git tarixi, konteynerlashtirilgan ilova, pullik AI chaqiruvlarisiz ishlaydigan avtomatik testlar, README va demo, hamda baholash dataseti va hisoboti. Hisobot quyidagilarni qamraydi: nutq va vaqt chizig'i sifati, ajratib olish aniqligi va iqtibos tekshiruvi, reranking bilan va reranking'siz qidiruv Recall@k, ovoz kechikishi (latency).
+  - **Og'ish:** ovoz kechikishini baholash keyinga qoldirilgan ovozli Q&A'ga bog'liq.
 
-### Phase B (Later, Decided Separately)
+### Phase A mahsulot kengaytmalari
 
-Native LiveKit audio and video meetings and an AI meeting agent in native rooms. Phase A must not block them.
+- Attendee meeting boti orqali tashqi uchrashuvlarni yozib olish.
+- JSON transkript fayli va MP3 xulosa audiosi.
+- Platforma ichida natijalarni yetkazish va tasdiqlangan recap email.
 
-### Removed (2026-11-27, ADR-0007)
+### Phase B (keyinroq, alohida hal qilinadi)
 
-- Personal and team task management and task-board dispatch, which is superseded by the approved recap email.
-- Permission-aware AI task reporting.
-- The Chrome extension.
-- AI representation of absent team members.
-- Meeting and speaker analytics.
+LiveKit orqali o'zimizning audio va video uchrashuvlar hamda shu xonalardagi AI meeting agent. Phase A ularga to'sqinlik qilmasligi kerak.
 
-### Open Decisions and Optional Scope
+### Olib tashlangan (2026-11-27, ADR-0007)
 
-- Attendee is the developer-approved primary meeting bot provider, with practical integration validation pending ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)).
-- Still open:
-  - AI models and providers;
-  - the email provider;
-  - the TTS voice and languages;
-  - retention and consent rules;
-  - quantitative acceptance thresholds.
-- Live meeting coaching, playback noise reduction, calendar or webhook simulation, and mixed-language support remain optional stretch goals from the original assignment.
+- Shaxsiy va jamoaviy vazifalarni boshqarish va task-board'ga yuborish. Uning o'rniga tasdiqlangan recap email keladi.
+- Ruxsatlarni hisobga oluvchi AI vazifa hisobotlari.
+- Chrome extension.
+- Yo'q jamoa a'zolari o'rniga AI gapirishi.
+- Uchrashuv va spiker analitikasi.
 
-[Original assignment](original-task.md) and [repository instructions](../../AGENTS.md).
+### Ochiq qarorlar va ixtiyoriy doira
+
+- Attendee — dasturchi tasdiqlagan asosiy meeting bot provayderi. Amaliy integratsiya tekshiruvi hali qilinmagan ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)).
+- Hali ochiq:
+  - AI modellari va provayderlari;
+  - email provayderi;
+  - TTS ovozi va tillari;
+  - saqlash muddati (retention) va rozilik (consent) qoidalari;
+  - miqdoriy qabul chegaralari.
+- Jonli uchrashuv bo'yicha maslahat (coaching), ijroda shovqinni kamaytirish, kalendar yoki webhook simulyatsiyasi va aralash tilni qo'llab-quvvatlash asl topshiriqdagi ixtiyoriy qo'shimcha maqsadlar (stretch goals) bo'lib qoladi.
+
+[Asl topshiriq](original-task.md) va [repozitoriy qoidalari](../../AGENTS.md).

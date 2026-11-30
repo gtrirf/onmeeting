@@ -1,47 +1,47 @@
-# ADR-0008: Meeting Output Files — JSON Transcript and MP3 Summary Audio
+# ADR-0008: Uchrashuv natija fayllari — JSON transkript va MP3 xulosa audiosi
 
-- **Status** — Accepted (developer decision). Detailed schema and provider choices are proposals.
-- **Date** — 2026-11-27
-- **Scope** — The two files OnMeeting produces for every processed meeting (`FR-OUT-001`, `FR-OUT-002`)
+- **Holat** — Qabul qilingan (dasturchi qarori). Batafsil sxema va provayder tanlovlari — takliflar.
+- **Sana** — 2026-11-27
+- **Doira** — OnMeeting har bir qayta ishlangan uchrashuv uchun yaratadigan ikkita fayl (`FR-OUT-001`, `FR-OUT-002`)
 
-## Context
+## Kontekst
 
-The Phase A flow ([ADR-0007](0007-phase-a-scope-refocus.md)) ends with two outputs:
+Phase A oqimi ([ADR-0007](0007-phase-a-scope-refocus.md)) ikkita natija bilan tugaydi:
 
-- a **transcript file**, which is the speech-to-text result with speakers and timestamps;
-- an **audio file of the meeting summary**, produced by text-to-speech.
+- **transkript fayli** — spikerlar va vaqt belgilari bilan speech-to-text natijasi;
+- text-to-speech bilan yaratilgan **uchrashuv xulosasining audio fayli**.
 
-Both must be reproducible from a specific transcript revision and finding set, and both must respect workspace access ([research 06](../research/06-langgraph-and-ai-workflows.md) § 3.6).
+Ikkalasi ham aniq transkript versiyasi va topilmalar to'plamidan qayta yaratsa bo'ladigan bo'lishi va workspace kirish huquqlariga amal qilishi kerak ([06-tadqiqot](../research/06-langgraph-and-ai-workflows.md) § 3.6).
 
-## Decision
+## Qaror
 
-1. **Transcript file: JSON.** One file per transcript revision. Proposed content:
-   - meeting metadata: meeting ID, title, start time, capture source;
+1. **Transkript fayli: JSON.** Har bir transkript versiyasi uchun bitta fayl. Taklif qilingan mazmun:
+   - uchrashuv metama'lumotlari: uchrashuv ID, sarlavha, boshlanish vaqti, yozib olish manbasi;
    - `transcript_revision_id`;
-   - a speaker list: label, display name, and **label source** (`diarization`, `enrollment`, `meeting_platform_name`, or `manual`);
-   - ordered segments: `start_ms`, `end_ms`, speaker reference, text.
-   The exact schema is defined in Phase 2 design (ER and API).
-2. **Summary audio file: MP3.**
-   - It is synthesized from the stored **summary text** of the active finding set: the executive summary plus verified decisions and action items.
-   - The text used is stored next to the audio, so a user can always read what was spoken.
-   - TTS goes through the AI provider gateway, using a batch TTS profile with local or company TTS per data policy ([ADR-0002](0002-hybrid-ai-provider-architecture.md)). FFmpeg encodes the MP3.
-3. **Regeneration.**
-   - A new transcript revision creates a new JSON file.
-   - A new or edited summary creates a new MP3.
-   - Earlier files are superseded, not overwritten, so delivered links stay traceable (`NFR-CONS-001`).
-4. **Labeling.**
-   - The MP3 and its player are labeled as AI-generated speech.
-   - Unverified findings are never read out as confirmed (`FR-INT-002`).
+   - spikerlar ro'yxati: nom (label), ko'rsatiladigan ism va **nom manbasi** (`diarization`, `enrollment`, `meeting_platform_name` yoki `manual`);
+   - tartiblangan segmentlar: `start_ms`, `end_ms`, spikerga havola, matn.
+   Aniq sxema 2-bosqich dizaynida (ER va API) belgilanadi.
+2. **Xulosa audio fayli: MP3.**
+   - U faol topilmalar to'plamining saqlangan **xulosa matnidan** sintez qilinadi: qisqa umumiy xulosa hamda tekshirilgan qarorlar va vazifalar.
+   - Ishlatilgan matn audio yonida saqlanadi, shuning uchun foydalanuvchi nima o'qilganini doim o'qiy oladi.
+   - TTS AI provider gateway orqali, ma'lumotlar siyosatiga ko'ra lokal yoki kompaniya TTS'i bilan batch TTS profilidan foydalanadi ([ADR-0002](0002-hybrid-ai-provider-architecture.md)). MP3'ni FFmpeg kodlaydi.
+3. **Qayta yaratish.**
+   - Yangi transkript versiyasi yangi JSON fayl yaratadi.
+   - Yangi yoki tahrirlangan xulosa yangi MP3 yaratadi.
+   - Oldingi fayllar ustidan yozilmaydi, balki eskirgan deb belgilanadi, shuning uchun yuborilgan havolalarni kuzatish mumkin bo'lib qoladi (`NFR-CONS-001`).
+4. **Belgilash.**
+   - MP3 va uning pleyeri AI yaratgan nutq deb belgilanadi.
+   - Tasdiqlanmagan topilmalar hech qachon tasdiqlangan deb o'qilmaydi (`FR-INT-002`).
 
-## Consequences
+## Oqibatlar
 
-- **Positive.** JSON keeps all speaker and timing data, can be validated, and can be converted to other formats later. MP3 plays everywhere and suits email links.
-- **Negative.** JSON is not comfortable for people to read as a file. The platform shows the readable transcript. A TXT or DOCX export can be added later without changing this decision.
-- **Open.**
-  - TTS provider: the company's own self-hosted AI server, reached through an internal endpoint with an API key (decided 2026-11-28, DEC-015). The key stays in environment configuration only. Required languages: Uzbek, Russian, and English, all supported by the company server (confirmed 2026-11-28). Still open: voice choice and measured quality per language.
-  - The same TTS also reads assistant answers aloud (`FR-AST-007`).
-  - Maximum summary length for audio.
+- **Ijobiy.** JSON barcha spiker va vaqt ma'lumotlarini saqlaydi, uni tekshirish va keyinroq boshqa formatlarga aylantirish mumkin. MP3 hamma joyda ijro bo'ladi va email havolalari uchun qulay.
+- **Salbiy.** JSON fayl sifatida odamlar uchun o'qishga noqulay. O'qiladigan transkriptni platforma ko'rsatadi. TXT yoki DOCX eksportini bu qarorni o'zgartirmasdan keyinroq qo'shish mumkin.
+- **Ochiq.**
+  - TTS provayderi: kompaniyaning o'zi joylashtirgan AI serveri, ichki endpoint va API kalit orqali (2026-11-28 da hal qilingan, DEC-015). Kalit faqat muhit konfiguratsiyasida saqlanadi. Talab qilinadigan tillar: o'zbek, rus va ingliz, uchalasini ham kompaniya serveri qo'llab-quvvatlaydi (2026-11-28 da tasdiqlangan). Hali ochiq: ovozni tanlash va har bir til bo'yicha o'lchangan sifat.
+  - Xuddi shu TTS yordamchi javoblarini ham ovozda o'qib beradi (`FR-AST-007`).
+  - Audio uchun xulosaning maksimal uzunligi.
 
-## Related Requirements
+## Bog'liq talablar
 
-`FR-OUT-001`, `FR-OUT-002`, `FR-STT-002`, `FR-SPK-001`, `FR-SPK-004`, `FR-INT-001`, `FR-INT-002`, `NFR-CONS-001`, `NFR-PRIV-003`, `NFR-AIQ-011`. Adds DEC-015.
+`FR-OUT-001`, `FR-OUT-002`, `FR-STT-002`, `FR-SPK-001`, `FR-SPK-004`, `FR-INT-001`, `FR-INT-002`, `NFR-CONS-001`, `NFR-PRIV-003`, `NFR-AIQ-011`. DEC-015'ni qo'shadi.

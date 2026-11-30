@@ -1,43 +1,43 @@
-# ADR-0001: Modular Monolith with Separate Workers and Inference Components
+# ADR-0001: Alohida worker'lar va inference komponentlari bilan modulli monolit
 
-- **Status** — Accepted (architecture direction from the developer)
-- **Date** — 2026-11-27
-- **Scope** — System decomposition, process model, repository, and initial deployment
+- **Holat** — Qabul qilingan (dasturchi bergan arxitektura yo'nalishi)
+- **Sana** — 2026-11-27
+- **Doira** — Tizimni bo'laklarga ajratish, jarayonlar modeli, repozitoriy va dastlabki joylashtirish
 
-Details marked **proposed** below are elaborations for Phase 2 review, not part of the accepted direction.
+Quyida **taklif** deb belgilangan tafsilotlar 2-bosqichda ko'rib chiqish uchun kengaytirishlar, qabul qilingan yo'nalishning bir qismi emas.
 
-## Context
+## Kontekst
 
-OnMeeting combines latency-sensitive interaction (live recording, voice Q&A, native meetings) with long-running batch work (multi-hour media processing, extraction, indexing). The assignment names a FastAPI backend, workers, Docker Compose, and a reproducible local stack. It also names a three-week delivery window ([original assignment](../requirements/original-task.md) §§ 5, 8, and [MVP plan](../requirements/06-mvp-and-stretch-goals.md) § 5). A full microservices architecture would add network contracts, deployment units, and distributed failure modes that the schedule and team size cannot justify. A single process, on the other hand, would let batch inference starve real-time voice.
+OnMeeting kechikishga sezgir muloqotni (jonli yozish, ovozli Q&A, o'zimizning uchrashuvlar) uzoq davom etadigan batch ishlar (ko'p soatlik media qayta ishlash, ajratib olish, indekslash) bilan birlashtiradi. Topshiriq FastAPI backend, worker'lar, Docker Compose va qayta tiklanadigan lokal stack'ni nomlaydi. U uch haftalik yetkazish muddatini ham belgilaydi ([asl topshiriq](../requirements/original-task.md) §§ 5, 8 va [MVP rejasi](../requirements/06-mvp-and-stretch-goals.md) § 5). To'liq mikroservis arxitekturasi tarmoq shartnomalari, joylashtirish birliklari va taqsimlangan xato holatlarini qo'shadi — jadval va jamoa hajmi buni oqlamaydi. Boshqa tomondan, bitta jarayon batch inference'ning real vaqtdagi ovozni "och qoldirishi"ga yo'l qo'yadi.
 
-## Decision
+## Qaror
 
-1. Build OnMeeting as a **modular monolith** with **FastAPI** as the core backend. Use one Python codebase with explicit internal module boundaries.
-2. Run **background workers as separate processes** from the same codebase, with separate queues for different workload classes.
-3. Deploy **resource-intensive AI inference components independently**, as separate containers, when local inference is used. See [ADR-0002](0002-hybrid-ai-provider-architecture.md).
-4. Do **not** introduce full microservices unless a specific operational requirement justifies it. The justification must be recorded in a new ADR.
-5. Use a **single repository** and **Docker Compose** for the initial three-week delivery.
-6. Document service boundaries and **future extraction paths** without extracting services prematurely.
+1. OnMeeting'ni asosiy backend sifatida **FastAPI** bilan **modulli monolit** qilib qurish. Aniq ichki modul chegaralari bilan bitta Python kod bazasi ishlatiladi.
+2. **Fondagi worker'larni** xuddi shu kod bazasidan **alohida jarayonlar** sifatida, turli ish yuki turlari uchun alohida navbatlar bilan ishga tushirish.
+3. Lokal inference ishlatilganda **resurs talab qiladigan AI inference komponentlarini alohida** konteynerlar sifatida joylashtirish. Qarang: [ADR-0002](0002-hybrid-ai-provider-architecture.md).
+4. Aniq operatsion talab asoslamasa, to'liq mikroservislarni **kiritmaslik**. Asoslash yangi ADR'da yozilishi kerak.
+5. Dastlabki uch haftalik yetkazish uchun **bitta repozitoriy** va **Docker Compose** ishlatish.
+6. Xizmat chegaralari va **kelajakda ajratib olish yo'llarini** hujjatlashtirish, lekin xizmatlarni muddatidan oldin ajratmaslik.
 
-## Consequences
+## Oqibatlar
 
-- **Positive.**
-  - Simple local development and transactional consistency inside one PostgreSQL database.
-  - One authorization implementation shared by API, workers, and AI tools.
-  - Fewer deployment units to test.
-- **Positive.** Separate processes and inference containers give the resource isolation needed between batch processing and real-time voice (`NFR-PERF-002`, `NFR-SCALE-002`).
-- **Negative.** Module boundaries are enforced by convention, review, and tests rather than by the network. Without discipline they erode.
-- **Negative.** Scaling is per process type, not per module. This is acceptable for the declared local operating envelope, which remains open under DEC-011.
-- **Follow-up.** Module ownership rules, process inventory, and extraction triggers are documented in [System architecture direction](../architecture/01-system-architecture-direction.md).
+- **Ijobiy.**
+  - Oddiy lokal ishlab chiqish va bitta PostgreSQL ma'lumotlar bazasi ichida tranzaksion izchillik.
+  - API, worker'lar va AI tool'lari uchun umumiy bitta ruxsat implementatsiyasi.
+  - Test qilinadigan joylashtirish birliklari kamroq.
+- **Ijobiy.** Alohida jarayonlar va inference konteynerlari batch qayta ishlash va real vaqtdagi ovoz orasida kerakli resurs ajratilishini beradi (`NFR-PERF-002`, `NFR-SCALE-002`).
+- **Salbiy.** Modul chegaralari tarmoq emas, kelishuv, ko'rib chiqish va testlar bilan saqlanadi. Intizom bo'lmasa, ular yemiriladi.
+- **Salbiy.** Kengaytirish modul bo'yicha emas, jarayon turi bo'yicha bo'ladi. E'lon qilingan lokal ish chegarasi uchun bu qabul qilinadi; u DEC-011 ostida ochiq qoladi.
+- **Keyingi ish.** Modul egaligi qoidalari, jarayonlar ro'yxati va ajratib olish sabablari [tizim arxitekturasi yo'nalishi](../architecture/01-system-architecture-direction.md)da hujjatlashtirilgan.
 
-## Alternatives Considered
+## Ko'rib chiqilgan muqobillar
 
-| Alternative | Reason not chosen |
+| Muqobil | Nega tanlanmadi |
 | --- | --- |
-| Single-process monolith | Batch speech and LLM work would compete with WebSocket voice sessions and API requests. |
-| Full microservices | Distributed transactions, service discovery, and per-service deployment are unjustified for a three-week, Compose-based delivery. |
-| Serverless functions | Poor fit for long media jobs, persistent WebSockets, GPU inference, and the reproducible local stack requirement. |
+| Bitta jarayonli monolit | Batch nutq va LLM ishlari WebSocket ovozli sessiyalar va API so'rovlari bilan resurs talashadi. |
+| To'liq mikroservislar | Taqsimlangan tranzaksiyalar, xizmatlarni topish va har bir xizmatni alohida joylashtirish uch haftalik, Compose'ga asoslangan yetkazish uchun asossiz. |
+| Serverless funksiyalar | Uzun media job'lari, doimiy WebSocket'lar, GPU inference va qayta tiklanadigan lokal stack talabiga yomon mos keladi. |
 
-## Related Requirements
+## Bog'liq talablar
 
-`NFR-MAINT-001`, `NFR-MAINT-002`, `NFR-PORT-001`, `NFR-PORT-002`, `NFR-PERF-003`, `NFR-SCALE-001`, `NFR-SCALE-002`, `NFR-DUR-002`. This decision partially resolves DEC-002, covering module and integration boundaries and the process model. The persistence, data model, and API choices remain open.
+`NFR-MAINT-001`, `NFR-MAINT-002`, `NFR-PORT-001`, `NFR-PORT-002`, `NFR-PERF-003`, `NFR-SCALE-001`, `NFR-SCALE-002`, `NFR-DUR-002`. Bu qaror DEC-002'ni qisman hal qiladi: modul va integratsiya chegaralari hamda jarayonlar modelini qamraydi. Saqlash, ma'lumotlar modeli va API tanlovlari ochiq qoladi.

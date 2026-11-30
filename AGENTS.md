@@ -81,7 +81,7 @@ Store documentation in:
 - docs/diagrams/
 - docs/adr/
 
-Use English for all repository documentation.
+Write repository documentation under docs/ in **Uzbek** (Latin script), decided by the developer on 2026-11-28. Keep these in English: `docs/requirements/original-task.md`, `AGENTS.md`, and `CLAUDE.md`. Keep IDs (FR, NFR, DEC, UF, EC), file names, code, commands, and widely used technical terms (for example STT, TTS, webhook, workspace, Owner, Member) unchanged.
 Use Mermaid for editable architecture diagrams. Keep diagrams maximally simple and flowing top to bottom.
 
 ## Communication Rules

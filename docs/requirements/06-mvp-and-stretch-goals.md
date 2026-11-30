@@ -1,313 +1,313 @@
-# OnMeeting MVP and Stretch Goals
+# OnMeeting MVP va qo'shimcha (stretch) maqsadlar
 
-Task 06 · Requirements & Problem Discovery
+06-vazifa · Talablar va muammoni o'rganish
 
-## 1. Product Scope
+## 1. Mahsulot doirasi
 
-> **Scope update (2026-11-27).** Refocused after mentor review ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). This document now reflects Phase A and Phase B. Removed and deferred items keep their IDs with a status note.
+> **Doiradagi o'zgarish (2026-11-27).** Mentor ko'rib chiqqandan keyin qayta jamlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Bu hujjat endi Phase A va Phase B'ni aks ettiradi. Olib tashlangan va keyinga qoldirilgan bandlar o'z ID'larini holat izohi bilan saqlaydi.
 
-OnMeeting is one platform for evidence-verified meeting intelligence. The **Phase A core flow** is:
+OnMeeting — dalil bilan tekshirilgan uchrashuv tahlili uchun bitta platforma. **Phase A asosiy oqimi**:
 
-1. An authorized user sends a meeting bot (Attendee) to a Zoom, Google Meet, or Microsoft Teams meeting.
-2. The recording is transcribed and speakers are separated.
-3. LangGraph extracts and verifies the summary, decisions, and action items.
-4. OnMeeting produces a JSON transcript file and an MP3 summary audio file.
-5. The outputs are delivered inside the platform, or by email after human approval.
+1. Vakolatli foydalanuvchi meeting botni (Attendee) Zoom, Google Meet yoki Microsoft Teams uchrashuviga yuboradi.
+2. Yozuv matnga aylantiriladi va spikerlar ajratiladi.
+3. LangGraph xulosa, qarorlar va vazifalarni ajratib oladi va tekshiradi.
+4. OnMeeting JSON transkript fayli va MP3 xulosa audio faylini yaratadi.
+5. Natijalar platformaning ichida yoki inson tasdig'idan keyin email orqali yetkaziladi.
 
-Live browser microphone recording, file upload, voice enrollment, and cited text Q&A over meetings and documents stay in scope because the original assignment requires them. **Phase B** adds native LiveKit meetings later. Phase A must not block it.
+Brauzer mikrofonidan jonli yozish, fayl yuklash, ovozni ro'yxatdan o'tkazish va uchrashuvlar hamda hujjatlar bo'ylab manbali matnli Q&A doirada qoladi, chunki asl topshiriq ularni talab qiladi. **Phase B** keyinroq LiveKit orqali o'zimizning uchrashuvlarni qo'shadi. Phase A unga to'sqinlik qilmasligi kerak.
 
-The assistant operates as a scoped service identity. It cannot impersonate anyone or perform sensitive actions without human approval.
+Yordamchi doirasi cheklangan xizmat identifikatori sifatida ishlaydi. U hech kim nomidan gapira olmaydi va inson tasdig'isiz nozik amallarni bajara olmaydi.
 
-Sources include the [original assignment](original-task.md), [product vision](01-product-vision.md), [user roles](02-user-roles.md), [functional requirements](03-functional-requirements.md), [non-functional requirements](04-non-functional-requirements.md), [user flows and edge cases](05-user-flows-and-edge-cases.md), and [repository instructions](../../AGENTS.md).
+Manbalar: [asl topshiriq](original-task.md), [mahsulot g'oyasi](01-product-vision.md), [foydalanuvchi rollari](02-user-roles.md), [funksional talablar](03-functional-requirements.md), [nofunksional talablar](04-non-functional-requirements.md), [foydalanuvchi oqimlari va chekka holatlar](05-user-flows-and-edge-cases.md) va [repozitoriy qoidalari](../../AGENTS.md).
 
-## 2. Delivery Priorities
+## 2. Yetkazish ustuvorliklari
 
-| Priority | Delivery rule | Included capabilities |
+| Ustuvorlik | Yetkazish qoidasi | Kiritilgan imkoniyatlar |
 | --- | --- | --- |
-| **P0 — Phase A core and mandatory baseline** | Deliver first. Preserve the original assignment except for recorded, approved deviations. | Authentication and workspace isolation. **Attendee meeting bot capture** with disclosure, lifecycle, signed webhooks, and import. Browser microphone capture over WebSocket with recovery and streaming partials. Upload of all required audio and video formats. Original media preservation, multi-hour processing, and alignment. Diarization, optional enrollment, platform participant labels, editable speaker labels and transcripts, synchronized playback. LangGraph meeting intelligence with quote and semantic verification. Durable human approval and idempotent processing. **JSON transcript file, MP3 summary audio, in-platform delivery, and approved recap email.** Document ingestion, hybrid retrieval with reranking and filters, clickable citations, and cited **text** Q&A. Security and privacy. The design pack, automated tests, evaluation, README and demo, and reproducible containerized deployment. |
-| **P1 — Phase A supporting extensions** | After the first P0 vertical slice. | Invitations and ownership safeguards, deadline extraction, document source management, query scope, and private conversation history. (Workspace creation became P0, the project scope was removed, and guests moved to Phase B on 2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md).) |
-| **P2 — Phase B** | Decided after Phase A is finished and reviewed. | Native LiveKit audio and video meetings and recording, and the AI meeting agent in native rooms. |
-| **Removed from current scope (2026-11-28)** | Not planned for now (DEC-016 closed). | Live voice Q&A (WebSocket STT and TTS with barge-in) and its voice latency evaluation. Recorded deviation from original-task §2.4, §6, and §8.6. Reading answers aloud (`FR-AST-007`) keeps the TTS part. |
-| **Removed (2026-11-27)** | Not delivered. IDs are kept for traceability. | Tasks module and task-board dispatch (superseded by approved recap email), task reporting, Chrome extension, AI representation of absent members, analytics. |
-| **P3 — Optional Stretch Goals** | Consider only after required delivery is secure and supported by evidence. | See the source split below. |
+| **P0 — Phase A asosi va majburiy asos** | Birinchi yetkaziladi. Yozib qo'yilgan, tasdiqlangan og'ishlardan tashqari asl topshiriq saqlanadi. | Autentifikatsiya va workspace ajratilishi. Oshkor qilish, hayot sikli, imzolangan webhook'lar va import bilan **Attendee meeting bot orqali yozib olish**. WebSocket orqali tiklanish va oqimli qisman natijalar bilan brauzer mikrofonidan yozish. Barcha talab qilingan audio va video formatlarini yuklash. Asl mediani saqlash, ko'p soatlik qayta ishlash va moslashtirish. Diarization, ixtiyoriy ro'yxatdan o'tkazish, platformadagi ishtirokchi nomlari, tahrirlanadigan spiker nomlari va transkriptlar, sinxron ijro. Iqtibos va ma'no tekshiruvi bilan LangGraph uchrashuv tahlili. Saqlanadigan inson tasdig'i va idempotent qayta ishlash. **JSON transkript fayli, MP3 xulosa audiosi, platforma ichida yetkazish va tasdiqlangan recap email.** Hujjatlarni qabul qilish, reranking va filtrlar bilan gibrid qidiruv, bosiladigan havolalar va manbali **matnli** Q&A. Xavfsizlik va maxfiylik. Dizayn to'plami, avtomatik testlar, baholash, README va demo hamda qayta tiklanadigan konteynerlashtirilgan joylashtirish. |
+| **P1 — Phase A yordamchi kengaytmalari** | Birinchi P0 vertikal bo'lagidan keyin. | Taklifnomalar va egalikni himoyalash, muddatlarni ajratib olish, hujjat manbalarini boshqarish, so'rov doirasi va maxfiy suhbatlar tarixi. (2026-11-28 da workspace yaratish P0 bo'ldi, loyiha doirasi olib tashlandi, mehmonlar Phase B'ga o'tkazildi, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md).) |
+| **P2 — Phase B** | Phase A tugab, ko'rib chiqilgandan keyin hal qilinadi. | LiveKit orqali o'zimizning audio va video uchrashuvlar va ularni yozib olish, o'zimizning xonalardagi AI meeting agent. |
+| **Hozirgi doiradan olib tashlangan (2026-11-28)** | Hozircha rejalashtirilmagan (DEC-016 yopilgan). | Jonli ovozli Q&A (WebSocket STT va TTS, bo'lib qo'yish bilan) va uning ovoz kechikishini baholash. original-task §2.4, §6 va §8.6 dan yozib qo'yilgan og'ish. Javoblarni ovozda o'qib berish (`FR-AST-007`) TTS qismini saqlaydi. |
+| **Olib tashlangan (2026-11-27)** | Yetkazilmaydi. ID'lar kuzatuvchanlik uchun saqlanadi. | Tasks moduli va task-board'ga yuborish (o'rniga tasdiqlangan recap email), vazifa hisobotlari, Chrome extension, yo'q a'zolar o'rniga AI gapirishi, analitika. |
+| **P3 — Ixtiyoriy qo'shimcha maqsadlar** | Faqat majburiy yetkazish ta'minlangandan va dalil bilan asoslangandan keyin ko'rib chiqiladi. | Quyidagi manba bo'yicha bo'linishga qarang. |
 
-| P3 item | Source | Boundary |
+| P3 bandi | Manba | Chegara |
 | --- | --- | --- |
-| Mixed-language transcription optimization | Original Assignment stretch | English/Russian/Uzbek code-switching is an example. Baseline language support is still a research decision. |
-| Live meeting coaching | Original Assignment stretch | Includes cues for unanswered questions, speaker imbalance, or conflicts with a spec during a meeting. |
-| Calendar or webhook simulation for approved recaps | Original Assignment stretch | Retain approval before distribution. |
-| Production calendar integration | Newly proposed extension | Requires provider, consent, and distribution review. |
-| Playback noise reduction | Original Assignment stretch | Playback enhancement must preserve the source used for speech processing and evidence. |
-| Video OCR and multimodal analysis | Newly proposed extension | Subject to source authorization and evaluation. |
-| Cross-meeting conflict detection | Newly proposed extension | Proactive detection extends existing cited Q&A on conflicting evidence. |
-| Advanced project analytics | Newly proposed extension | **Removed (2026-11-27)** with analytics. |
-| Interactive AI speech in external meetings | Newly proposed extension | Requires confirmed bot-provider support and explicit approval, with the same audience safeguards as native speech. |
+| Aralash tilda transkripsiyani optimallashtirish | Asl topshiriq stretch maqsadi | Misol: ingliz/rus/o'zbek tillarini aralashtirib gapirish. Asosiy tillarni qo'llab-quvvatlash hali tadqiqot qarori. |
+| Jonli uchrashuv bo'yicha maslahat (coaching) | Asl topshiriq stretch maqsadi | Uchrashuv paytida javobsiz savollar, spikerlar nomutanosibligi yoki spetsifikatsiyaga zid gaplar haqida ishoralar. |
+| Tasdiqlangan recap'lar uchun kalendar yoki webhook simulyatsiyasi | Asl topshiriq stretch maqsadi | Tarqatishdan oldin tasdiq saqlanadi. |
+| Haqiqiy kalendar integratsiyasi | Yangi taklif qilingan kengaytma | Provayder, rozilik va tarqatishni ko'rib chiqish talab qilinadi. |
+| Ijroda shovqinni kamaytirish | Asl topshiriq stretch maqsadi | Ijroni yaxshilash nutqni qayta ishlash va dalil uchun ishlatiladigan manbani saqlashi kerak. |
+| Video OCR va multimodal tahlil | Yangi taklif qilingan kengaytma | Manba ruxsati va baholashga bog'liq. |
+| Uchrashuvlararo ziddiyatlarni aniqlash | Yangi taklif qilingan kengaytma | Oldindan aniqlash mavjud manbali Q&A'ni qarama-qarshi dalillar bo'yicha kengaytiradi. |
+| Kengaytirilgan loyiha analitikasi | Yangi taklif qilingan kengaytma | Analitika bilan birga **olib tashlangan (2026-11-27)**. |
+| Tashqi uchrashuvlarda interaktiv AI nutqi | Yangi taklif qilingan kengaytma | Bot provayderi qo'llab-quvvatlashi tasdiqlanishi va aniq ruxsat talab qilinadi, o'zimizning nutqdagidek auditoriya himoyalari bilan. |
 
-Source and priority are independent. Essential security and consistency controls follow each included workflow. Controls shared with the assignment remain P0 for the baseline, even if a trace also applies to P1 or P2. The document assigns some existing OnMeeting requirements to P0 as implementation prerequisites while retaining their recorded origin. Numeric NFR targets remain proposed at every priority. Mandatory measurement does not depend on accepting a proposed threshold.
+Manba va ustuvorlik bir-biridan mustaqil. Zarur xavfsizlik va izchillik nazoratlari har bir kiritilgan oqimga ergashadi. Topshiriq bilan umumiy nazoratlar, iz P1 yoki P2 ga ham tegishli bo'lsa ham, majburiy asos uchun P0 bo'lib qoladi. Hujjat ba'zi mavjud OnMeeting talablarini, ularning yozilgan kelib chiqishini saqlagan holda, implementatsiya uchun old shart sifatida P0 ga qo'yadi. NFR raqamli maqsadlari har qanday ustuvorlikda taklif bo'lib qoladi. Majburiy o'lchash taklif qilingan chegarani qabul qilishga bog'liq emas.
 
-## 3. Build vs. Integrate Strategy
+## 3. Qurish yoki tayyorini ulash strategiyasi
 
-| Capability | Existing SDK, API, or implementation | Custom adapter | Original OnMeeting engineering |
+| Imkoniyat | Mavjud SDK, API yoki yechim | O'zimizning adapter | OnMeeting'ning o'z muhandisligi |
 | --- | --- | --- | --- |
-| Native audio/video (Phase B) | LiveKit for rooms and media transport | Admission, scoped room access, and recording integration | Workspace, participant, recording, and audience authorization |
-| External meeting bot capture (Phase A core) | Attendee as the self-hosted primary meeting bot service (Recall.ai and Vexa as alternatives) | HTTPX provider adapter, verified and deduplicated webhooks, state mapping | Consent enforcement, workspace binding, safe recovery, and shared ingestion |
-| Task management | **Removed (2026-11-27, ADR-0007)** | — | — |
-| Output delivery | Email provider (open, DEC-014) and TTS components | `EmailSender` port with mock, TTS adapter with batch profile | JSON transcript export, summary audio, approval-gated recap email, idempotent sending |
-| Media and speech | Evaluate audio tooling, streaming/batch STT, diarization, embeddings, and TTS components | Normalize provider inputs, outputs, error signals, and request limits | Long audio orchestration, timeline alignment, recovery, and speaker attribution |
-| Evidence and human approval | LangGraph for the assignment’s stateful workflow, with reusable components where practical | Provider and action executors with scoped capabilities | Extraction and semantic verification, durable approval, revalidation, and idempotency |
-| Search and Assistant | Evaluate search, embedding, reranking, and model components | Provider adapters and citation resolution | Authorization-aware retrieval, grounding, uncertainty, voice turn control, and audience checks |
-| Workspace and local deployment | Reuse suitable identity, storage, migration, and container capabilities | Access interfaces, configuration, and storage boundaries | Membership and resource policy, secure media delivery, and end-to-end security verification |
+| O'zimizning audio/video (Phase B) | Xonalar va media uzatish uchun LiveKit | Kiritish, xonaga cheklangan kirish va yozib olish integratsiyasi | Workspace, ishtirokchi, yozib olish va auditoriya ruxsatlari |
+| Tashqi meeting bot orqali yozib olish (Phase A asosi) | O'zimiz joylashtirgan asosiy meeting bot xizmati sifatida Attendee (muqobillar Recall.ai va Vexa) | HTTPX provider adapter, tekshirilgan va takrori olib tashlangan webhook'lar, holatlarni moslashtirish | Rozilikni qo'llash, workspace'ga bog'lash, xavfsiz tiklanish va umumiy qabul qilish |
+| Vazifalarni boshqarish | **Olib tashlangan (2026-11-27, ADR-0007)** | — | — |
+| Natijalarni yetkazish | Email provayderi (ochiq, DEC-014) va TTS komponentlari | Mock'i bor `EmailSender` port, batch profilli TTS adapter | JSON transkript eksporti, xulosa audiosi, tasdiqqa bog'langan recap email, idempotent yuborish |
+| Media va nutq | Audio vositalari, oqimli/batch STT, diarization, embedding va TTS komponentlarini baholash | Provayder kirish, chiqish, xato signallari va so'rov chegaralarini normallashtirish | Uzun audioni boshqarish, vaqt chizig'ini moslashtirish, tiklanish va spikerni aniqlash |
+| Dalil va inson tasdig'i | Topshiriqdagi holatli (stateful) workflow uchun LangGraph, imkon qadar qayta ishlatiladigan komponentlar bilan | Doirasi cheklangan provayder va amal bajaruvchilari | Ajratib olish va ma'no tekshiruvi, saqlanadigan tasdiq, qayta tekshirish va idempotentlik |
+| Qidiruv va yordamchi | Qidiruv, embedding, reranking va model komponentlarini baholash | Provayder adapterlari va havolalarni aniqlash | Ruxsatni hisobga oladigan qidiruv, asoslash, noaniqlik, ovozli navbatni boshqarish va auditoriya tekshiruvlari |
+| Workspace va lokal joylashtirish | Mos identifikatsiya, saqlash, migratsiya va konteyner imkoniyatlaridan qayta foydalanish | Kirish interfeyslari, konfiguratsiya va saqlash chegaralari | A'zolik va resurs siyosati, xavfsiz media yetkazish va boshidan oxirigacha xavfsizlik tekshiruvi |
 
-Provider comparisons belong to Technical Research. LiveKit and the assignment’s named FastAPI and LangGraph deliverables are carried forward for architecture review. Later decisions select Attendee as the primary meeting bot provider with validation pending ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)), remove task management ([ADR-0007](../adr/0007-phase-a-scope-refocus.md), superseding ADR-0004), and define output files and delivery ([ADR-0008](../adr/0008-meeting-output-files.md), [ADR-0009](../adr/0009-output-delivery.md)). No speech or AI provider is selected here.
+Provayderlarni solishtirish texnik tadqiqot (Technical Research) ishiga tegishli. LiveKit hamda topshiriqda nomlangan FastAPI va LangGraph arxitekturani ko'rib chiqish uchun olib o'tiladi. Keyingi qarorlar: Attendee asosiy meeting bot provayderi sifatida tanlandi, tekshiruv kutilmoqda ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)); vazifalarni boshqarish olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md), ADR-0004 o'rnini egallaydi); natija fayllari va yetkazish belgilandi ([ADR-0008](../adr/0008-meeting-output-files.md), [ADR-0009](../adr/0009-output-delivery.md)). Bu yerda hech qanday nutq yoki AI provayderi tanlanmaydi.
 
-## 4. Requirements Traceability
+## 4. Talablar kuzatuvchanligi
 
-Each row uses the upstream source classification. FR dependencies identify prerequisites for the scoped behavior. NFR dependencies identify functional workloads used to verify the quality requirement, including extension workloads where explicitly marked. Evaluate the P0 portion on the baseline workload even when a linked extension is deferred. A dash indicates work that can start without another catalogued requirement. Verification methods are planned and inherit the measurable criteria in Tasks 03 and 04.
+Har bir qator yuqoridagi manba toifasidan foydalanadi. FR bog'liqliklari belgilangan xatti-harakat uchun old shartlarni ko'rsatadi. NFR bog'liqliklari sifat talabini tekshirish uchun ishlatiladigan funksional ish yuklarini, jumladan aniq belgilangan kengaytma ish yuklarini ko'rsatadi. Bog'langan kengaytma keyinga qoldirilgan bo'lsa ham, P0 qismi asosiy ish yukida baholanadi. Chiziqcha (—) boshqa katalogdagi talabsiz boshlash mumkin bo'lgan ishni bildiradi. Tekshirish usullari rejalashtirilgan va 03 hamda 04-vazifalardagi o'lchanadigan mezonlarni meros qilib oladi.
 
-The four additional P0 FRs cover integration authorization for baseline providers, capture consent and status, consistency of edited evidence, and safe approval execution. Combined NFRs such as voice-profile and personal-task privacy apply first to the baseline portion. Bot webhook verification is a P0 condition of the Phase A capture flow. Shared native voice audience controls become a condition of Phase B if spoken answers return there. Real-provider acceptance is a P0 release rule where P0 uses real providers, and applies again to any included P1 or P2 provider. Proposed P0 measurements and quality targets retain their provisional thresholds.
+To'rtta qo'shimcha P0 FR asosiy provayderlar uchun integratsiya ruxsatini, yozib olish roziligi va holatini, tahrirlangan dalillar izchilligini va xavfsiz tasdiq bajarilishini qamraydi. Ovoz profili va shaxsiy vazifa maxfiyligi kabi birlashtirilgan NFR'lar avval asosiy qismga qo'llanadi. Bot webhook tekshiruvi Phase A yozib olish oqimining P0 sharti. O'zimizning umumiy ovozli auditoriya nazoratlari, agar og'zaki javoblar u yerda qaytsa, Phase B sharti bo'ladi. Haqiqiy provayder bilan qabul P0 haqiqiy provayderlardan foydalanadigan joyda P0 reliz qoidasi, va har qanday kiritilgan P1 yoki P2 provayderiga yana qo'llanadi. Taklif qilingan P0 o'lchovlari va sifat maqsadlari vaqtinchalik chegaralarini saqlaydi.
 
-| Catalog | P0 | P1 | P2 (Phase B) | Removed or superseded | Total |
+| Katalog | P0 | P1 | P2 (Phase B) | Olib tashlangan yoki almashtirilgan | Jami |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | FR | 46 | 6 | 6 | 17 | 75 |
 | NFR | 42 | 8 | 1 | 2 | 53 |
-| **Total** | **88** | **14** | **7** | **19** | **128** |
+| **Jami** | **88** | **14** | **7** | **19** | **128** |
 
-P3 items are proposals without existing catalog IDs. `FR-AST-001` counts as P0 because its text part is in scope.
+P3 bandlari mavjud katalog ID'lari bo'lmagan takliflar. `FR-AST-001` P0 deb hisoblanadi, chunki uning matnli qismi doirada.
 
-### Functional requirements
+### Funksional talablar
 
-| Requirement ID | Source classification | Delivery priority | Capability or module | Dependencies or verification workload | Planned verification |
+| Talab ID | Manba toifasi | Yetkazish ustuvorligi | Imkoniyat yoki modul | Bog'liqliklar yoki tekshiruv ish yuki | Rejalashtirilgan tekshiruv |
 | --- | --- | --- | --- | --- | --- |
-| `FR-AUTH-001` | OnMeeting Extension | P0 | AUTH — Account registration | — | Registration and duplicate-account API test |
-| `FR-AUTH-002` | OnMeeting Extension | P0 | AUTH — Login and authenticated identity | `FR-AUTH-001` | Valid and invalid login plus identity-spoofing test |
-| `FR-AUTH-003` | OnMeeting Extension | P0 | AUTH — Session lifecycle | `FR-AUTH-002` | Logout, expiry, and reconnect test |
-| `FR-WS-001` | OnMeeting Extension | Superseded by `FR-WS-002` | WS — Personal workspace | `FR-AUTH-001` | Private provisioning and cross-user denial test |
-| `FR-WS-002` | OnMeeting Extension | P0 | WS — Workspace creation and switching | `FR-AUTH-002` | Multi-workspace switching test |
-| `FR-WS-003` | OnMeeting Extension | P1 | WS — Invitations and membership lifecycle | `FR-WS-005`, `FR-ACL-002` | Invitation acceptance, expiry, and revocation test |
-| `FR-WS-004` | OnMeeting Extension | P1 | WS — Proposed ownership safeguards | `FR-WS-005` | Sole-owner departure and self-promotion denial test |
-| `FR-WS-005` | OnMeeting Extension | P0 | WS — Minimum team membership provisioning | `FR-AUTH-002` | Provision and revoke scoped team membership in an API test |
-| `FR-ACL-001` | Original Assignment | P0 | ACL — User and team resource isolation | `FR-AUTH-002`, `FR-WS-001`, `FR-WS-005`, `FR-ACL-002` | Cross-workspace negative API, media, and citation tests |
-| `FR-ACL-002` | OnMeeting Extension | P0 | ACL — Workspace roles and per-resource checks | `FR-AUTH-002` | Role and resource permission matrix tests |
-| `FR-ACL-003` | OnMeeting Extension | Removed | ACL — Project Manager scope | `FR-ACL-002` | Assigned and unassigned project tests |
-| `FR-ACL-004` | OnMeeting Extension | P2 (Phase B) | ACL — Guest and external participant access | `FR-ACL-002` | Guest sharing and meeting-only invitation tests |
-| `FR-ACL-005` | OnMeeting Extension | P0 | ACL — Permission revalidation | `FR-AUTH-003`, `FR-ACL-002` | Revocation during delivery and execution tests |
-| `FR-ACL-006` | OnMeeting Extension | P0 | ACL — Integration scope | `FR-ACL-002`, `FR-ACL-005` | Mismatched integration event and destination tests |
-| `FR-MTG-001` | OnMeeting Extension | P2 (Phase B) | MTG — Room creation and invitation | `FR-ACL-002`, `FR-ACL-004` | Authorized room creation and admission walkthrough |
-| `FR-MTG-002` | OnMeeting Extension | P2 (Phase B) | MTG — Participant media controls | `FR-MTG-001` | Live media and screen-sharing control walkthrough |
-| `FR-MTG-003` | OnMeeting Extension | P2 (Phase B) | MTG — Participant management and lifecycle | `FR-MTG-001`, `FR-ACL-005` | Moderation and room closure walkthrough |
-| `FR-MTG-004` | OnMeeting Extension | P2 (Phase B) | MTG — Meeting history and details | `FR-ACL-001`, `FR-MED-003` | History and protected artifact navigation test |
-| `FR-CAP-001` | Original Assignment | P0 | CAP — Browser microphone recording and recovery | `FR-ACL-001`, `FR-CAP-006` | Browser permission and reconnect fault injection |
-| `FR-CAP-002` | Original Assignment | P0 | CAP — Recording upload | `FR-ACL-001` | Supported upload formats, cancellation, and failure tests |
-| `FR-CAP-003` | OnMeeting Extension | P2 (Phase B) | CAP — Native meeting recording | `FR-MTG-001`, `FR-MTG-003`, `FR-CAP-006` | Authorized LiveKit recording with supported track modes |
-| `FR-CAP-004` | OnMeeting Extension | P0 | CAP — External meeting capture | `FR-ACL-006`, `FR-CAP-006` | Signed Attendee webhook fixtures and an actual per-platform Attendee lifecycle walkthrough |
-| `FR-CAP-005` | OnMeeting Extension | Removed | CAP — Chrome extension capture | `FR-ACL-006`, `FR-CAP-006` | Chrome permission, dual-source, and popup closure test |
-| `FR-CAP-006` | OnMeeting Extension | P0 | CAP — Consent and capture status | `FR-ACL-002` | Configured consent and interruption scenario tests |
-| `FR-CAP-007` | OnMeeting Extension | P0 | CAP — Unified ingestion | `FR-CAP-001`, `FR-CAP-002`, `FR-CAP-003`, `FR-CAP-004`, `FR-MED-003` | Cross-source ingestion contract and integration tests |
-| `FR-CAP-008` | OnMeeting Extension | P0 | CAP — Recording bot disclosure | `FR-CAP-004`, `FR-CAP-006` | Bot name and notice check on each validated platform |
-| `FR-MED-001` | Original Assignment | P0 | MED — Media validation and audio preparation | `FR-CAP-001`, `FR-CAP-002` | Valid and corrupt fixtures plus original-media integrity check |
-| `FR-MED-002` | Original Assignment | P0 | MED — Long recording segmentation and alignment | `FR-MED-001` | Multi-hour benchmark and segment boundary checks |
-| `FR-MED-003` | Original Assignment | P0 | MED — Asynchronous jobs and failure reporting | `FR-MED-001` | Delayed provider job status test |
-| `FR-MED-004` | Original Assignment | P0 | MED — Retry and idempotent reprocessing | `FR-MED-003` | Concurrent retries and crash-reprocessing test |
-| `FR-STT-001` | Original Assignment | P0 | STT — Streaming and finalized transcripts | `FR-CAP-001` | Stream speech fixture and inspect partial-to-final lifecycle |
-| `FR-STT-002` | Original Assignment | P0 | STT — Timestamped batch transcription | `FR-MED-002`, `FR-MED-003` | Batch speech fixture with known timestamps |
-| `FR-STT-003` | Original Assignment | P0 | STT — Transcription failure recovery | `FR-STT-001`, `FR-STT-002`, `FR-MED-004` | Provider failure and retry test |
-| `FR-SPK-001` | Original Assignment | P0 | SPK — Diarization and unknown speakers | `FR-STT-002` | Reviewed multi-speaker and unknown-speaker fixture |
-| `FR-SPK-002` | Original Assignment | P0 | SPK — Voice enrollment and matching | `FR-SPK-001`, `FR-ACL-001` | Enrollment quality and authorized matching fixture |
-| `FR-SPK-003` | Original Assignment | P0 | SPK — Speaker rename and merge | `FR-SPK-001`, `FR-ACL-002` | Rename and merge propagation test |
-| `FR-SPK-004` | OnMeeting Extension | P0 | SPK — Meeting platform participant labels | `FR-CAP-004`, `FR-SPK-001`, `FR-SPK-003` | Name, duplicate-name, and rename fixtures with label source checks |
-| `FR-TRN-001` | Original Assignment | P0 | TRN — Synchronized waveform and playback | `FR-STT-002`, `FR-SPK-001` | Seek and playback highlight alignment test |
-| `FR-TRN-002` | Original Assignment | P0 | TRN — Transcript correction | `FR-TRN-001`, `FR-ACL-002` | Authorized correction and read-only denial test |
-| `FR-TRN-003` | OnMeeting Extension | P0 | TRN — Transcript revision and downstream consistency | `FR-TRN-002`, `FR-SPK-003` | Edit index and evidence propagation test with approved-recap check |
-| `FR-INT-001` | Original Assignment | P0 | INT — Structured meeting findings | `FR-STT-002`, `FR-SPK-001` | Labeled meeting extraction evaluation |
-| `FR-INT-002` | Original Assignment | P0 | INT — Verify evidence before confirmation | `FR-INT-001`, `FR-ACL-001` | Fabricated quote and genuine-but-insufficient evidence tests |
-| `FR-INT-003` | OnMeeting Extension | P1 | INT — Deadline extraction | `FR-INT-002` | Explicit and tentative deadline fixture |
-| `FR-TSK-001` | OnMeeting Extension | Removed | TSK — Personal and team task boundaries | `FR-ACL-001`, `FR-ACL-002` | Authorized task create, edit, archive or delete tests |
-| `FR-TSK-002` | OnMeeting Extension | Removed | TSK — Task details and collaboration | `FR-TSK-001` | Task field, comment, and history tests |
-| `FR-TSK-003` | Original Assignment | Superseded by `FR-OUT-004` | TSK — Approved action item dispatch | `FR-INT-002`, `FR-APR-003` | Pending and rejected denial plus approved mock dispatch test |
-| `FR-TSK-004` | OnMeeting Extension | Removed | TSK — Task integration and conversion | `FR-TSK-001`, `FR-TSK-003` | Linked conversion and task update test against selected integration |
-| `FR-TSK-005` | OnMeeting Extension | Removed | TSK — Project organization and task views | `FR-TSK-001` | Project creation and combined task filters test |
-| `FR-TSK-006` | OnMeeting Extension | Removed | TSK — Unavailable or stale task data | `FR-TSK-001`, `FR-ACL-006` | Stale and unavailable task provider simulation |
-| `FR-DOC-001` | Original Assignment | P0 | DOC — Document upload and indexing | `FR-ACL-001` | Supported document formats and index retrieval tests |
-| `FR-DOC-002` | OnMeeting Extension | P1 | DOC — Document ingestion status and source management | `FR-DOC-001` | Asynchronous status, deletion, and reprocessing tests |
-| `FR-RAG-001` | Original Assignment | P0 | RAG — Hybrid retrieval and reranking | `FR-STT-002`, `FR-DOC-001`, `FR-RAG-003` | Hybrid retrieval and reranking benchmark |
-| `FR-RAG-002` | Original Assignment | P0 | RAG — Metadata filtering | `FR-RAG-001`, `FR-SPK-003` | Individual and combined filter fixture tests |
-| `FR-RAG-003` | Original Assignment | P0 | RAG — Authorization-aware retrieval | `FR-ACL-001`, `FR-ACL-005` | High-ranking inaccessible source and revoked grant tests |
-| `FR-RAG-004` | Original Assignment | P0 | RAG — Clickable citations | `FR-RAG-001`, `FR-TRN-001` | Authorized clip and document link navigation tests |
-| `FR-AST-001` | Original Assignment | P0 text / Removed voice | AST — Cross-meeting text and live voice Q&A | `FR-RAG-004`, `FR-AST-006` | Standalone text and voice Q&A walkthrough |
-| `FR-AST-002` | Original Assignment | Removed (DEC-016 closed) | AST — Voice interruption | `FR-AST-001` | Audio-loopback interruption test |
-| `FR-AST-003` | OnMeeting Extension | P1 | AST — Meeting and workspace query scope | `FR-AST-001`, `FR-ACL-002` | Meeting and workspace scope isolation tests |
-| `FR-AST-004` | OnMeeting Extension | Removed | AST — Current task queries and backend tool authorization | `FR-TSK-006`, `FR-ACL-006` | Current-task, private-task, and tool-authorization tests |
-| `FR-AST-005` | OnMeeting Extension | P1 | AST — Private conversation history | `FR-AST-001`, `FR-ACL-005` | Private history access and revocation tests |
-| `FR-AST-006` | Original Assignment | P0 | AST — Evidence grounding and uncertainty | `FR-RAG-004` | Unsupported and conflicting question evaluation |
-| `FR-AST-007` | Original Assignment (§ 2.4, TTS part) with extension | P0 | AST — Read answers aloud | `FR-AST-001`, `FR-OUT-002` | Listen control on every answer, exact-text playback, TTS failure test |
-| `FR-REP-001` | OnMeeting Extension | Removed | REP — Native meeting voice participation | `FR-MTG-001`, `FR-AST-001`, `FR-REP-003` | Authorized native-room voice demonstration |
-| `FR-REP-002` | OnMeeting Extension | Removed | REP — Evidence-based absent teammate reporting | `FR-AST-004`, `FR-INT-002` | Freshness and evidence attribution evaluation |
-| `FR-REP-003` | OnMeeting Extension | Removed | REP — Shared voice audience authorization | `FR-ACL-005`, `FR-RAG-003` | Mixed audience and audience-change playback tests |
-| `FR-APR-001` | Original Assignment | P0 | APR — Review and disposition | `FR-INT-002`, `FR-ACL-002` | Approve and reject external-action fixture |
-| `FR-APR-002` | Original Assignment | P0 | APR — Durable approval state | `FR-APR-001` | Restart recovery test for each decision state |
-| `FR-APR-003` | OnMeeting Extension | P0 | APR — Corrections, authorization, and duplicate execution prevention | `FR-APR-002`, `FR-ACL-005` | Changed proposal, revocation, retries, and uncertain execution tests |
-| `FR-OUT-001` | OnMeeting Extension | P0 | OUT — Transcript file (JSON) | `FR-STT-002`, `FR-SPK-001`, `FR-TRN-003` | Schema validation and revision traceability test |
-| `FR-OUT-002` | OnMeeting Extension | P0 | OUT — Summary audio file (MP3) | `FR-INT-002` | Stored-text match, labeling, and TTS failure tests |
-| `FR-OUT-003` | OnMeeting Extension | P0 | OUT — In-platform output access | `FR-ACL-001`, `FR-OUT-001`, `FR-OUT-002` | Authorized view, play, download, and denied-access tests |
-| `FR-OUT-004` | Original Assignment (§ 2.3) with extension | P0 | OUT — Approved recap email delivery | `FR-INT-002`, `FR-APR-003` | Pending and rejected denial plus single approved send to a mock email sender |
-| `FR-ANA-001` | OnMeeting Extension | Removed | ANA — Meeting and speaker statistics | `FR-MTG-004`, `FR-SPK-001` | Known-duration and speaker participation fixture |
-| `FR-ANA-002` | OnMeeting Extension | Removed | ANA — Task progress and overdue work | `FR-TSK-006` | Current task progress and overdue dataset tests |
-| `FR-ANA-003` | OnMeeting Extension | Removed | ANA — Permission-aware team reports | `FR-AST-004`, `FR-TSK-006` | Recipient and cross-project report authorization tests |
+| `FR-AUTH-001` | OnMeeting kengaytmasi | P0 | AUTH — Akkauntni ro'yxatdan o'tkazish | — | Ro'yxatdan o'tish va takroriy akkaunt API testi |
+| `FR-AUTH-002` | OnMeeting kengaytmasi | P0 | AUTH — Tizimga kirish va tasdiqlangan identifikator | `FR-AUTH-001` | To'g'ri va noto'g'ri kirish hamda identifikatorni soxtalashtirish testi |
+| `FR-AUTH-003` | OnMeeting kengaytmasi | P0 | AUTH — Sessiya hayot sikli | `FR-AUTH-002` | Chiqish, muddat tugashi va qayta ulanish testi |
+| `FR-WS-001` | OnMeeting kengaytmasi | `FR-WS-002` bilan almashtirilgan | WS — Shaxsiy workspace | `FR-AUTH-001` | Shaxsiy workspace berish va boshqa foydalanuvchini rad etish testi |
+| `FR-WS-002` | OnMeeting kengaytmasi | P0 | WS — Jamoa workspace'lari va ular orasida almashish | `FR-AUTH-002` | Bir nechta workspace orasida almashish testi |
+| `FR-WS-003` | OnMeeting kengaytmasi | P1 | WS — Taklifnomalar va a'zolik hayot sikli | `FR-WS-005`, `FR-ACL-002` | Taklifnomani qabul qilish, muddati tugashi va bekor qilish testi |
+| `FR-WS-004` | OnMeeting kengaytmasi | P1 | WS — Egalikni himoyalash bo'yicha taklif qilingan qoidalar | `FR-WS-005` | Yagona egasining chiqishi va o'zini o'zi ko'tarishni rad etish testi |
+| `FR-WS-005` | OnMeeting kengaytmasi | P0 | WS — Jamoaga minimal a'zolik berish | `FR-AUTH-002` | API testida cheklangan jamoa a'zoligini berish va bekor qilish |
+| `FR-ACL-001` | Asl topshiriq | P0 | ACL — Foydalanuvchi va jamoa resurslarini ajratish | `FR-AUTH-002`, `FR-WS-001`, `FR-WS-005`, `FR-ACL-002` | Workspace'lararo salbiy API, media va havola testlari |
+| `FR-ACL-002` | OnMeeting kengaytmasi | P0 | ACL — Workspace rollari va har bir resurs bo'yicha tekshiruv | `FR-AUTH-002` | Rol va resurs ruxsatlari matritsasi testlari |
+| `FR-ACL-003` | OnMeeting kengaytmasi | Olib tashlangan | ACL — Project Manager doirasi | `FR-ACL-002` | Biriktirilgan va biriktirilmagan loyiha testlari |
+| `FR-ACL-004` | OnMeeting kengaytmasi | P2 (Phase B) | ACL — Mehmon va tashqi ishtirokchilarning kirishi | `FR-ACL-002` | Guest bilan bo'lishish va faqat uchrashuvga taklif testlari |
+| `FR-ACL-005` | OnMeeting kengaytmasi | P0 | ACL — Ruxsatlarni qayta tekshirish | `FR-AUTH-003`, `FR-ACL-002` | Yetkazish va bajarish paytida ruxsatni bekor qilish testlari |
+| `FR-ACL-006` | OnMeeting kengaytmasi | P0 | ACL — Integratsiya doirasi | `FR-ACL-002`, `FR-ACL-005` | Mos kelmaydigan integratsiya hodisasi va manzil testlari |
+| `FR-MTG-001` | OnMeeting kengaytmasi | P2 (Phase B) | MTG — Xona yaratish va taklif qilish | `FR-ACL-002`, `FR-ACL-004` | Ruxsat bilan xona yaratish va kiritishni ko'rsatish |
+| `FR-MTG-002` | OnMeeting kengaytmasi | P2 (Phase B) | MTG — Ishtirokchining media boshqaruvi | `FR-MTG-001` | Jonli media va ekran ulashish boshqaruvini ko'rsatish |
+| `FR-MTG-003` | OnMeeting kengaytmasi | P2 (Phase B) | MTG — Ishtirokchilarni boshqarish va uchrashuv hayot sikli | `FR-MTG-001`, `FR-ACL-005` | Moderatsiya va xonani yopishni ko'rsatish |
+| `FR-MTG-004` | OnMeeting kengaytmasi | P2 (Phase B) | MTG — Uchrashuvlar tarixi va tafsilotlari | `FR-ACL-001`, `FR-MED-003` | Tarix va himoyalangan materiallar navigatsiyasi testi |
+| `FR-CAP-001` | Asl topshiriq | P0 | CAP — Brauzer mikrofonidan yozish va tiklash | `FR-ACL-001`, `FR-CAP-006` | Brauzer ruxsati va qayta ulanishga xato kiritish |
+| `FR-CAP-002` | Asl topshiriq | P0 | CAP — Yozuvni yuklash | `FR-ACL-001` | Qo'llab-quvvatlanadigan yuklash formatlari, bekor qilish va xato testlari |
+| `FR-CAP-003` | OnMeeting kengaytmasi | P2 (Phase B) | CAP — O'zimizning uchrashuvni yozib olish | `FR-MTG-001`, `FR-MTG-003`, `FR-CAP-006` | Qo'llab-quvvatlanadigan trek rejimlari bilan ruxsat berilgan LiveKit yozuvi |
+| `FR-CAP-004` | OnMeeting kengaytmasi | P0 | CAP — Tashqi uchrashuvni yozib olish | `FR-ACL-006`, `FR-CAP-006` | Imzolangan Attendee webhook test fayllari va har bir platformada haqiqiy Attendee hayot siklini ko'rsatish |
+| `FR-CAP-005` | OnMeeting kengaytmasi | Olib tashlangan | CAP — Chrome extension orqali yozish | `FR-ACL-006`, `FR-CAP-006` | Chrome ruxsati, ikki manba va popup yopilishi testi |
+| `FR-CAP-006` | OnMeeting kengaytmasi | P0 | CAP — Rozilik va yozib olish holati | `FR-ACL-002` | Sozlangan rozilik va uzilish ssenariylari testlari |
+| `FR-CAP-007` | OnMeeting kengaytmasi | P0 | CAP — Yagona qabul qilish oqimi | `FR-CAP-001`, `FR-CAP-002`, `FR-CAP-003`, `FR-CAP-004`, `FR-MED-003` | Manbalararo qabul qilish shartnomasi va integratsiya testlari |
+| `FR-CAP-008` | OnMeeting kengaytmasi | P0 | CAP — Yozib oluvchi botni oshkor qilish | `FR-CAP-004`, `FR-CAP-006` | Har bir tekshirilgan platformada bot nomi va xabarni tekshirish |
+| `FR-MED-001` | Asl topshiriq | P0 | MED — Mediani tekshirish va audioni tayyorlash | `FR-CAP-001`, `FR-CAP-002` | To'g'ri va buzilgan test fayllari hamda asl media butunligi tekshiruvi |
+| `FR-MED-002` | Asl topshiriq | P0 | MED — Uzun yozuvlarni bo'laklash va vaqtni moslashtirish | `FR-MED-001` | Ko'p soatlik benchmark va segment chegaralari tekshiruvi |
+| `FR-MED-003` | Asl topshiriq | P0 | MED — Asinxron job'lar va xatolar haqida xabar | `FR-MED-001` | Kechiktirilgan provayder bilan job holati testi |
+| `FR-MED-004` | Asl topshiriq | P0 | MED — Qayta urinish va idempotent qayta ishlash | `FR-MED-003` | Parallel qayta urinishlar va ishdan chiqqandan keyin qayta ishlash testi |
+| `FR-STT-001` | Asl topshiriq | P0 | STT — Oqimli (streaming) va yakuniy transkriptlar | `FR-CAP-001` | Nutq test faylini oqim bilan yuborib, qismandan yakuniygacha hayot siklini tekshirish |
+| `FR-STT-002` | Asl topshiriq | P0 | STT — Vaqt belgili paketli (batch) transkripsiya | `FR-MED-002`, `FR-MED-003` | Ma'lum vaqt belgilari bor batch nutq test fayli |
+| `FR-STT-003` | Asl topshiriq | P0 | STT — Transkripsiya xatosidan tiklanish | `FR-STT-001`, `FR-STT-002`, `FR-MED-004` | Provayder xatosi va qayta urinish testi |
+| `FR-SPK-001` | Asl topshiriq | P0 | SPK — Diarization va noma'lum spikerlar | `FR-STT-002` | Ko'rib chiqilgan ko'p spikerli va noma'lum spikerli test fayli |
+| `FR-SPK-002` | Asl topshiriq | P0 | SPK — Ovozni ro'yxatdan o'tkazish va moslashtirish | `FR-SPK-001`, `FR-ACL-001` | Ro'yxatdan o'tish sifati va ruxsat berilgan moslashtirish test fayli |
+| `FR-SPK-003` | Asl topshiriq | P0 | SPK — Spikerni qayta nomlash va birlashtirish | `FR-SPK-001`, `FR-ACL-002` | Qayta nomlash va birlashtirishning tarqalishi testi |
+| `FR-SPK-004` | OnMeeting kengaytmasi | P0 | SPK — Meeting platformasidagi ishtirokchi ismlari | `FR-CAP-004`, `FR-SPK-001`, `FR-SPK-003` | Ism, takroriy ism va qayta nomlash test fayllari, nom manbasi tekshiruvi bilan |
+| `FR-TRN-001` | Asl topshiriq | P0 | TRN — Sinxron waveform va ijro | `FR-STT-002`, `FR-SPK-001` | O'tish va ijroda ajratib ko'rsatish mosligi testi |
+| `FR-TRN-002` | Asl topshiriq | P0 | TRN — Transkriptni tuzatish | `FR-TRN-001`, `FR-ACL-002` | Ruxsat bilan tuzatish va faqat o'qish huquqini rad etish testi |
+| `FR-TRN-003` | OnMeeting kengaytmasi | P0 | TRN — Transkript versiyasi va keyingi ma'lumotlarning mosligi | `FR-TRN-002`, `FR-SPK-003` | Tahrirning indeks va dalilga tarqalishi testi, tasdiqlangan recap tekshiruvi bilan |
+| `FR-INT-001` | Asl topshiriq | P0 | INT — Tuzilgan uchrashuv topilmalari | `FR-STT-002`, `FR-SPK-001` | Belgilangan uchrashuvdan ajratib olishni baholash |
+| `FR-INT-002` | Asl topshiriq | P0 | INT — Tasdiqlashdan oldin dalilni tekshirish | `FR-INT-001`, `FR-ACL-001` | To'qilgan iqtibos va haqiqiy-lekin-yetarli-emas dalil testlari |
+| `FR-INT-003` | OnMeeting kengaytmasi | P1 | INT — Muddatlarni ajratib olish | `FR-INT-002` | Aniq va taxminiy muddat test fayli |
+| `FR-TSK-001` | OnMeeting kengaytmasi | Olib tashlangan | TSK — Shaxsiy va jamoa vazifalari chegaralari | `FR-ACL-001`, `FR-ACL-002` | Ruxsat bilan vazifa yaratish, tahrirlash, arxivlash yoki o'chirish testlari |
+| `FR-TSK-002` | OnMeeting kengaytmasi | Olib tashlangan | TSK — Vazifa tafsilotlari va hamkorlik | `FR-TSK-001` | Vazifa maydonlari, izoh va tarix testlari |
+| `FR-TSK-003` | Asl topshiriq | `FR-OUT-004` bilan almashtirilgan | TSK — Tasdiqlangan vazifalarni yuborish | `FR-INT-002`, `FR-APR-003` | Kutilayotgan va rad etilganni rad etish hamda tasdiqlangan mock yuborish testi |
+| `FR-TSK-004` | OnMeeting kengaytmasi | Olib tashlangan | TSK — Vazifa integratsiyasi va aylantirish | `FR-TSK-001`, `FR-TSK-003` | Tanlangan integratsiyaga nisbatan bog'langan aylantirish va vazifa yangilash testi |
+| `FR-TSK-005` | OnMeeting kengaytmasi | Olib tashlangan | TSK — Loyihalarni tashkil qilish va vazifa ko'rinishlari | `FR-TSK-001` | Loyiha yaratish va birlashtirilgan vazifa filtrlari testi |
+| `FR-TSK-006` | OnMeeting kengaytmasi | Olib tashlangan | TSK — Mavjud bo'lmagan yoki eskirgan vazifa ma'lumotlari | `FR-TSK-001`, `FR-ACL-006` | Eskirgan va ishlamayotgan vazifa provayderi simulyatsiyasi |
+| `FR-DOC-001` | Asl topshiriq | P0 | DOC — Hujjat yuklash va indekslash | `FR-ACL-001` | Qo'llab-quvvatlanadigan hujjat formatlari va indeksdan topish testlari |
+| `FR-DOC-002` | OnMeeting kengaytmasi | P1 | DOC — Hujjatni qabul qilish holati va manbalarni boshqarish | `FR-DOC-001` | Asinxron holat, o'chirish va qayta ishlash testlari |
+| `FR-RAG-001` | Asl topshiriq | P0 | RAG — Gibrid qidiruv va reranking | `FR-STT-002`, `FR-DOC-001`, `FR-RAG-003` | Gibrid qidiruv va reranking benchmark'i |
+| `FR-RAG-002` | Asl topshiriq | P0 | RAG — Metama'lumot bo'yicha filtrlash | `FR-RAG-001`, `FR-SPK-003` | Alohida va birlashtirilgan filtr test fayllari |
+| `FR-RAG-003` | Asl topshiriq | P0 | RAG — Ruxsatni hisobga oladigan qidiruv | `FR-ACL-001`, `FR-ACL-005` | Yuqori o'rindagi kirib bo'lmaydigan manba va bekor qilingan ruxsatnoma testlari |
+| `FR-RAG-004` | Asl topshiriq | P0 | RAG — Bosiladigan manba havolalari | `FR-RAG-001`, `FR-TRN-001` | Ruxsat berilgan parcha va hujjat havolasi navigatsiyasi testlari |
+| `FR-AST-001` | Asl topshiriq | P0 matn / ovoz olib tashlangan | AST — Uchrashuvlar bo'ylab matnli va jonli ovozli Q&A | `FR-RAG-004`, `FR-AST-006` | Mustaqil matnli va ovozli Q&A'ni ko'rsatish |
+| `FR-AST-002` | Asl topshiriq | Olib tashlangan (DEC-016 yopilgan) | AST — Ovozli javobni bo'lib qo'yish | `FR-AST-001` | Audio loopback bilan bo'lib qo'yish testi |
+| `FR-AST-003` | OnMeeting kengaytmasi | P1 | AST — So'rov doirasi: uchrashuv yoki workspace | `FR-AST-001`, `FR-ACL-002` | Uchrashuv va workspace doirasi ajratilishi testlari |
+| `FR-AST-004` | OnMeeting kengaytmasi | Olib tashlangan | AST — Joriy vazifalar bo'yicha so'rovlar va backend tool ruxsati | `FR-TSK-006`, `FR-ACL-006` | Joriy vazifa, maxfiy vazifa va tool ruxsati testlari |
+| `FR-AST-005` | OnMeeting kengaytmasi | P1 | AST — Shaxsiy suhbatlar tarixi | `FR-AST-001`, `FR-ACL-005` | Maxfiy tarixga kirish va bekor qilish testlari |
+| `FR-AST-006` | Asl topshiriq | P0 | AST — Dalilga asoslanish va noaniqlik | `FR-RAG-004` | Dalilsiz va qarama-qarshi savollarni baholash |
+| `FR-AST-007` | Asl topshiriq (§ 2.4, TTS qismi) va kengaytma | P0 | AST — Javoblarni ovozda o'qib berish | `FR-AST-001`, `FR-OUT-002` | Har bir javobda tinglash tugmasi, aynan matnni ijro qilish, TTS xatosi testi |
+| `FR-REP-001` | OnMeeting kengaytmasi | Olib tashlangan | REP — O'zimizning uchrashuvda ovoz bilan qatnashish | `FR-MTG-001`, `FR-AST-001`, `FR-REP-003` | Ruxsat berilgan o'zimizning xonada ovozni ko'rsatish |
+| `FR-REP-002` | OnMeeting kengaytmasi | Olib tashlangan | REP — Yo'q jamoa a'zosi haqida dalilga asoslangan hisobot | `FR-AST-004`, `FR-INT-002` | Yangilik va dalil manbasini baholash |
+| `FR-REP-003` | OnMeeting kengaytmasi | Olib tashlangan | REP — Umumiy ovozli auditoriya ruxsati | `FR-ACL-005`, `FR-RAG-003` | Aralash auditoriya va auditoriya o'zgarishida ijro testlari |
+| `FR-APR-001` | Asl topshiriq | P0 | APR — Ko'rib chiqish va qaror qabul qilish | `FR-INT-002`, `FR-ACL-002` | Tashqi amalni tasdiqlash va rad etish test fayli |
+| `FR-APR-002` | Asl topshiriq | P0 | APR — Saqlanadigan tasdiq holati | `FR-APR-001` | Har bir qaror holati uchun qayta ishga tushishdan tiklanish testi |
+| `FR-APR-003` | OnMeeting kengaytmasi | P0 | APR — Tuzatishlar, ruxsat va ikki marta bajarilishning oldini olish | `FR-APR-002`, `FR-ACL-005` | O'zgargan taklif, bekor qilish, qayta urinishlar va noaniq bajarish testlari |
+| `FR-OUT-001` | OnMeeting kengaytmasi | P0 | OUT — Transkript fayli | `FR-STT-002`, `FR-SPK-001`, `FR-TRN-003` | Sxema tekshiruvi va versiya kuzatuvchanligi testi |
+| `FR-OUT-002` | OnMeeting kengaytmasi | P0 | OUT — Xulosa audio fayli | `FR-INT-002` | Saqlangan matnga moslik, belgilash va TTS xatosi testlari |
+| `FR-OUT-003` | OnMeeting kengaytmasi | P0 | OUT — Natijalarni platformada ko'rish | `FR-ACL-001`, `FR-OUT-001`, `FR-OUT-002` | Ruxsat bilan ko'rish, tinglash, yuklab olish va rad etilgan kirish testlari |
+| `FR-OUT-004` | Asl topshiriq (§ 2.3) va kengaytma | P0 | OUT — Tasdiqlangan recap emailni yetkazish | `FR-INT-002`, `FR-APR-003` | Kutilayotgan va rad etilganni rad etish hamda mock email yuboruvchiga bitta tasdiqlangan yuborish |
+| `FR-ANA-001` | OnMeeting kengaytmasi | Olib tashlangan | ANA — Uchrashuv va spiker statistikasi | `FR-MTG-004`, `FR-SPK-001` | Ma'lum davomiylik va spiker qatnashishi test fayli |
+| `FR-ANA-002` | OnMeeting kengaytmasi | Olib tashlangan | ANA — Vazifalar bajarilishi va muddati o'tgan ishlar | `FR-TSK-006` | Joriy vazifa bajarilishi va muddati o'tgan ma'lumotlar testlari |
+| `FR-ANA-003` | OnMeeting kengaytmasi | Olib tashlangan | ANA — Ruxsatlarni hisobga oladigan jamoa hisobotlari | `FR-AST-004`, `FR-TSK-006` | Qabul qiluvchi va loyihalararo hisobot ruxsati testlari |
 
-### Non-functional requirements
+### Nofunksional talablar
 
-| Requirement ID | Source classification | Delivery priority | Capability or module | Dependencies or verification workload | Planned verification |
+| Talab ID | Manba toifasi | Yetkazish ustuvorligi | Imkoniyat yoki modul | Bog'liqliklar yoki tekshiruv ish yuki | Rejalashtirilgan tekshiruv |
 | --- | --- | --- | --- | --- | --- |
-| `NFR-PERF-001` | Proposed Product Quality | P1 | PERF — Standard API latency | `FR-MTG-004` | Instrumented API load test. |
-| `NFR-PERF-002` | Proposed Product Quality | P0 | PERF — Streaming and voice responsiveness | `FR-STT-001`, `FR-AST-001`, `FR-AST-002` | Timestamped browser and audio loopback tests. |
-| `NFR-PERF-003` | Original Assignment | P0 | PERF — Background processing responsiveness | `FR-CAP-002`, `FR-MED-003`, `FR-STT-002` | API and browser integration test with a delayed provider. |
-| `NFR-PERF-004` | Original Assignment | P0 | PERF — Bounded upload and large-file processing | `FR-CAP-002`, `FR-MED-001`, `FR-MED-002` | Instrumented upload and worker benchmark with long audio and video fixtures. |
-| `NFR-PERF-005` | Proposed Product Quality | P0 (measured) | PERF — Output readiness time | `FR-CAP-004`, `FR-OUT-001`, `FR-OUT-002` | Timed fixture runs with stage timestamps. |
-| `NFR-SCALE-001` | Proposed Product Quality | P1 | SCALE — Declared concurrent operating envelope | `FR-MTG-001`, `FR-CAP-001`, `FR-CAP-003`, `FR-MED-003` | Staged mixed-load benchmark. |
-| `NFR-SCALE-002` | Essential Foundation | P0 | SCALE — Worker concurrency and backpressure | `FR-MED-002`, `FR-MED-003`, `FR-MED-004` | Saturation test with constrained workers and quotas. |
-| `NFR-REL-001` | Original Assignment | P0 | REL — Reload and disconnect recovery | `FR-CAP-001`, `FR-CAP-006`, `FR-STT-003` | Browser fault injection with offline, reload, and permission-loss cases. |
-| `NFR-REL-002` | Essential Foundation | P0 | REL — Bounded retries and timeouts | `FR-CAP-004` (extension workload), `FR-MED-004`, `FR-STT-003`, `FR-APR-003` | Fault injection with controllable provider responses. |
-| `NFR-REL-003` | Essential Foundation | P0 | REL — Graceful provider degradation | `FR-MED-003`, `FR-STT-003` | Outage simulation with independent provider failures. |
-| `NFR-DUR-001` | Original Assignment | P0 | DUR — Original media integrity | `FR-CAP-001`, `FR-CAP-002`, `FR-MED-001`, `FR-MED-004` | Media integrity and restart test. |
-| `NFR-DUR-002` | Original Assignment | P0 | DUR — Durable job and approval state | `FR-MED-003`, `FR-MED-004`, `FR-APR-001`, `FR-APR-002` | Process termination and restart tests. |
-| `NFR-DUR-003` | Proposed Product Quality | P1 | DUR — Backup and restore readiness | `FR-MED-001`, `FR-MED-003`, `FR-APR-002` | Isolated restore drill and evidence review. |
-| `NFR-SEC-001` | Essential Foundation | P0 | SEC — Authenticated sessions and identity | `FR-AUTH-002`, `FR-AUTH-003` | API and session security tests. |
-| `NFR-SEC-002` | Original Assignment | P0 | SEC — Workspace and resource isolation | `FR-WS-001`, `FR-ACL-001`, `FR-ACL-002`, `FR-RAG-003` | Multi-tenant negative and positive authorization tests. |
-| `NFR-SEC-003` | Essential Foundation | P0 | SEC — Privileged access and revalidation | `FR-ACL-002`, `FR-ACL-004` (extension workload), `FR-ACL-005`, `FR-APR-003` | Role, session, and approval change tests. |
-| `NFR-SEC-004` | Original Assignment | P0 | SEC — Media and credential protection | `FR-ACL-001`, `FR-ACL-006`, `FR-TRN-001` | Media access tests and output inspection. |
-| `NFR-SEC-005` | Essential Foundation | P0 | SEC — Webhook authenticity and scope | `FR-ACL-006`, `FR-CAP-004` | Integration security tests with provider fixtures. |
-| `NFR-SEC-006` | Essential Foundation | P0 | SEC — AI tool authorization and injection resistance | `FR-ACL-005`, `FR-RAG-003`, `FR-APR-003` | Adversarial fixtures and inspection of tool and provider calls. |
-| `NFR-PRIV-001` | Essential Foundation | P0 | PRIV — Consent enforcement | `FR-CAP-001`, `FR-CAP-003` (extension workload), `FR-CAP-004` (extension workload), `FR-CAP-006` | Policy-driven integration and UI tests. |
-| `NFR-PRIV-002` | Essential Foundation | P0 | PRIV — Voice profiles and private personal tasks | `FR-WS-001`, `FR-SPK-002` | Negative authorization and report fixture tests. |
-| `NFR-PRIV-003` | Essential Foundation | P0 | PRIV — External AI disclosure boundaries | `FR-ACL-006`, `FR-RAG-003` | Provider boundary tests with a recording mock. |
-| `NFR-PRIV-004` | Essential Foundation | P0 | PRIV — Retention and deletion enforcement | `FR-DOC-002` (extension workload), `FR-TRN-003`, `FR-AST-005` (extension workload) | Lifecycle tests and storage and index inspection. |
-| `NFR-PRIV-005` | Essential Foundation | P2 (Phase B) | PRIV — Shared voice audience privacy | — | Multi-participant test with simulated audience changes. |
-| `NFR-PRIV-006` | Essential Foundation | P0 | PRIV — Recap email disclosure boundaries | `FR-OUT-004`, `FR-APR-001`, `FR-APR-003` | Mock email sender inspection and policy fixture tests. |
-| `NFR-AIQ-001` | Original Assignment | P0 | AIQ — Representative evaluation set | `FR-STT-002`, `FR-SPK-001`, `FR-INT-001`, `FR-RAG-001`, `FR-AST-001` | Corpus and reproducibility review. |
-| `NFR-AIQ-002` | Original Assignment | P0 | AIQ — Speech and diarization measurement | `FR-STT-001`, `FR-STT-002`, `FR-SPK-001` | Run scoring over versioned reference fixtures. |
-| `NFR-AIQ-003` | Proposed Product Quality | P0 | AIQ — Speaker matching and unknown rejection | `FR-SPK-002` | Held-out matching benchmark and threshold sweep. |
-| `NFR-AIQ-004` | Original Assignment | P0 | AIQ — Global timestamp alignment | `FR-MED-002`, `FR-STT-002`, `FR-TRN-001` | Long recording alignment benchmark. |
-| `NFR-AIQ-005` | Original Assignment | P0 | AIQ — Extraction precision and recall | `FR-INT-001`, `FR-INT-002`, `FR-INT-003` (extension workload) | Human-labeled extraction benchmark. |
-| `NFR-AIQ-006` | Original Assignment | P0 | AIQ — Quote and semantic evidence verification | `FR-INT-001`, `FR-INT-002` | Verification workflow tests and human evidence audit. |
-| `NFR-AIQ-007` | Original Assignment | P0 | AIQ — Retrieval quality with and without reranking | `FR-RAG-001`, `FR-RAG-002`, `FR-RAG-003` | Repeatable retrieval benchmark. |
-| `NFR-AIQ-008` | Original Assignment | P0 | AIQ — Answer grounding, citations, and uncertainty | `FR-RAG-004`, `FR-AST-001`, `FR-AST-006` | Human rubric review plus citation navigation tests. |
-| `NFR-AIQ-009` | Original Assignment | Removed (DEC-016 closed) | AIQ — Voice latency evaluation | `FR-AST-001`, `FR-AST-002` | Instrumented audio loopback benchmark. |
-| `NFR-AIQ-010` | Essential Foundation | Removed | AIQ — Task report freshness | `FR-TSK-006`, `FR-AST-004`, `FR-REP-002`, `FR-ANA-002` (extension workload) | Task-provider fixtures with updates and outage cases. |
-| `NFR-AIQ-011` | Proposed Product Quality | P0 (measured) | AIQ — Summary audio fidelity | `FR-OUT-002`, `FR-INT-002` | Automated round-trip check and human-reviewed sample. |
-| `NFR-CONS-001` | Original Assignment | P0 | CONS — Idempotent media and transcript processing | `FR-MED-004`, `FR-STT-003` | Concurrency and restart tests. |
-| `NFR-CONS-002` | Essential Foundation | P0 | CONS — Revision and freshness consistency | `FR-SPK-003`, `FR-TRN-003` | Edit-to-search and output-file revision integration tests. |
-| `NFR-CONS-003` | Essential Foundation | P0 | CONS — Approval and external execution consistency | `FR-OUT-004`, `FR-APR-001`, `FR-APR-002`, `FR-APR-003` | Concurrent and crash-recovery tests with a recording integration stub. |
-| `NFR-OBS-001` | Essential Foundation | P0 | OBS — Operational logs, correlation, and job status | `FR-CAP-004` (extension workload), `FR-MED-003`, `FR-STT-003`, `FR-APR-002` | Log inspection and injected job failure test. |
-| `NFR-OBS-002` | Proposed Product Quality | P1 | OBS — Performance, provider usage, and AI workflow traces | `FR-MED-003`, `FR-AST-001`, `FR-APR-003` | Telemetry inspection under success and failure workloads. |
-| `NFR-MAINT-001` | Proposed Product Quality | P1 | MAINT — Modular integrations and replaceable providers | `FR-CAP-004` (extension workload), `FR-AST-001` | Architecture review and provider substitution test. |
-| `NFR-MAINT-002` | Proposed Product Quality | P1 | MAINT — Configuration, documentation, and code quality | — | Clean checkout and configuration review. |
-| `NFR-PORT-001` | Original Assignment | P0 | PORT — Reproducible Docker Compose environment | `FR-MED-003`, `FR-DOC-001`, `FR-AST-001` | Clean-host startup and demo walkthrough. |
-| `NFR-PORT-002` | Essential Foundation | P0 | PORT — Environment settings, migrations, and prerequisites | `FR-MED-003`, `FR-ACL-006`, `FR-APR-002` | Configuration, migration, and startup tests. |
-| `NFR-TEST-001` | Original Assignment | P0 | TEST — Automated tests without paid AI calls | `FR-MED-001`, `FR-MED-002`, `FR-SPK-002`, `FR-INT-002`, `FR-ACL-001`, `FR-STT-001`, `FR-MED-004` | Suite execution with blocked external calls and coverage review. |
-| `NFR-TEST-002` | Proposed Product Quality | P0 | TEST — Real-provider acceptance separation | `FR-MTG-001` (extension workload), `FR-CAP-003` (extension workload), `FR-CAP-004` (extension workload) | Provider acceptance walkthrough and test evidence review. |
-| `NFR-UX-001` | Essential Foundation | P0 | UX — Recording and failure feedback | `FR-CAP-001`, `FR-CAP-002`, `FR-CAP-006`, `FR-MED-003` | Browser scenario testing. |
-| `NFR-UX-002` | Proposed Product Quality | P0 | UX — Accessible and responsive workspace controls | `FR-TRN-001`, `FR-TRN-002`, `FR-AST-001`, `FR-AST-002` | Manual keyboard and responsive browser check with accessibility inspection. |
-| `NFR-INT-001` | Proposed Product Quality | P0 | INT — Capture integration boundaries | `FR-ACL-006`, `FR-MTG-001`, `FR-CAP-003`, `FR-CAP-004`, `FR-CAP-007` | Contract tests plus documented real integration checks. |
-| `NFR-INT-002` | Proposed Product Quality | P1 | INT — Task and AI provider boundaries | `FR-AST-001` | Contract and provider substitution tests. |
-| `NFR-COST-001` | Proposed Product Quality | P1 | COST — Bounded AI requests and usage | `FR-INT-002`, `FR-RAG-001`, `FR-AST-001` | Budget exhaustion and usage reconciliation tests. |
-| `NFR-COST-002` | Proposed Product Quality | P0 | COST — Controlled media resource usage | `FR-CAP-002`, `FR-MED-002`, `FR-MED-003`, `FR-MED-004` | Resource-constrained worker and cleanup tests. |
+| `NFR-PERF-001` | Taklif qilingan mahsulot sifati | P1 | PERF — Oddiy API kechikishi | `FR-MTG-004` | O'lchov asboblari bilan API yuklama testi. |
+| `NFR-PERF-002` | Taklif qilingan mahsulot sifati | P0 | PERF — Oqim (streaming) va ovozli javob tezligi | `FR-STT-001`, `FR-AST-001`, `FR-AST-002` | Vaqt belgili brauzer va audio loopback testlari. |
+| `NFR-PERF-003` | Asl topshiriq | P0 | PERF — Fondagi qayta ishlashda javob berish | `FR-CAP-002`, `FR-MED-003`, `FR-STT-002` | Kechiktirilgan provayder bilan API va brauzer integratsiya testi. |
+| `NFR-PERF-004` | Asl topshiriq | P0 | PERF — Chegaralangan yuklash va katta fayllarni qayta ishlash | `FR-CAP-002`, `FR-MED-001`, `FR-MED-002` | Uzun audio va video fayllar bilan o'lchov asboblari o'rnatilgan yuklash va worker benchmark'i. |
+| `NFR-PERF-005` | Taklif qilingan mahsulot sifati | P0 (o'lchanadi) | PERF — Natijalar tayyor bo'lish vaqti | `FR-CAP-004`, `FR-OUT-001`, `FR-OUT-002` | Bosqich vaqt belgilari bilan test fayllarini vaqtini o'lchab ishga tushirish. |
+| `NFR-SCALE-001` | Taklif qilingan mahsulot sifati | P1 | SCALE — E'lon qilingan bir vaqtdagi ish chegarasi | `FR-MTG-001`, `FR-CAP-001`, `FR-CAP-003`, `FR-MED-003` | Bosqichma-bosqich aralash yuklama benchmark'i. |
+| `NFR-SCALE-002` | Zarur poydevor | P0 | SCALE — Worker parallelligi va bosimni boshqarish (backpressure) | `FR-MED-002`, `FR-MED-003`, `FR-MED-004` | Cheklangan worker va kvotalar bilan to'yinish testi. |
+| `NFR-REL-001` | Asl topshiriq | P0 | REL — Sahifa yangilanishi va aloqa uzilishidan tiklanish | `FR-CAP-001`, `FR-CAP-006`, `FR-STT-003` | Brauzerda ataylab xato kiritish: oflayn, sahifa yangilash va ruxsat yo'qolishi holatlari. |
+| `NFR-REL-002` | Zarur poydevor | P0 | REL — Chegaralangan qayta urinishlar va timeout'lar | `FR-CAP-004` (kengaytma ish yuki), `FR-MED-004`, `FR-STT-003`, `FR-APR-003` | Boshqariladigan provayder javoblari bilan xato kiritish. |
+| `NFR-REL-003` | Zarur poydevor | P0 | REL — Provayder ishlamaganda yumshoq pasayish | `FR-MED-003`, `FR-STT-003` | Provayderlarning mustaqil ishlamay qolishini simulyatsiya qilish. |
+| `NFR-DUR-001` | Asl topshiriq | P0 | DUR — Asl media butunligi | `FR-CAP-001`, `FR-CAP-002`, `FR-MED-001`, `FR-MED-004` | Media butunligi va qayta ishga tushirish testi. |
+| `NFR-DUR-002` | Asl topshiriq | P0 | DUR — Saqlanadigan job va tasdiq holati | `FR-MED-003`, `FR-MED-004`, `FR-APR-001`, `FR-APR-002` | Jarayonni to'xtatish va qayta ishga tushirish testlari. |
+| `NFR-DUR-003` | Taklif qilingan mahsulot sifati | P1 | DUR — Zaxira nusxa va tiklashga tayyorlik | `FR-MED-001`, `FR-MED-003`, `FR-APR-002` | Alohida muhitda tiklash mashqi va dalillarni ko'rib chiqish. |
+| `NFR-SEC-001` | Zarur poydevor | P0 | SEC — Autentifikatsiyalangan sessiyalar va identifikator | `FR-AUTH-002`, `FR-AUTH-003` | API va sessiya xavfsizligi testlari. |
+| `NFR-SEC-002` | Asl topshiriq | P0 | SEC — Workspace va resurslarni ajratish | `FR-WS-001`, `FR-ACL-001`, `FR-ACL-002`, `FR-RAG-003` | Ko'p tenant'li salbiy va ijobiy ruxsat testlari. |
+| `NFR-SEC-003` | Zarur poydevor | P0 | SEC — Imtiyozli kirish va qayta tekshirish | `FR-ACL-002`, `FR-ACL-004` (kengaytma ish yuki), `FR-ACL-005`, `FR-APR-003` | Rol, sessiya va tasdiq o'zgarishi testlari. |
+| `NFR-SEC-004` | Asl topshiriq | P0 | SEC — Media va kalitlarni himoyalash | `FR-ACL-001`, `FR-ACL-006`, `FR-TRN-001` | Media kirish testlari va chiqishlarni tekshirish. |
+| `NFR-SEC-005` | Zarur poydevor | P0 | SEC — Webhook haqiqiyligi va doirasi | `FR-ACL-006`, `FR-CAP-004` | Provayder fixture'lari bilan integratsiya xavfsizligi testlari. |
+| `NFR-SEC-006` | Zarur poydevor | P0 | SEC — AI tool ruxsati va injection'ga chidamlilik | `FR-ACL-005`, `FR-RAG-003`, `FR-APR-003` | Hujumkor test fayllari va tool hamda provayder chaqiruvlarini tekshirish. |
+| `NFR-PRIV-001` | Zarur poydevor | P0 | PRIV — Rozilikni qo'llash | `FR-CAP-001`, `FR-CAP-003` (kengaytma ish yuki), `FR-CAP-004` (kengaytma ish yuki), `FR-CAP-006` | Siyosatga asoslangan integratsiya va UI testlari. |
+| `NFR-PRIV-002` | Zarur poydevor | P0 | PRIV — Ovoz profillari va maxfiy shaxsiy vazifalar | `FR-WS-001`, `FR-SPK-002` | Salbiy ruxsat va hisobot test fayllari. |
+| `NFR-PRIV-003` | Zarur poydevor | P0 | PRIV — Tashqi AI'ga oshkor qilish chegaralari | `FR-ACL-006`, `FR-RAG-003` | Yozib oluvchi mock bilan provayder chegarasi testlari. |
+| `NFR-PRIV-004` | Zarur poydevor | P0 | PRIV — Saqlash muddati va o'chirishni qo'llash | `FR-DOC-002` (kengaytma ish yuki), `FR-TRN-003`, `FR-AST-005` (kengaytma ish yuki) | Hayot sikli testlari va saqlash hamda indekslarni tekshirish. |
+| `NFR-PRIV-005` | Zarur poydevor | P2 (Phase B) | PRIV — Umumiy ovozli auditoriya maxfiyligi | — | Auditoriya o'zgarishi simulyatsiya qilingan ko'p ishtirokchili test. |
+| `NFR-PRIV-006` | Zarur poydevor | P0 | PRIV — Recap email oshkor qilish chegaralari | `FR-OUT-004`, `FR-APR-001`, `FR-APR-003` | Mock email yuboruvchini tekshirish va siyosat test fayllari. |
+| `NFR-AIQ-001` | Asl topshiriq | P0 | AIQ — Vakillik qiluvchi baholash to'plami | `FR-STT-002`, `FR-SPK-001`, `FR-INT-001`, `FR-RAG-001`, `FR-AST-001` | Korpus va qayta takrorlanuvchanlikni ko'rib chiqish. |
+| `NFR-AIQ-002` | Asl topshiriq | P0 | AIQ — Nutq va diarization'ni o'lchash | `FR-STT-001`, `FR-STT-002`, `FR-SPK-001` | Versiyalangan namunaviy fayllar ustida baholashni ishga tushirish. |
+| `NFR-AIQ-003` | Taklif qilingan mahsulot sifati | P0 | AIQ — Spikerni moslashtirish va noma'lumni rad etish | `FR-SPK-002` | Ajratilgan to'plamda moslashtirish benchmark'i va chegaralarni sinab chiqish. |
+| `NFR-AIQ-004` | Asl topshiriq | P0 | AIQ — Umumiy vaqt belgilarining mosligi | `FR-MED-002`, `FR-STT-002`, `FR-TRN-001` | Uzun yozuvda moslik benchmark'i. |
+| `NFR-AIQ-005` | Asl topshiriq | P0 | AIQ — Ajratib olish aniqligi (precision) va to'liqligi (recall) | `FR-INT-001`, `FR-INT-002`, `FR-INT-003` (kengaytma ish yuki) | Inson belgilagan ajratib olish benchmark'i. |
+| `NFR-AIQ-006` | Asl topshiriq | P0 | AIQ — Iqtibos va ma'no bo'yicha dalil tekshiruvi | `FR-INT-001`, `FR-INT-002` | Tekshiruv workflow testlari va dalillarni inson tomonidan audit qilish. |
+| `NFR-AIQ-007` | Asl topshiriq | P0 | AIQ — Reranking bilan va reranking'siz qidiruv sifati | `FR-RAG-001`, `FR-RAG-002`, `FR-RAG-003` | Takrorlanadigan qidiruv benchmark'i. |
+| `NFR-AIQ-008` | Asl topshiriq | P0 | AIQ — Javobni asoslash, havolalar va noaniqlik | `FR-RAG-004`, `FR-AST-001`, `FR-AST-006` | Inson tomonidan rubrika bo'yicha ko'rib chiqish va havolalar navigatsiyasi testlari. |
+| `NFR-AIQ-009` | Asl topshiriq | Olib tashlangan (DEC-016 yopilgan) | AIQ — Ovoz kechikishini baholash | `FR-AST-001`, `FR-AST-002` | O'lchov asboblari o'rnatilgan audio loopback benchmark'i. |
+| `NFR-AIQ-010` | Zarur poydevor | Olib tashlangan | AIQ — Vazifa hisobotining yangiligi | `FR-TSK-006`, `FR-AST-004`, `FR-REP-002`, `FR-ANA-002` (kengaytma ish yuki) | Yangilanish va ishlamay qolish holatlari bilan vazifa provayderi test fayllari. |
+| `NFR-AIQ-011` | Taklif qilingan mahsulot sifati | P0 (o'lchanadi) | AIQ — Xulosa audiosining aniqligi | `FR-OUT-002`, `FR-INT-002` | Avtomatik aylanma (round-trip) tekshiruv va inson ko'rib chiqqan namuna. |
+| `NFR-CONS-001` | Asl topshiriq | P0 | CONS — Idempotent media va transkript qayta ishlash | `FR-MED-004`, `FR-STT-003` | Parallellik va qayta ishga tushirish testlari. |
+| `NFR-CONS-002` | Zarur poydevor | P0 | CONS — Versiya va yangilik izchilligi | `FR-SPK-003`, `FR-TRN-003` | Tahrirdan qidiruvgacha va natija fayli versiyasi integratsiya testlari. |
+| `NFR-CONS-003` | Zarur poydevor | P0 | CONS — Tasdiq va tashqi bajarilish izchilligi | `FR-OUT-004`, `FR-APR-001`, `FR-APR-002`, `FR-APR-003` | Yozib oluvchi integratsiya stub'i bilan parallel va ishdan chiqqandan keyin tiklanish testlari. |
+| `NFR-OBS-001` | Zarur poydevor | P0 | OBS — Operatsion loglar, korrelyatsiya va job holati | `FR-CAP-004` (kengaytma ish yuki), `FR-MED-003`, `FR-STT-003`, `FR-APR-002` | Loglarni tekshirish va job'ga ataylab xato kiritish testi. |
+| `NFR-OBS-002` | Taklif qilingan mahsulot sifati | P1 | OBS — Tezlik, provayderdan foydalanish va AI workflow izlari | `FR-MED-003`, `FR-AST-001`, `FR-APR-003` | Muvaffaqiyatli va xatoli ish yuklarida telemetriyani tekshirish. |
+| `NFR-MAINT-001` | Taklif qilingan mahsulot sifati | P1 | MAINT — Modulli integratsiyalar va almashtiriladigan provayderlar | `FR-CAP-004` (kengaytma ish yuki), `FR-AST-001` | Arxitekturani ko'rib chiqish va provayderni almashtirish testi. |
+| `NFR-MAINT-002` | Taklif qilingan mahsulot sifati | P1 | MAINT — Konfiguratsiya, hujjatlar va kod sifati | — | Toza checkout va konfiguratsiyani ko'rib chiqish. |
+| `NFR-PORT-001` | Asl topshiriq | P0 | PORT — Qayta tiklanadigan Docker Compose muhiti | `FR-MED-003`, `FR-DOC-001`, `FR-AST-001` | Toza kompyuterda ishga tushirish va demo bo'ylab yurib chiqish. |
+| `NFR-PORT-002` | Zarur poydevor | P0 | PORT — Muhit sozlamalari, migratsiyalar va oldindan kerakli narsalar | `FR-MED-003`, `FR-ACL-006`, `FR-APR-002` | Konfiguratsiya, migratsiya va ishga tushirish testlari. |
+| `NFR-TEST-001` | Asl topshiriq | P0 | TEST — Pullik AI chaqiruvlarisiz avtomatik testlar | `FR-MED-001`, `FR-MED-002`, `FR-SPK-002`, `FR-INT-002`, `FR-ACL-001`, `FR-STT-001`, `FR-MED-004` | Tashqi chaqiruvlar bloklangan holda test to'plamini ishga tushirish va qamrovni ko'rib chiqish. |
+| `NFR-TEST-002` | Taklif qilingan mahsulot sifati | P0 | TEST — Haqiqiy provayder bilan qabul testlarini ajratish | `FR-MTG-001` (kengaytma ish yuki), `FR-CAP-003` (kengaytma ish yuki), `FR-CAP-004` (kengaytma ish yuki) | Provayder bilan qabul sinovi va test dalillarini ko'rib chiqish. |
+| `NFR-UX-001` | Zarur poydevor | P0 | UX — Yozish va xatolar haqida xabar | `FR-CAP-001`, `FR-CAP-002`, `FR-CAP-006`, `FR-MED-003` | Brauzerda ssenariy testlari. |
+| `NFR-UX-002` | Taklif qilingan mahsulot sifati | P0 | UX — Qulay va moslashuvchan boshqaruv elementlari | `FR-TRN-001`, `FR-TRN-002`, `FR-AST-001`, `FR-AST-002` | Qo'lda klaviatura va moslashuvchan brauzer tekshiruvi, accessibility inspeksiyasi bilan. |
+| `NFR-INT-001` | Taklif qilingan mahsulot sifati | P0 | INT — Yozib olish integratsiyalari chegaralari | `FR-ACL-006`, `FR-MTG-001`, `FR-CAP-003`, `FR-CAP-004`, `FR-CAP-007` | Shartnoma testlari va hujjatlashtirilgan haqiqiy integratsiya tekshiruvlari. |
+| `NFR-INT-002` | Taklif qilingan mahsulot sifati | P1 | INT — Vazifa va AI provayderlari chegaralari | `FR-AST-001` | Shartnoma va provayderni almashtirish testlari. |
+| `NFR-COST-001` | Taklif qilingan mahsulot sifati | P1 | COST — Chegaralangan AI so'rovlari va foydalanish | `FR-INT-002`, `FR-RAG-001`, `FR-AST-001` | Byudjet tugashi va foydalanishni solishtirish testlari. |
+| `NFR-COST-002` | Taklif qilingan mahsulot sifati | P0 | COST — Media resurslaridan nazoratli foydalanish | `FR-CAP-002`, `FR-MED-002`, `FR-MED-003`, `FR-MED-004` | Resursi cheklangan worker va tozalash testlari. |
 
-## 5. Three-Week Delivery Strategy
+## 5. Uch haftalik yetkazish strategiyasi
 
-The timeline is provisional and assumes one reference environment, reuse of existing components, test credentials where available, and prompt review of research and architecture. The schedule begins with Technical Research and architecture approval. Application implementation starts only after the requirements and design are approved. If approval or access takes longer, replan the schedule and protect mandatory delivery.
+Vaqt jadvali vaqtinchalik va quyidagilarni nazarda tutadi: bitta namunaviy muhit, mavjud komponentlardan qayta foydalanish, imkon bo'lsa test kalitlari va tadqiqot hamda arxitekturani tezda ko'rib chiqish. Jadval texnik tadqiqot va arxitektura tasdig'i bilan boshlanadi. Ilova kodini yozish faqat talablar va dizayn tasdiqlangandan keyin boshlanadi. Tasdiq yoki kirish kechiksa, jadval qayta rejalashtiriladi va majburiy yetkazish himoya qilinadi.
 
-| Week | Vertical slices and dependencies | Milestone and review |
+| Hafta | Vertikal bo'laklar va bog'liqliklar | Bosqich natijasi va ko'rib chiqish |
 | --- | --- | --- |
-| **1 · Architecture, foundation, and Attendee proof of concept** | Finish the design pack (sequence, ER, LangGraph). Run Attendee locally and validate bot join, admission, states, webhooks, and recording import on the target platforms (DEC-006). Compare speech and TTS options on small consented or synthetic samples. After approval, deliver a slice from authenticated upload through asynchronous processing to a transcript and a cited finding. | Approved architecture pack, an Attendee validation report, and a reproducible upload-to-evidence walkthrough. |
-| **2 · Phase A core flow** | Bot capture to import. Aligned multi-hour processing, diarization, platform participant labels, and enrollment. Synchronized playback and edits. LangGraph verification and durable approval. JSON transcript, MP3 summary audio, in-platform delivery, and approved recap email through a mock sender. Browser microphone recording and recovery. Document ingestion with hybrid retrieval and cited text Q&A. | End-to-end Phase A flow demonstrated with controlled fixtures and one real Attendee meeting, including restart and permission scenarios. |
-| **3 · Completion, evaluation, and defense** | Close P0 gaps first. Run the labeled evaluation, failure and isolation tests, the Compose startup check, and the documentation walkthrough. Rehearse the demo and the technical defense. | P0 acceptance evidence, reviewed evaluation report, reproducible setup, and a practiced technical defense. |
+| **1 · Arxitektura, poydevor va Attendee proof of concept** | Dizayn to'plamini tugatish (sequence, ER, LangGraph). Attendee'ni lokal ishga tushirib, maqsadli platformalarda bot qo'shilishi, kiritish, holatlar, webhook'lar va yozuv importini tekshirish (DEC-006). Kichik rozilik olingan yoki sintetik namunalarda nutq va TTS variantlarini solishtirish. Tasdiqdan keyin tizimga kirilgan yuklashdan asinxron qayta ishlash orqali transkript va manbali topilmagacha bo'lgan bo'lakni yetkazish. | Tasdiqlangan arxitektura to'plami, Attendee tekshiruv hisoboti va qayta takrorlanadigan "yuklashdan dalilgacha" namoyishi. |
+| **2 · Phase A asosiy oqimi** | Bot orqali yozishdan importgacha. Moslashtirilgan ko'p soatlik qayta ishlash, diarization, platformadagi ishtirokchi nomlari va ro'yxatdan o'tkazish. Sinxron ijro va tahrirlar. LangGraph tekshiruvi va saqlanadigan tasdiq. JSON transkript, MP3 xulosa audiosi, platforma ichida yetkazish va mock yuboruvchi orqali tasdiqlangan recap email. Brauzer mikrofonidan yozish va tiklanish. Gibrid qidiruv va manbali matnli Q&A bilan hujjatlarni qabul qilish. | Nazorat qilinadigan test fayllari va bitta haqiqiy Attendee uchrashuvi bilan ko'rsatilgan boshidan oxirigacha Phase A oqimi, qayta ishga tushirish va ruxsat ssenariylari bilan. |
+| **3 · Yakunlash, baholash va himoya** | Avval P0 bo'shliqlarini yopish. Belgilangan baholashni, xato va ajratish testlarini, Compose ishga tushirish tekshiruvini va hujjatlar bo'ylab yurib chiqishni bajarish. Demo va texnik himoyani mashq qilish. | P0 qabul dalillari, ko'rib chiqilgan baholash hisoboti, qayta takrorlanadigan sozlash va mashq qilingan texnik himoya. |
 
-Reduce scope in this order when constrained:
-1. Defer P3 experiments.
-2. Narrow P1 supporting extensions.
-3. Keep the P0 core flow and the mandatory baseline.
+Cheklov bo'lsa, doirani shu tartibda qisqartirish:
+1. P3 tajribalarini keyinga qoldirish.
+2. P1 yordamchi kengaytmalarini toraytirish.
+3. P0 asosiy oqimi va majburiy asosni saqlab qolish.
 
-If Attendee validation fails on a platform, record the limitation and demonstrate the same pipeline with upload and live microphone capture, then evaluate Recall.ai or Vexa behind the same adapter port. If a P0 dependency cannot be met, report the gap and obtain a revised plan from the developer.
+Agar Attendee tekshiruvi biror platformada muvaffaqiyatsiz bo'lsa, cheklov yoziladi va o'sha pipeline yuklash va jonli mikrofon bilan ko'rsatiladi, keyin xuddi shu adapter port ortida Recall.ai yoki Vexa baholanadi. Agar P0 bog'liqligini bajarib bo'lmasa, bo'shliq haqida xabar beriladi va dasturchidan qayta ko'rib chiqilgan reja olinadi.
 
-Use local fixtures and provider mocks for repeatable tests: a mock meeting bot provider, mock AI providers, and a mock email sender. Real-provider acceptance runs stay separate (`NFR-TEST-002`).
+Takrorlanadigan testlar uchun lokal test fayllari va provayder mock'lari ishlatiladi: mock meeting bot provayderi, mock AI provayderlari va mock email yuboruvchi. Haqiqiy provayder bilan qabul sinovlari alohida qoladi (`NFR-TEST-002`).
 
-## 6. Definition of Done
+## 6. Tayyorlik ta'rifi (Definition of Done)
 
-| Area | Completion evidence |
+| Soha | Tugallanganlik dalili |
 | --- | --- |
-| Individual requirement | Traceability row and approved acceptance criteria are exercised, with a recorded result on the intended environment. Negative and recovery paths are checked where applicable. |
-| Functional module | In-scope requirements pass as part of at least one end-to-end flow, with applicable authorization boundaries, failure cases, and NFRs verified. |
-| Mandatory assignment | All P0 baseline behavior and essential prerequisites are accepted. Approved deviations (DEC-016) are recorded with the mentor's written approval. Editable C4 context, container, component, and code views in Mermaid, sequences, ER and LangGraph diagrams and trade-off rationale are reviewed. Delivery includes meaningful Git history, the named FastAPI backend deliverable, Compose stack, automated tests, evaluation corpus and report, README, and a core-flow demo. |
-| Third-party integration | Mocked tests exercise the contract, error, and retry behavior without paid calls. Separately, actual-provider acceptance verifies claimed capabilities, permissions, and representative failures in an authorized test environment. Document provider limitations and deferred capabilities explicitly. |
-| AI evaluation | Run the versioned multi-speaker corpus and reference questions. Report WER, DER, speaker matching and unknown rejection where applicable, alignment, extraction precision and recall, evidence pass and audit measures, retrieval with and without reranking, grounding and citations, and uncertainty. Report summary audio fidelity and output readiness time. Voice latency follows DEC-016. Publish actual results and denominators separately from proposed targets. |
-| Security and permissions | Demonstrate isolation, scoped roles and resource access, secure media, revoked access, authorized retrieval and tool calls, human approval, and zero leakage or duplicate emails in the defined suites. |
-| Deployment | A clean supported environment starts the documented services through Docker Compose with environment-based configuration and applicable migrations. Test prerequisites and the baseline path from the README. |
-| Documentation and demo | Another reviewer can reproduce the demo, see sources for claims, and distinguish measured outcomes, mocks, actual provider runs, known limits, and deferred scope. Rehearse the technical defense against the architecture pack. |
+| Alohida talab | Kuzatuvchanlik qatori va tasdiqlangan qabul mezonlari sinab ko'rilgan, mo'ljallangan muhitdagi natija yozilgan. Tegishli joylarda salbiy va tiklanish yo'llari tekshirilgan. |
+| Funksional modul | Doiradagi talablar kamida bitta boshidan oxirigacha oqim tarkibida o'tadi, tegishli ruxsat chegaralari, xato holatlari va NFR'lar tekshirilgan. |
+| Majburiy topshiriq | Barcha P0 asosiy xatti-harakat va zarur old shartlar qabul qilingan. Tasdiqlangan og'ishlar (DEC-016) mentorning yozma roziligi bilan yozilgan. Mermaid'dagi tahrirlanadigan C4 context, container, component va code ko'rinishlari, sequence, ER va LangGraph diagrammalari va trade-off asoslash ko'rib chiqilgan. Yetkazish: mazmunli Git tarixi, nomlangan FastAPI backend, Compose stack, avtomatik testlar, baholash korpusi va hisoboti, README va asosiy oqim demosi. |
+| Uchinchi tomon integratsiyasi | Mock testlar pullik chaqiruvlarsiz shartnoma, xato va qayta urinish xatti-harakatini sinaydi. Alohida, haqiqiy provayder bilan qabul ruxsat berilgan test muhitida da'vo qilingan imkoniyatlar, ruxsatlar va namunaviy xatolarni tekshiradi. Provayder cheklovlari va keyinga qoldirilgan imkoniyatlar aniq hujjatlashtiriladi. |
+| AI baholash | Versiyalangan ko'p spikerli korpus va namunaviy savollar ishga tushiriladi. Hisobot: WER, DER, tegishli bo'lsa spikerni moslashtirish va noma'lumni rad etish, moslashtirish, ajratib olish precision va recall, dalil tekshiruvi va audit o'lchovlari, reranking bilan va reranking'siz qidiruv, asoslash va havolalar hamda noaniqlik. Xulosa audiosi aniqligi va natijalar tayyor bo'lish vaqti hisobot qilinadi. Ovoz kechikishi DEC-016 ga bog'liq. Haqiqiy natijalar va maxrajlar taklif qilingan maqsadlardan alohida e'lon qilinadi. |
+| Xavfsizlik va ruxsatlar | Ajratish, cheklangan rollar va resurslarga kirish, xavfsiz media, bekor qilingan kirish, ruxsat bilan qidiruv va tool chaqiruvlari, inson tasdig'i hamda belgilangan test to'plamlarida nol sizib chiqish yoki takroriy email ko'rsatiladi. |
+| Joylashtirish | Toza qo'llab-quvvatlanadigan muhit muhitga asoslangan konfiguratsiya va tegishli migratsiyalar bilan Docker Compose orqali hujjatlashtirilgan xizmatlarni ishga tushiradi. Test old shartlari va README'dagi asosiy yo'l tekshiriladi. |
+| Hujjatlar va demo | Boshqa tekshiruvchi demoni takrorlay oladi, da'volar manbalarini ko'radi va o'lchangan natijalar, mock'lar, haqiqiy provayder ishga tushirishlari, ma'lum cheklovlar va keyinga qoldirilgan doirani ajrata oladi. Texnik himoya arxitektura to'plamiga qarab mashq qilinadi. |
 
-## 7. Risks and Mitigations
+## 7. Xavflar va ularni kamaytirish
 
-| Risk | Mitigation and fallback |
+| Xavf | Kamaytirish va zaxira yo'l |
 | --- | --- |
-| Three-week duration or delayed approvals | Timebox proofs of concept and review early. Prioritize the first AI slice and P0 checks. Defer P3, then P2 and unfinished P1 slices, with explicit reporting. |
-| API cost or provider availability | Record usage and compare provider and local options within the available hardware. Use mocks for regression, bounded requests, and a limited authorized acceptance run. Confirm any spending before use. |
-| Hardware and long-recording load | Benchmark on the reference environment. Limit worker concurrency and process bounded segments, preserve originals, and test retries and timestamp reconstruction using the proposed long fixture. Defer higher-capacity targets pending evidence. |
-| Speech and speaker quality | Test representative accents, noise, and overlaps with reviewed annotations. Preserve unknown labels, editable attribution, and uncertainty. Avoid presenting a provisional matching threshold as approved. |
-| Real-time voice latency | Deferred with live voice Q&A (DEC-016). Live microphone partial transcripts (QT-02) are still measured. |
-| Scope deviation from the original assignment | Removing live voice Q&A from the current scope deviates from original-task §2.4, §6, and §8.6. Explain it in the defense: the TTS part remains (`FR-AST-007`), and voice input can be added later. |
-| Email delivery | Use a mock sender for tests. Decide the provider, sender domain, recipient policy, and attachment policy (DEC-014) before real sending. |
-| Summary audio quality | Measure TTS intelligibility in the supported languages (`NFR-AIQ-011`). Uzbek quality is unverified (DEC-015). Keep the text summary as the primary output. |
-| Integration complexity | Probe permissions, lifecycle signals, track support, and reconciliation with small fixtures and provider exercises. Use thin adapters. |
-| Self-hosted meeting bot operation | Attendee's development mode kills bots on restart and can mix audio between bots in one worker, production needs Kubernetes, Zoom needs an approved app for external meetings, and its Elastic License 2.0 needs legal review. Run one bot per worker, validate per platform, and keep Recall.ai or Vexa available behind the same adapter port. Attendee is now a P0 dependency, so validate it in week 1 and keep upload and live microphone as demo fallbacks. |
-| Cross-service authorization | Test workspace and resource scope before retrieval, model disclosure, dispatch, and media delivery. Recheck after revocation and audience changes. An extension stays deferred if exposed data cannot be bounded. |
-| Consent and privacy | Exercise policy scenarios with consented or synthetic inputs, restrict voice profiles and provider payloads, and confirm recording and retention policy before processing real participant data. |
-| Technical defense | Rehearse a timed walkthrough with the diagram pack, traceability and measured results. Prepare a reproducible controlled fallback with clear labels for mock and provider-dependent stages. |
+| Uch haftalik muddat yoki kechikkan tasdiqlar | Proof of concept'larga vaqt chegarasi qo'yish va erta ko'rib chiqish. Birinchi AI bo'lagi va P0 tekshiruvlariga ustuvorlik berish. P3'ni, keyin P2 va tugallanmagan P1 bo'laklarini aniq xabar berib keyinga qoldirish. |
+| API narxi yoki provayder mavjudligi | Foydalanishni yozish va mavjud apparat doirasida provayder va lokal variantlarni solishtirish. Regressiya uchun mock'lar, chegaralangan so'rovlar va cheklangan ruxsat berilgan qabul sinovidan foydalanish. Har qanday xarajatni ishlatishdan oldin tasdiqlash. |
+| Apparat va uzun yozuv yuklamasi | Namunaviy muhitda benchmark qilish. Worker parallelligini cheklash va chegaralangan segmentlarni qayta ishlash, asl nusxalarni saqlash, taklif qilingan uzun test fayli bilan qayta urinishlar va vaqt belgilarini tiklashni sinash. Yuqoriroq sig'im maqsadlarini dalil bo'lguncha keyinga qoldirish. |
+| Nutq va spiker sifati | Turli talaffuz, shovqin va ustma-ust nutqni ko'rib chiqilgan belgilashlar bilan sinash. Noma'lum nomlar, tahrirlanadigan kimga tegishlilik va noaniqlikni saqlash. Vaqtinchalik moslashtirish chegarasini tasdiqlangan deb ko'rsatmaslik. |
+| Real vaqtdagi ovoz kechikishi | Jonli ovozli Q&A bilan birga keyinga qoldirilgan (DEC-016). Jonli mikrofon qisman transkriptlari (QT-02) baribir o'lchanadi. |
+| Asl topshiriqdan doira bo'yicha og'ish | Jonli ovozli Q&A'ni hozirgi doiradan olib tashlash original-task §2.4, §6 va §8.6 dan og'ish. Himoyada tushuntiriladi: TTS qismi qoladi (`FR-AST-007`), ovozli kirish keyinroq qo'shilishi mumkin. |
+| Email yetkazish | Testlar uchun mock yuboruvchi. Haqiqiy yuborishdan oldin provayder, yuboruvchi domeni, qabul qiluvchilar siyosati va fayl biriktirish siyosatini (DEC-014) hal qilish. |
+| Xulosa audiosi sifati | Qo'llab-quvvatlanadigan tillarda TTS tushunarliligini o'lchash (`NFR-AIQ-011`). O'zbek tili sifati tekshirilmagan (DEC-015). Matnli xulosani asosiy natija sifatida saqlash. |
+| Integratsiya murakkabligi | Ruxsatlar, hayot sikli signallari, treklarni qo'llab-quvvatlash va solishtirishni kichik test fayllari va provayder sinovlari bilan tekshirish. Yupqa adapterlardan foydalanish. |
+| O'zimiz joylashtirgan meeting botni ishlatish | Attendee'ning development rejimi qayta ishga tushganda botlarni o'chiradi va bitta worker'dagi botlar orasida audioni aralashtirishi mumkin; production uchun Kubernetes kerak; Zoom tashqi uchrashuvlar uchun tasdiqlangan ilova talab qiladi; Elastic License 2.0 huquqiy ko'rib chiqishni talab qiladi. Har worker'da bitta bot ishlatish, har bir platformada tekshirish va xuddi shu adapter port ortida Recall.ai yoki Vexa'ni tayyor saqlash. Attendee endi P0 bog'liqligi, shuning uchun uni 1-haftada tekshirish va yuklash hamda jonli mikrofonni demo uchun zaxira sifatida saqlash. |
+| Xizmatlararo ruxsat | Qidiruv, modelga oshkor qilish, yuborish va media yetkazishdan oldin workspace va resurs doirasini sinash. Ruxsat bekor qilingandan va auditoriya o'zgargandan keyin qayta tekshirish. Oshkor bo'ladigan ma'lumotni chegaralab bo'lmasa, kengaytma keyinga qoldirilgan holda qoladi. |
+| Rozilik va maxfiylik | Siyosat ssenariylarini rozilik olingan yoki sintetik ma'lumotlar bilan sinash, ovoz profillari va provayder so'rovlarini cheklash, haqiqiy ishtirokchi ma'lumotlarini qayta ishlashdan oldin yozib olish va saqlash siyosatini tasdiqlash. |
+| Texnik himoya | Diagrammalar to'plami, kuzatuvchanlik va o'lchangan natijalar bilan vaqtli namoyishni mashq qilish. Mock va provayderga bog'liq bosqichlar aniq belgilangan, qayta takrorlanadigan nazoratli zaxira variantini tayyorlash. |
 
-## 8. Final Demonstration Plan
+## 8. Yakuniy namoyish rejasi
 
-| Scenario | Priority | Demonstration evidence |
+| Ssenariy | Ustuvorlik | Namoyish dalili |
 | --- | --- | --- |
-| Browser meeting capture and uploaded media | P0 | Show microphone permission, partial transcript, reconnect or documented capture gap, and asynchronous audio/video upload. Show the long recording job result and its measured alignment. |
-| Transcription, speaker identification, and playback | P0 | Use an opted-in sample and an unknown speaker. Show editable speaker labels and transcript, waveform playback, and a click-to-timestamp check. |
-| External meeting via Attendee | P0 | Send the bot to a test meeting on a validated platform, show disclosure, the admission and recording states, signed webhook handling, and import into the pipeline. |
-| Verified outcomes and outputs | P0 | Compare supported and unsupported genuine quotes. Show the summary, decisions, and action items with evidence. Download the JSON transcript and play the MP3 summary audio. |
-| Approved recap email | P0 | Propose a recap, show the durable pending state across a restart, approve the exact content and recipients, and show exactly one email in the mock sender. |
-| Standalone cited text Q&A | P0 | Ask a cross-meeting and document question in text. Open the citation and show an uncertainty response where evidence is insufficient. |
-| Permission enforcement | P0 | Contrast permitted and denied users, and show revoked access and a blocked email. |
-| Live voice Q&A | Removed from current scope | Not part of the demo. Answers can be played aloud instead (`FR-AST-007`). |
-| Native LiveKit meeting | P2 (Phase B) | Not part of the Phase A demo. |
-| Evaluation results | P0 | Present actual corpus size, measured scores and latencies, security and retry test outcomes, and known limitations. Compare with proposed targets as applicable. |
+| Brauzerda uchrashuvni yozish va yuklangan media | P0 | Mikrofon ruxsati, qisman transkript, qayta ulanish yoki hujjatlashtirilgan yozuv bo'shlig'i va asinxron audio/video yuklashni ko'rsatish. Uzun yozuv job natijasi va uning o'lchangan mosligini ko'rsatish. |
+| Transkripsiya, spikerni aniqlash va ijro | P0 | Rozilik bergan namuna va noma'lum spikerdan foydalanish. Tahrirlanadigan spiker nomlari va transkript, waveform ijrosi va "bosib vaqtga o'tish" tekshiruvini ko'rsatish. |
+| Attendee orqali tashqi uchrashuv | P0 | Tekshirilgan platformadagi test uchrashuviga bot yuborish, oshkor qilish, kiritish va yozish holatlari, imzolangan webhook bilan ishlash va pipeline'ga importni ko'rsatish. |
+| Tekshirilgan natijalar va fayllar | P0 | Qo'llab-quvvatlaydigan va qo'llab-quvvatlamaydigan haqiqiy iqtiboslarni solishtirish. Dalillari bilan xulosa, qarorlar va vazifalarni ko'rsatish. JSON transkriptni yuklab olish va MP3 xulosa audiosini ijro qilish. |
+| Tasdiqlangan recap email | P0 | Recap taklif qilish, qayta ishga tushirishdan keyin ham saqlangan kutish holatini ko'rsatish, aniq mazmun va qabul qiluvchilarni tasdiqlash va mock yuboruvchida aynan bitta emailni ko'rsatish. |
+| Mustaqil manbali matnli Q&A | P0 | Uchrashuvlararo va hujjat bo'yicha matnli savol berish. Havolani ochish va dalil yetarli bo'lmagan joyda noaniqlik javobini ko'rsatish. |
+| Ruxsatlarni qo'llash | P0 | Ruxsati bor va rad etilgan foydalanuvchilarni solishtirish, bekor qilingan kirish va bloklangan emailni ko'rsatish. |
+| Jonli ovozli Q&A | Hozirgi doiradan olib tashlangan | Demoga kirmaydi. O'rniga javoblarni ovozda tinglash mumkin (`FR-AST-007`). |
+| LiveKit orqali o'zimizning uchrashuv | P2 (Phase B) | Phase A demosiga kirmaydi. |
+| Baholash natijalari | P0 | Haqiqiy korpus hajmi, o'lchangan ballar va kechikishlar, xavfsizlik va qayta urinish testlari natijalari va ma'lum cheklovlarni taqdim etish. Tegishli bo'lsa taklif qilingan maqsadlar bilan solishtirish. |
 
-Include an extension in the delivery demo only after implementation and validation. If a live dependency is unavailable during the demo, identify the substituted artifact or recording and link its prior validation evidence.
+Kengaytmani yetkazish demosiga faqat u implementatsiya qilinib, tekshirilgandan keyin kiritish. Demo paytida jonli bog'liqlik ishlamasa, o'rniga qo'yilgan material yoki yozuvni aniq ko'rsatish va uning oldingi tekshiruv dalillariga havola berish.
 
-## 9. Open Decision Register
+## 9. Ochiq qarorlar reyestri
 
-The future task names are proposed planning labels. Blocking status applies to the affected slice when it is scheduled. P0 research can proceed while extension decisions are open.
+Kelajakdagi vazifa nomlari — taklif qilingan rejalashtirish yorliqlari. Bloklash holati tegishli bo'lak rejalashtirilganda unga qo'llanadi. Kengaytma qarorlari ochiq turganda ham P0 tadqiqoti davom etishi mumkin.
 
-| Decision ID | Description | Affected requirements | Responsible future task | Blocks | Expected resolution milestone |
+| Qaror ID | Tavsif | Ta'sirlangan talablar | Mas'ul kelajakdagi vazifa | Nimani bloklaydi | Kutilgan hal qilish bosqichi |
 | --- | --- | --- | --- | --- | --- |
-| DEC-001 | **Updated 2026-11-27 (ADR-0007).** Phase A first, Phase B (LiveKit) decided after Phase A review. Confirm the three-week schedule and P1 supporting extensions. | FR-CAP-004, FR-MTG-001, FR-OUT-004 | Scope review | Phase B planning | After Phase A review |
-| DEC-002 | Confirm interpretation of named FastAPI and LangGraph deliverables where the assignment also lists alternatives. Review C4 scope, module and integration boundaries, persistence, data model, and API choices. | FR-INT-002, FR-APR-002, NFR-PORT-001, NFR-PORT-002 | Architecture options and design pack | Application implementation | Architecture sign-off |
-| DEC-003 | Resolve account verification and recovery, session and invitation expiry, ownership multiplicity and transfer or recovery, and workspace deletion. (Admin delegation removed 2026-11-28, ADR-0010.) | FR-AUTH-001, FR-AUTH-003, FR-WS-003, FR-WS-004 | Identity and workspace design | Applicable implementation and session tests | Architecture sign-off |
-| DEC-004 | **Narrowed 2026-11-28 (ADR-0010).** Project scope is removed and guests are Phase B. Remaining: membership revocation propagation to jobs, approvals, and cached results. | FR-ACL-003, FR-ACL-004, FR-ACL-005, NFR-SEC-003 | Authorization and integration design | Applicable implementation and security evaluation | Access model review before protected slices |
-| DEC-005 | Approve recording and enrollment notice, consent evidence, withdrawal and late-join behavior, retention and deletion of originals and derivatives, provider copies, profile matching scope, and external AI processing boundaries. | FR-CAP-006, FR-SPK-002, NFR-PRIV-001, NFR-PRIV-003, NFR-PRIV-004 | Privacy policy and data lifecycle design | Real-participant processing and policy evaluation | Before real participant capture or disclosure |
-| DEC-006 | **P0 blocker since 2026-11-27. Scheduled (2026-11-28): run the Attendee proof of concept after the sequence, ER, and LangGraph diagrams are finished.** Validate browser and viewport support, Attendee bot states, admission, webhook verification, deduplication, storage, and per-bot resources on each platform (Attendee selected as primary in ADR-0006), supported recovery, upload constraints, provider capabilities, and test credentials. External voice requires separate approval. | FR-CAP-001, FR-CAP-003, FR-CAP-004, FR-CAP-005, NFR-TEST-002 | Capture provider feasibility | Applicable implementation and provider acceptance | Week 1 proof of concept before integration work |
-| DEC-007 | **Removed 2026-11-27 (ADR-0007)** with the Tasks module and analytics. Original text: Select task integration after reviewing provider identity mapping, project organization, views, statuses, time zones, deadlines and overdue rules, data freshness, and outage semantics. Define meeting duration and overlapping participation measures. | FR-TSK-004, FR-TSK-005, FR-TSK-006, FR-ANA-001, FR-ANA-002 | Task integration and analytics research | Extension implementation and evaluation | Before the task reporting and dashboard slices |
-| DEC-008 | **Partly resolved (2026-11-28): only a workspace Owner approves recap emails, in every workspace.** Remaining: other sensitive actions, reviewer authority, expiry, correction and separation-of-duties rules, and reconciliation for uncertain provider outcomes. | FR-APR-001, FR-APR-003, NFR-CONS-003 | Approval workflow design | Implementation and execution acceptance | Approval design sign-off |
-| DEC-009 | Define evidence revision behavior, index invalidation, citation persistence, conversation and report treatment after access loss, listener identification, private follow-up, and voice recovery. | FR-TRN-003, FR-DOC-002, FR-RAG-004, FR-AST-005, FR-REP-003 | Knowledge lifecycle and audience design | Applicable implementation and permission evaluation | Before revision, history, and shared speech slices |
-| DEC-010 | Compare STT, diarization, embeddings, reranking, models, and TTS. Set supported languages, matching thresholds, quality and uncertainty rubrics, WER and DER conventions, degradation rules, corpus size, and benchmark acceptance thresholds. | FR-STT-002, FR-SPK-002, FR-RAG-001, FR-AST-001, NFR-AIQ-001, NFR-AIQ-003, NFR-PERF-002 | AI and speech research and evaluation design | Provider selection and quantitative evaluation | Reference protocol before scoring and targets after benchmarking |
-| DEC-011 | Establish hardware and load envelope, availability, queue and worker limits, timeout and retry policy, upload limits, latency and alignment targets, telemetry granularity, and any approved spend or token budget. | FR-MED-002, FR-MED-004, NFR-SCALE-001, NFR-SCALE-002, NFR-COST-001, NFR-COST-002 | Performance, reliability, and cost benchmarking | Capacity claims and evaluation; safe defaults needed for processing | Reference environment before pipeline benchmarks and review before delivery |
-| DEC-012 | Set backup scope and rotation, integrity-check cadence, restore ownership, RPO, RTO, and deletion treatment for backup copies. | NFR-DUR-001, NFR-DUR-003, NFR-PRIV-004 | Storage durability and recovery design | Restore evaluation and applicable deployment decisions | Before backup acceptance |
-| DEC-013 | Confirm the real-provider acceptance environment, test-data permissions, credentials, demonstration scope, and support for the required local stack. Includes the Attendee Elastic License 2.0 review. **License part resolved for this project's scope (2026-11-28):** OnMeeting is a non-commercial learning and portfolio project, and Attendee runs self-hosted and unmodified for our own use. ELv2's three limitations (no hosted or managed service for third parties, no license-key circumvention, keep notices) are not triggered. Re-review is needed before any commercial or public hosted offering. Not legal advice. | NFR-PORT-001, NFR-TEST-001, NFR-TEST-002 | Integration verification and deployment planning | Provider acceptance and release evaluation | Before real-provider runs, with setup reviewed by release |
-| DEC-014 | **Provider decided (2026-11-28): SMTP.** Server, sender address, and credentials live in environment configuration; tests use a mock SMTP sender. Remaining: sender domain, recipient policy (internal and external) and the attachment policy for recap emails. | FR-OUT-004, NFR-PRIV-006 | Output delivery design (ADR-0009) | Real email sending | Before any real recap is sent |
-| DEC-015 | **Provider decided (2026-11-28): the company's own self-hosted AI server, reached through an internal endpoint with an issued API key.** Data stays inside company infrastructure. The endpoint URL and key live only in environment configuration and are never committed. **Required languages (2026-11-28): Uzbek, Russian, and English.** The company server supports all three (confirmed by the developer, 2026-11-28). Remaining: choose the voice, measure quality per language (`NFR-AIQ-011`), and set the maximum summary length. | FR-OUT-002, NFR-AIQ-011 | Speech provider evaluation (ADR-0008) | Summary audio acceptance | After TTS benchmarking |
-| DEC-016 | **Closed (2026-11-28): live voice Q&A removed from the current scope by the developer.** Earlier note: postponed, with mentor approval to be sought later. `FR-AST-007` (read answers aloud) restores the TTS part of §2.4. Original text: Obtain written mentor approval for deferring live voice Q&A (deviation from original-task §2.4, §6, §8.6). If not approved, reschedule it as P0. | FR-AST-001, FR-AST-002, NFR-AIQ-009, NFR-PERF-002 | Scope review with mentor | Final deliverable acceptance | Before the Phase A demo plan is frozen |
+| DEC-001 | **2026-11-27 da yangilangan (ADR-0007).** Avval Phase A, Phase B (LiveKit) Phase A ko'rib chiqilgandan keyin hal qilinadi. Uch haftalik jadval va P1 yordamchi kengaytmalarini tasdiqlash. | FR-CAP-004, FR-MTG-001, FR-OUT-004 | Doirani ko'rib chiqish | Phase B rejalashtirish | Phase A ko'rib chiqilgandan keyin |
+| DEC-002 | Topshiriq muqobillarni ham sanagan joylarda nomlangan FastAPI va LangGraph topshiriladiganlarini qanday tushunishni tasdiqlash. C4 doirasi, modul va integratsiya chegaralari, saqlash, ma'lumotlar modeli va API tanlovlarini ko'rib chiqish. | FR-INT-002, FR-APR-002, NFR-PORT-001, NFR-PORT-002 | Arxitektura variantlari va dizayn to'plami | Ilova implementatsiyasi | Arxitektura tasdig'i |
+| DEC-003 | Akkauntni tasdiqlash va tiklash, sessiya va taklifnoma muddati, egalar soni va egalikni o'tkazish yoki tiklash hamda workspace'ni o'chirishni hal qilish. (Admin vakolati 2026-11-28 da olib tashlangan, ADR-0010.) | FR-AUTH-001, FR-AUTH-003, FR-WS-003, FR-WS-004 | Identifikatsiya va workspace dizayni | Tegishli implementatsiya va sessiya testlari | Arxitektura tasdig'i |
+| DEC-004 | **2026-11-28 da toraytirilgan (ADR-0010).** Loyiha doirasi olib tashlangan, mehmonlar Phase B'da. Qolgani: a'zolik bekor qilinishining job'lar, tasdiqlar va keshlangan natijalarga tarqalishi. | FR-ACL-003, FR-ACL-004, FR-ACL-005, NFR-SEC-003 | Ruxsat va integratsiya dizayni | Tegishli implementatsiya va xavfsizlik baholash | Himoyalangan bo'laklardan oldin kirish modelini ko'rib chiqish |
+| DEC-005 | Yozib olish va ro'yxatdan o'tkazish haqida ogohlantirish, rozilik dalili, rozilikni qaytarib olish va kech qo'shilish, asl nusxalar va hosilalarni saqlash va o'chirish, provayder nusxalari, profilni moslashtirish doirasi va tashqi AI qayta ishlash chegaralarini tasdiqlash. | FR-CAP-006, FR-SPK-002, NFR-PRIV-001, NFR-PRIV-003, NFR-PRIV-004 | Maxfiylik siyosati va ma'lumotlar hayot sikli dizayni | Haqiqiy ishtirokchilarni qayta ishlash va siyosatni baholash | Haqiqiy ishtirokchini yozib olish yoki oshkor qilishdan oldin |
+| DEC-006 | **2026-11-27 dan P0 to'sig'i. Rejalashtirilgan (2026-11-28): sequence, ER va LangGraph diagrammalari tugagandan keyin Attendee proof of concept'ini o'tkazish.** Brauzer va ekran o'lchamlarini qo'llab-quvvatlash, Attendee bot holatlari, kiritish, webhook tekshiruvi, takrorni olib tashlash, saqlash va har bir platformada har bir bot resurslari (ADR-0006 da Attendee asosiy deb tanlangan), qo'llab-quvvatlanadigan tiklanish, yuklash cheklovlari, provayder imkoniyatlari va test kalitlarini tekshirish. Tashqi uchrashuvda ovoz alohida ruxsat talab qiladi. | FR-CAP-001, FR-CAP-003, FR-CAP-004, FR-CAP-005, NFR-TEST-002 | Yozib olish provayderining amalga oshirilishi | Tegishli implementatsiya va provayder bilan qabul | Integratsiya ishidan oldin 1-haftadagi proof of concept |
+| DEC-007 | **2026-11-27 da olib tashlangan (ADR-0007)** Tasks moduli va analitika bilan birga. Asl matn: provayder identifikatorlarini moslashtirish, loyihalarni tashkil qilish, ko'rinishlar, holatlar, vaqt zonalari, muddatlar va "muddati o'tgan" qoidalari, ma'lumot yangiligi va uzilish ma'nolarini ko'rib chiqqandan keyin vazifa integratsiyasini tanlash. Uchrashuv davomiyligi va bir vaqtdagi qatnashish o'lchovlarini belgilash. | FR-TSK-004, FR-TSK-005, FR-TSK-006, FR-ANA-001, FR-ANA-002 | Vazifa integratsiyasi va analitika tadqiqoti | Kengaytma implementatsiyasi va baholash | Vazifa hisoboti va dashboard bo'laklaridan oldin |
+| DEC-008 | **Qisman hal qilingan (2026-11-28): recap emaillarni har qanday workspace'da faqat workspace Owner'i tasdiqlaydi.** Qolgani: boshqa nozik amallar, tekshiruvchi vakolati, muddat, tuzatish va vazifalarni ajratish qoidalari hamda noaniq provayder natijalarini solishtirish. | FR-APR-001, FR-APR-003, NFR-CONS-003 | Tasdiq workflow dizayni | Implementatsiya va bajarishni qabul qilish | Tasdiq dizayni tasdig'i |
+| DEC-009 | Dalil versiyasi xatti-harakati, indeksni bekor qilish, havolalarning saqlanishi, kirish yo'qolgandan keyin suhbat va hisobotlar bilan ishlash, tinglovchini aniqlash, maxfiy davomiy javob va ovozli tiklanishni belgilash. | FR-TRN-003, FR-DOC-002, FR-RAG-004, FR-AST-005, FR-REP-003 | Bilimlar hayot sikli va auditoriya dizayni | Tegishli implementatsiya va ruxsat baholash | Versiya, tarix va umumiy nutq bo'laklaridan oldin |
+| DEC-010 | STT, diarization, embedding, reranking, modellar va TTS'ni solishtirish. Qo'llab-quvvatlanadigan tillar, moslashtirish chegaralari, sifat va noaniqlik rubrikalari, WER va DER qoidalari, pasayish qoidalari, korpus hajmi va benchmark qabul chegaralarini belgilash. | FR-STT-002, FR-SPK-002, FR-RAG-001, FR-AST-001, NFR-AIQ-001, NFR-AIQ-003, NFR-PERF-002 | AI va nutq tadqiqoti hamda baholash dizayni | Provayder tanlovi va miqdoriy baholash | Baholashdan oldin namunaviy protokol, benchmark'dan keyin maqsadlar |
+| DEC-011 | Apparat va yuklama chegarasi, mavjudlik, navbat va worker chegaralari, timeout va qayta urinish siyosati, yuklash chegaralari, kechikish va moslashtirish maqsadlari, telemetriya aniqligi va har qanday tasdiqlangan xarajat yoki token byudjetini belgilash. | FR-MED-002, FR-MED-004, NFR-SCALE-001, NFR-SCALE-002, NFR-COST-001, NFR-COST-002 | Tezlik, ishonchlilik va xarajat benchmark'i | Sig'im da'volari va baholash; qayta ishlash uchun xavfsiz standart qiymatlar kerak | Pipeline benchmark'laridan oldin namunaviy muhit, yetkazishdan oldin ko'rib chiqish |
+| DEC-012 | Zaxira nusxa doirasi va almashinishi, butunlik tekshiruvi chastotasi, tiklashga kim mas'ulligi, RPO, RTO va zaxira nusxalarni o'chirish tartibini belgilash. | NFR-DUR-001, NFR-DUR-003, NFR-PRIV-004 | Saqlash ishonchliligi va tiklash dizayni | Tiklashni baholash va tegishli joylashtirish qarorlari | Zaxira nusxani qabul qilishdan oldin |
+| DEC-013 | Haqiqiy provayder bilan qabul muhiti, test ma'lumotlari ruxsatlari, kalitlar, namoyish doirasi va kerakli lokal stack'ni qo'llab-quvvatlashni tasdiqlash. Attendee Elastic License 2.0'ni ko'rib chiqish ham kiradi. **Litsenziya qismi shu loyiha doirasi uchun hal qilingan (2026-11-28):** OnMeeting — tijoriy bo'lmagan o'quv va portfolio loyihasi, Attendee esa o'z ehtiyojimiz uchun o'zgartirilmagan holda o'zimiz joylashtiramiz. ELv2'ning uchta cheklovi (uchinchi tomonlar uchun hosted yoki managed xizmat bo'lmasligi, litsenziya kalitini aylanib o'tmaslik, bildirishnomalarni saqlash) qo'zg'almaydi. Har qanday tijoriy yoki ommaviy hosted taklifdan oldin qayta ko'rib chiqish kerak. Bu huquqiy maslahat emas. | NFR-PORT-001, NFR-TEST-001, NFR-TEST-002 | Integratsiyani tekshirish va joylashtirishni rejalashtirish | Provayder bilan qabul va relizni baholash | Haqiqiy provayder bilan ishga tushirishdan oldin, sozlash reliz paytida ko'rib chiqiladi |
+| DEC-014 | **Provayder hal qilindi (2026-11-28): SMTP.** Server, yuboruvchi manzili va kalitlar muhit konfiguratsiyasida saqlanadi; testlar mock SMTP yuboruvchidan foydalanadi. Qolgani: yuboruvchi domeni, qabul qiluvchilar siyosati (ichki va tashqi) va recap emaillar uchun fayl biriktirish siyosati. | FR-OUT-004, NFR-PRIV-006 | Natijalarni yetkazish dizayni (ADR-0009) | Haqiqiy email yuborish | Birinchi haqiqiy recap yuborilishidan oldin |
+| DEC-015 | **Provayder hal qilindi (2026-11-28): kompaniyaning o'zi joylashtirgan AI serveri, ichki endpoint va berilgan API kalit orqali.** Ma'lumotlar kompaniya infratuzilmasi ichida qoladi. Endpoint URL va kalit faqat muhit konfiguratsiyasida saqlanadi va hech qachon commit qilinmaydi. **Talab qilinadigan tillar (2026-11-28): o'zbek, rus va ingliz.** Kompaniya serveri uchalasini ham qo'llab-quvvatlaydi (dasturchi tasdiqlagan, 2026-11-28). Qolgani: ovozni tanlash, har bir til bo'yicha sifatni o'lchash (`NFR-AIQ-011`) va xulosaning maksimal uzunligini belgilash. | FR-OUT-002, NFR-AIQ-011 | Nutq provayderini baholash (ADR-0008) | Xulosa audiosini qabul qilish | TTS benchmark'idan keyin |
+| DEC-016 | **Yopilgan (2026-11-28): jonli ovozli Q&A dasturchi tomonidan hozirgi doiradan olib tashlandi.** Oldingi izoh: keyinga qoldirilgan, mentor roziligi keyinroq so'raladi. `FR-AST-007` (javoblarni ovozda o'qib berish) §2.4 ning TTS qismini tiklaydi. Asl matn: jonli ovozli Q&A'ni keyinga qoldirish uchun mentorning yozma roziligini olish (original-task §2.4, §6, §8.6 dan og'ish). Rozilik berilmasa, uni P0 sifatida qayta rejalashtirish. | FR-AST-001, FR-AST-002, NFR-AIQ-009, NFR-PERF-002 | Mentor bilan doirani ko'rib chiqish | Yakuniy topshiriqni qabul qilish | Phase A demo rejasi muzlatilishidan oldin |
 
-## 10. Requirements Phase Exit Criteria
+## 10. Talablar bosqichidan chiqish mezonlari
 
-- The developer reviews the product vision, roles, functional and non-functional specifications, flows and edge cases, and the priority map. Any changes are recorded before implementation.
-- The complete original assignment and essential prerequisites are accepted as P0, except for deviations recorded with mentor approval (DEC-016). Phase B is decided after Phase A review. P3 remains optional.
-- Resolve priority ambiguities or assign them to a named future task. In particular, confirm the assignment’s FastAPI and LangGraph interpretation, the mandatory standalone text and voice Q&A versus additional current-task reporting, and the distinction between permitted mock dispatch and P1 task-system integration.
-- Verify full ID coverage, dependencies, and acceptance ownership. Identify provisional quality targets, policy decisions, and provider evidence still needed, with a milestone for each.
-- Obtain explicit developer approval to close Requirements & Problem Discovery and proceed to Technical Research. Research may resolve provider and feasibility questions before architecture approval. Application implementation remains gated by reviewed and approved requirements and architecture.
+- Dasturchi mahsulot g'oyasi, rollar, funksional va nofunksional spetsifikatsiyalar, oqimlar va chekka holatlar hamda ustuvorliklar xaritasini ko'rib chiqadi. Har qanday o'zgarish implementatsiyadan oldin yoziladi.
+- To'liq asl topshiriq va zarur old shartlar, mentor roziligi bilan yozilgan og'ishlardan tashqari (DEC-016), P0 sifatida qabul qilinadi. Phase B Phase A ko'rib chiqilgandan keyin hal qilinadi. P3 ixtiyoriy bo'lib qoladi.
+- Ustuvorlikdagi noaniqliklar hal qilinadi yoki nomlangan kelajakdagi vazifaga biriktiriladi. Xususan: topshiriqdagi FastAPI va LangGraph'ni qanday tushunish, majburiy mustaqil matnli va ovozli Q&A va qo'shimcha joriy vazifa hisobotlari o'rtasidagi farq hamda ruxsat berilgan mock yuborish va P1 vazifa tizimi integratsiyasi o'rtasidagi farq tasdiqlanadi.
+- ID'larning to'liq qamrovi, bog'liqliklar va qabul uchun mas'ullik tekshiriladi. Vaqtinchalik sifat maqsadlari, siyosat qarorlari va hali kerak bo'lgan provayder dalillari har biri uchun bosqich bilan aniqlanadi.
+- Talablar va muammoni o'rganish bosqichini yopib, texnik tadqiqotga o'tish uchun dasturchining aniq roziligi olinadi. Tadqiqot arxitektura tasdig'idan oldin provayder va amalga oshirish savollarini hal qilishi mumkin. Ilova implementatsiyasi ko'rib chiqilgan va tasdiqlangan talablar va arxitektura bilan cheklangan bo'lib qoladi.
 
-Current status is proposed for review. This document records the plan and the evidence required for delivery.
+Joriy holat — ko'rib chiqish uchun taklif. Bu hujjat yetkazish rejasi va buning uchun kerakli dalillarni yozib boradi.

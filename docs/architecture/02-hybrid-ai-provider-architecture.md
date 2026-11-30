@@ -1,36 +1,36 @@
-# OnMeeting Hybrid AI Provider Architecture
+# OnMeeting gibrid AI provayder arxitekturasi
 
-Architecture direction · Phase 2 input
+Arxitektura yo'nalishi · 2-bosqich uchun kirish ma'lumoti
 
-This document elaborates [ADR-0002](../adr/0002-hybrid-ai-provider-architecture.md). Port names, data classes, fallback rules, and policy fields are **proposals**. No provider, model, or numeric limit is selected here. Selection follows benchmarking under DEC-010 and DEC-011. Candidate names come from the [original assignment](../requirements/original-task.md) § 4 and earlier research ([STT, TTS and VAD](../research/02-stt-tts-vad.md), [Speaker diarization](../research/03-speaker-diarization.md), [RAG and retrieval](../research/05-rag-and-retrieval.md), [LangGraph and AI workflows](../research/06-langgraph-and-ai-workflows.md)).
+Bu hujjat [ADR-0002](../adr/0002-hybrid-ai-provider-architecture.md)ni batafsil ochib beradi. Port nomlari, ma'lumot toifalari, zaxira qoidalari va siyosat maydonlari — **takliflar**. Bu yerda hech qanday provayder, model yoki raqamli chegara tanlanmaydi. Tanlov DEC-010 va DEC-011 ostidagi benchmark'dan keyin bo'ladi. Nomzod nomlari [asl topshiriq](../requirements/original-task.md) § 4 va oldingi tadqiqotlardan olingan ([STT, TTS va VAD](../research/02-stt-tts-vad.md), [spikerlarni ajratish](../research/03-speaker-diarization.md), [RAG va qidiruv](../research/05-rag-and-retrieval.md), [LangGraph va AI workflow'lar](../research/06-langgraph-and-ai-workflows.md)).
 
-## 1. Capability Ports
+## 1. Imkoniyat port'lari
 
-Domain code calls a **port**, which is a small interface for one capability. A registry binds each port to a configured **adapter**, which can be a company-provided API, a local inference server, or a mock.
+Domen kodi **port**'ni chaqiradi — bu bitta imkoniyat uchun kichik interfeys. Reyestr har bir port'ni sozlangan **adapter**'ga bog'laydi: bu kompaniya bergan API, lokal inference server yoki mock bo'lishi mumkin.
 
-| Port | Used by | Batch or real-time | Example candidates (not selected) |
+| Port | Kim ishlatadi | Batch yoki real vaqt | Nomzod misollar (tanlanmagan) |
 | --- | --- | --- | --- |
-| `ChatModel`, covering generation, structured output, and classification | Meeting intelligence, verification judge, assistant | Both | Company API providers, or local vLLM through its OpenAI-compatible server |
-| `EmbeddingModel` | Indexing, query encoding | Both | Local Sentence-Transformers or Text Embeddings Inference, or a company API |
-| `Reranker` | Retrieval | Real-time and batch evaluation | Local BGE-Reranker or FlashRank, or a company API |
-| `BatchTranscriber` | Media processing | Batch | Local faster-whisper, or a company API |
-| `StreamingTranscriber` | Live captions, voice Q&A | Real-time | Company streaming API, or local streaming setup |
-| `Diarizer` | Media processing | Batch | Local pyannote, or a company API |
-| `SpeakerEmbedder` | Enrollment and matching | Batch | Local WeSpeaker, SpeechBrain, or pyannote embedding |
-| `SpeechSynthesizer` | Summary audio and reading assistant answers aloud (Phase A, company-provided API, DEC-015). Live voice answers and the meeting agent are deferred or Phase B. | Batch (summary audio), real-time later | Local Kokoro or Piper, or a company API (DEC-015) |
-| `VoiceActivityDetector` | Segmentation, endpointing | Both | Local Silero or WebRTC VAD |
+| `ChatModel`: matn yaratish, tuzilgan chiqish va toifalash | Uchrashuv tahlili, tekshiruvchi "hakam", yordamchi | Ikkalasi | Kompaniya API provayderlari yoki OpenAI-mos serveri orqali lokal vLLM |
+| `EmbeddingModel` | Indekslash, so'rovni kodlash | Ikkalasi | Lokal Sentence-Transformers yoki Text Embeddings Inference, yoki kompaniya API |
+| `Reranker` | Qidiruv | Real vaqt va batch baholash | Lokal BGE-Reranker yoki FlashRank, yoki kompaniya API |
+| `BatchTranscriber` | Media qayta ishlash | Batch | Lokal faster-whisper yoki kompaniya API |
+| `StreamingTranscriber` | Jonli subtitrlar, ovozli Q&A | Real vaqt | Kompaniyaning oqimli API'si yoki lokal oqimli sozlama |
+| `Diarizer` | Media qayta ishlash | Batch | Lokal pyannote yoki kompaniya API |
+| `SpeakerEmbedder` | Ro'yxatdan o'tkazish va moslashtirish | Batch | Lokal WeSpeaker, SpeechBrain yoki pyannote embedding |
+| `SpeechSynthesizer` | Xulosa audiosi va yordamchi javoblarini ovozda o'qish (Phase A, kompaniya bergan API, DEC-015). Jonli ovozli javoblar va meeting agent keyinga qoldirilgan yoki Phase B'da. | Batch (xulosa audiosi), keyinroq real vaqt | Lokal Kokoro yoki Piper, yoki kompaniya API (DEC-015) |
+| `VoiceActivityDetector` | Bo'laklash, gap tugashini aniqlash | Ikkalasi | Lokal Silero yoki WebRTC VAD |
 
-Each port defines the following:
+Har bir port quyidagilarni belgilaydi:
 
-- **Normalized input and output.** Timestamps are on the shared media timeline, with source text and locators preserved.
-- **A capability descriptor.** It covers supported languages, maximum input duration or size, context length, streaming support, structured-output support, and word timestamps, as declared or measured.
-- **A shared error taxonomy:** `retryable`, `rate_limited`, `timeout`, `terminal`, `content_refused`, `capability_unsupported`, and `policy_denied`.
-- **Usage reporting.** Tokens, audio seconds, and characters are reported where the provider supplies them (`NFR-COST-001`, `NFR-OBS-002`).
-- **Provenance.** Each result records the provider, model, and version, so outputs stay reproducible and reprocessing remains idempotent. Transcript revisions, index generations, and finding sets each record the model that produced them (`NFR-CONS-001`).
+- **Normallashtirilgan kirish va chiqish.** Vaqt belgilari umumiy media vaqt chizig'ida, manba matni va joylashuv ko'rsatkichlari saqlanadi.
+- **Imkoniyat tavsifi.** Qo'llab-quvvatlanadigan tillar, maksimal kirish davomiyligi yoki hajmi, kontekst uzunligi, oqimni qo'llab-quvvatlash, tuzilgan chiqishni qo'llab-quvvatlash va so'z vaqt belgilari — e'lon qilingan yoki o'lchangan.
+- **Umumiy xatolar taksonomiyasi:** `retryable`, `rate_limited`, `timeout`, `terminal`, `content_refused`, `capability_unsupported` va `policy_denied`.
+- **Foydalanish hisoboti.** Provayder bersa, tokenlar, audio soniyalari va belgilar hisobot qilinadi (`NFR-COST-001`, `NFR-OBS-002`).
+- **Kelib chiqish (provenance).** Har bir natija provayder, model va versiyani yozadi, shunda natijalar qayta tiklanadi va qayta ishlash idempotent qoladi. Transkript versiyalari, indeks avlodlari va topilmalar to'plamlari har biri o'zini yaratgan modelni yozadi (`NFR-CONS-001`).
 
-## 2. Per-Capability Configuration
+## 2. Har bir imkoniyat bo'yicha konfiguratsiya
 
-Selection is environment-based configuration, validated at startup (`NFR-PORT-002`). The shape below is illustrative, and the values are placeholders.
+Tanlov muhitga asoslangan konfiguratsiya bo'lib, ishga tushishda tekshiriladi (`NFR-PORT-002`). Quyidagi shakl tushuntirish uchun, qiymatlar esa to'ldiruvchi (placeholder).
 
 ```yaml
 ai:
@@ -53,120 +53,120 @@ ai:
     data_classes_allowed: [C4]   # local-only by policy proposal
 ```
 
-A sub-capability key such as `chat.extraction`, `chat.assistant`, or `chat.classify` allows different models for different jobs. One example is a small fast model for intent routing and a stronger model for extraction.
+`chat.extraction`, `chat.assistant` yoki `chat.classify` kabi kichik imkoniyat kaliti turli ishlar uchun turli modellardan foydalanishga imkon beradi. Misol: niyatni aniqlash uchun kichik tez model va ajratib olish uchun kuchliroq model.
 
-## 3. Capability-Aware Fallback Policies
+## 3. Imkoniyatni hisobga oladigan zaxira siyosatlari
 
-A fallback is allowed only when the substitute produces **compatible output** and the data's **disclosure policy** permits the substitute provider.
+Zaxira provayderga o'tishga faqat o'rinbosar **mos chiqish** bersa va ma'lumotlarning **oshkor qilish siyosati** o'rinbosar provayderga ruxsat bersa yo'l qo'yiladi.
 
-| Capability | Fallback allowed? | Conditions and consequences |
+| Imkoniyat | Zaxiraga o'tish mumkinmi? | Shartlar va oqibatlar |
 | --- | --- | --- |
-| Chat, batch extraction and verification | Yes | Record the substitute model in the finding set. The same verification gates apply. Results are a new run identity, not mixed with the primary run. |
-| Chat, assistant answer | Yes, within the turn deadline | Fallback consumes the remaining voice latency budget. If the budget is exhausted, return an explicit limited response. |
-| Intent classification | Yes, or rules | A deterministic rule-based router may serve as a degraded path for obvious intents. |
-| Embeddings | **No transparent fallback** | Vectors from different models are not comparable. Fall back to clearly labeled lexical-only retrieval over the same authorized scope, or fail. A model change requires a new index generation ([RAG research](../research/05-rag-and-retrieval.md) § 11). |
-| Reranker | Degrade | Return fused results with a degradation label. This does not satisfy reranking acceptance. |
-| Batch STT | Yes, per job | The whole revision uses one provider and model. Never mix providers inside one transcript revision. |
-| Streaming STT | Yes, at a session or turn boundary | Switch providers only between turns. Partial transcripts already shown remain marked partial. |
-| Diarization | Yes, per job | Speaker labels change, so the result is a new revision, and speaker mapping must be re-run. |
-| Speaker embeddings | **No** | Enrollment profiles are bound to the embedding model. A change requires re-enrollment or re-embedding under consent rules (`FR-SPK-002`). |
-| TTS | Yes | A voice change between turns is acceptable. Do not switch mid-utterance. |
-| VAD | Yes | Record the configuration used for segmentation. |
+| Chat, batch ajratib olish va tekshiruv | Ha | O'rinbosar model topilmalar to'plamiga yoziladi. Xuddi shu tekshiruv bosqichlari qo'llanadi. Natijalar asosiy ishga tushirish bilan aralashtirilmaydi, yangi ishga tushirish identifikatori bo'ladi. |
+| Chat, yordamchi javobi | Ha, navbat muddati ichida | Zaxira qolgan ovoz kechikishi byudjetini sarflaydi. Byudjet tugasa, aniq cheklangan javob qaytariladi. |
+| Niyatni toifalash | Ha, yoki qoidalar | Aniq niyatlar uchun deterministik qoidalarga asoslangan marshrutlovchi pasaytirilgan yo'l bo'lishi mumkin. |
+| Embedding'lar | **Sezdirmasdan zaxiraga o'tish yo'q** | Turli modellar vektorlarini solishtirib bo'lmaydi. Xuddi shu ruxsat berilgan doira ustida aniq belgilangan faqat-leksik qidiruvga o'tiladi yoki xato beriladi. Model o'zgarsa, yangi indeks avlodi kerak ([RAG tadqiqoti](../research/05-rag-and-retrieval.md) § 11). |
+| Reranker | Pasaytirish | Birlashtirilgan natijalar pasayish belgisi bilan qaytariladi. Bu reranking qabul mezonini qondirmaydi. |
+| Batch STT | Ha, har bir job uchun | Butun versiya bitta provayder va modeldan foydalanadi. Bitta transkript versiyasi ichida provayderlarni hech qachon aralashtirmaslik. |
+| Oqimli STT | Ha, sessiya yoki navbat chegarasida | Provayderlarni faqat navbatlar orasida almashtirish. Allaqachon ko'rsatilgan qisman transkriptlar qisman deb belgilanganicha qoladi. |
+| Diarization | Ha, har bir job uchun | Spiker nomlari o'zgaradi, shuning uchun natija yangi versiya bo'ladi va spikerlarni moslashtirish qayta bajarilishi kerak. |
+| Spiker embedding'lari | **Yo'q** | Ro'yxatdan o'tish profillari embedding modeliga bog'langan. O'zgarish rozilik qoidalari bo'yicha qayta ro'yxatdan o'tish yoki qayta embedding'ni talab qiladi (`FR-SPK-002`). |
+| TTS | Ha | Navbatlar orasida ovoz o'zgarishi qabul qilinadi. Gap o'rtasida almashtirmaslik. |
+| VAD | Ha | Bo'laklash uchun ishlatilgan konfiguratsiya yoziladi. |
 
-General rules:
+Umumiy qoidalar:
 
-- Fallback never widens data disclosure. If the substitute is not allowed to receive the data class, the request fails with `policy_denied`.
-- Fallback triggers only on retryable, timeout, rate-limit, or availability errors, not on `content_refused` or validation failures.
-- A per-provider **circuit breaker** stops sending traffic to a failing provider for a cool-down period and exposes the degraded capability to the UI (`NFR-REL-003`).
+- Zaxira hech qachon ma'lumot oshkor qilishni kengaytirmaydi. Agar o'rinbosarga shu ma'lumot toifasini olishga ruxsat bo'lmasa, so'rov `policy_denied` bilan tugaydi.
+- Zaxira faqat qayta urinsa bo'ladigan, timeout, rate-limit yoki mavjudlik xatolarida ishga tushadi, `content_refused` yoki validatsiya xatolarida emas.
+- Har bir provayder uchun **circuit breaker** ishlamayotgan provayderga ma'lum vaqt trafik yuborishni to'xtatadi va pasaygan imkoniyatni UI'ga ko'rsatadi (`NFR-REL-003`).
 
-## 4. Privacy and Data Disclosure Policy
+## 4. Maxfiylik va ma'lumotlarni oshkor qilish siyosati
 
-Proposed data classes:
+Taklif qilingan ma'lumot toifalari:
 
-| Class | Examples | Default proposal |
+| Toifa | Misollar | Standart taklif |
 | --- | --- | --- |
-| C0 | Non-sensitive operational metadata (counts, durations) | Any configured provider or telemetry |
-| C1 | Workspace metadata (titles, project names) | Approved providers |
-| C2 | Transcript text, document text, task content | Approved providers under the processing policy, limited to authorized fields |
-| C3 | Raw meeting audio and video | Local or approved speech providers only |
-| C4 | Voice enrollment samples and speaker embeddings (biometric) | **Local only** |
-| C5 | Credentials, tokens, storage paths | Never sent to any AI provider |
+| C0 | Nozik bo'lmagan operatsion metama'lumotlar (sonlar, davomiyliklar) | Har qanday sozlangan provayder yoki telemetriya |
+| C1 | Workspace metama'lumotlari (sarlavhalar, loyiha nomlari) | Tasdiqlangan provayderlar |
+| C2 | Transkript matni, hujjat matni, vazifa mazmuni | Qayta ishlash siyosati bo'yicha tasdiqlangan provayderlar, ruxsat berilgan maydonlar bilan cheklangan |
+| C3 | Xom uchrashuv audio va videosi | Faqat lokal yoki tasdiqlangan nutq provayderlari |
+| C4 | Ovozni ro'yxatdan o'tkazish namunalari va spiker embedding'lari (biometrik) | **Faqat lokal** |
+| C5 | Kalitlar, tokenlar, saqlash yo'llari | Hech qachon hech qanday AI provayderiga yuborilmaydi |
 
-Policy mechanics:
+Siyosat mexanizmi:
 
-- Each adapter declares the classes it may receive. The gateway enforces the declaration before every call. Domain code cannot bypass it (`NFR-PRIV-003`).
-- **Provider approval** requires review of the provider's data terms, covering retention, training use, and region, before the provider is enabled for C2 or C3. This review belongs to DEC-005.
-- **Minimization.** Send only the authorized excerpts needed for the task, such as retrieved passages rather than whole meetings.
-- **Disclosure log.** Each external call records the provider, capability, data class, resource IDs, and correlation ID, but not content. This supports audits and deletion requests (`NFR-PRIV-004`).
-- **Workspace mode (open).** Whether a workspace can choose a "local-only" mode that forbids external AI for C2 and C3 is an open product decision.
-- External meeting capture uses the self-hosted Attendee service ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)), so raw meeting media stays in infrastructure OnMeeting operates. Attendee-side transcription is off by default. Enabling it sends C3 audio to that transcription provider and needs policy approval. If Recall.ai is used as the alternative, its processing is an external C3 disclosure governed by consent and retention settings.
+- Har bir adapter qaysi toifalarni olishi mumkinligini e'lon qiladi. Gateway har bir chaqiruvdan oldin bu e'lonni qo'llaydi. Domen kodi uni aylanib o'ta olmaydi (`NFR-PRIV-003`).
+- **Provayderni tasdiqlash:** provayder C2 yoki C3 uchun yoqilishidan oldin uning ma'lumotlar shartlari (saqlash muddati, o'qitishda foydalanish va region) ko'rib chiqiladi. Bu ko'rib chiqish DEC-005'ga tegishli.
+- **Minimallashtirish.** Vazifa uchun kerakli faqat ruxsat berilgan parchalar yuboriladi, masalan, butun uchrashuvlar emas, topilgan parchalar.
+- **Oshkor qilish jurnali.** Har bir tashqi chaqiruv mazmunni emas, balki provayder, imkoniyat, ma'lumot toifasi, resurs ID'lari va korrelyatsiya ID'sini yozadi. Bu audit va o'chirish so'rovlarini qo'llab-quvvatlaydi (`NFR-PRIV-004`).
+- **Workspace rejimi (ochiq).** Workspace C2 va C3 uchun tashqi AI'ni taqiqlaydigan "faqat-lokal" rejimni tanlay oladimi — bu ochiq mahsulot qarori.
+- Tashqi uchrashuvni yozib olish o'zimiz joylashtirgan Attendee xizmatidan foydalanadi ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)), shuning uchun xom uchrashuv mediasi OnMeeting boshqaradigan infratuzilmada qoladi. Attendee tomonidagi transkripsiya odatiy holatda o'chirilgan. Uni yoqish C3 audioni o'sha transkripsiya provayderiga yuboradi va siyosat tasdig'ini talab qiladi. Agar muqobil sifatida Recall.ai ishlatilsa, uning qayta ishlashi rozilik va saqlash muddati sozlamalari bilan boshqariladigan tashqi C3 oshkor qilish hisoblanadi.
 
-## 5. Timeout and Retry Policies
+## 5. Timeout va qayta urinish siyosatlari
 
-Policies are named profiles attached per provider and capability. Values are set after benchmarks (DEC-011). The fields are:
+Siyosatlar har bir provayder va imkoniyatga biriktiriladigan nomlangan profillar. Qiymatlar benchmark'dan keyin belgilanadi (DEC-011). Maydonlar:
 
-| Field | Meaning |
+| Maydon | Ma'nosi |
 | --- | --- |
-| `connect_timeout` | Time to establish a connection |
-| `total_timeout` | Hard cap per attempt for request and response calls |
-| `first_result_timeout` | Streaming: time to first token, partial, or audio frame |
-| `idle_timeout` | Streaming: maximum gap between chunks |
-| `max_attempts`, `backoff`, `jitter` | Bounded retry with exponential backoff |
-| `retry_on` | Error classes considered safe to retry |
-| `respect_retry_after` | Honor provider rate-limit headers |
-| `deadline_budget` | End-to-end budget shared across retries and fallbacks, such as one voice turn |
-| `circuit_breaker` | Failure threshold and cool-down period |
+| `connect_timeout` | Ulanish o'rnatish vaqti |
+| `total_timeout` | So'rov-javob chaqiruvlarida har bir urinish uchun qat'iy chegara |
+| `first_result_timeout` | Oqim: birinchi token, qisman natija yoki audio kadrgacha vaqt |
+| `idle_timeout` | Oqim: bo'laklar orasidagi maksimal bo'shliq |
+| `max_attempts`, `backoff`, `jitter` | Eksponensial kechikish bilan chegaralangan qayta urinish |
+| `retry_on` | Qayta urinish xavfsiz deb hisoblanadigan xato turlari |
+| `respect_retry_after` | Provayderning rate-limit sarlavhalariga amal qilish |
+| `deadline_budget` | Qayta urinishlar va zaxiralar bo'ylab umumiy boshidan oxirigacha byudjet, masalan bitta ovozli navbat |
+| `circuit_breaker` | Xato chegarasi va "sovish" davri |
 
-Rules:
+Qoidalar:
 
-- Batch profiles favor completion and may retry longer.
-- Real-time profiles favor the deadline. They use few retries, fast fallback, and then an explicit limited response.
-- Retries of AI calls are side-effect-free. Side-effect **actions** such as approved task creation or recap delivery follow the approval and idempotency rules, not these profiles ([LangGraph research](../research/06-langgraph-and-ai-workflows.md) § 3.6).
-- Long audio is split into bounded segments, so per-request timeouts stay meaningful (`NFR-PERF-004`).
+- Batch profillar tugatishni afzal ko'radi va uzoqroq qayta urinishi mumkin.
+- Real vaqt profillari muddatni afzal ko'radi: kam qayta urinish, tez zaxira, keyin aniq cheklangan javob.
+- AI chaqiruvlarini qayta urinish side-effect'siz. Tasdiqlangan task yaratish yoki recap yetkazish kabi side-effect **amallari** bu profillarga emas, tasdiq va idempotentlik qoidalariga amal qiladi ([LangGraph tadqiqoti](../research/06-langgraph-and-ai-workflows.md) § 3.6).
+- Uzun audio chegaralangan segmentlarga bo'linadi, shunda har bir so'rov uchun timeout'lar ma'noli qoladi (`NFR-PERF-004`).
 
-## 6. Resource Isolation Between Batch and Real-Time
+## 6. Batch va real vaqt o'rtasida resurslarni ajratish
 
-- Run separate inference deployments for batch speech and real-time speech, and where local LLMs are used, consider separate instances or priority scheduling for assistant traffic.
-- Keep separate client pools and concurrency limits per profile inside the gateway, so batch requests cannot exhaust connections needed by the voice path.
-- Use separate worker processes and queues (see [System architecture direction](01-system-architecture-direction.md) § 5).
-- Record metrics per capability, profile, and provider: latency percentiles, errors, saturation, and usage. These show contention early (`NFR-OBS-002`).
+- Batch nutq va real vaqtdagi nutq uchun alohida inference joylashtirishlarini ishga tushirish; lokal LLM'lar ishlatilsa, yordamchi trafigi uchun alohida nusxalar yoki ustuvorlik bilan rejalashtirishni ko'rib chiqish.
+- Gateway ichida har bir profil uchun alohida klient havzalari va parallellik chegaralarini saqlash, shunda batch so'rovlar ovoz yo'liga kerakli ulanishlarni tugatib qo'ymaydi.
+- Alohida worker jarayonlari va navbatlardan foydalanish ([tizim arxitekturasi yo'nalishi](01-system-architecture-direction.md) § 5 ga qarang).
+- Har bir imkoniyat, profil va provayder bo'yicha metrikalarni yozish: kechikish persentillari, xatolar, to'yinish va foydalanish. Ular to'qnashuvni erta ko'rsatadi (`NFR-OBS-002`).
 
-## 7. Local-Only, Cloud-Only, and Hybrid Deployment
+## 7. Faqat-lokal, faqat-bulut va gibrid joylashtirish
 
-| Criterion | Local-only | Cloud-only | Hybrid |
+| Mezon | Faqat-lokal | Faqat-bulut | Gibrid |
 | --- | --- | --- | --- |
-| Data control | Strongest. No AI data leaves the deployment. | Weakest. All AI inputs go to providers. | Configurable per data class. Biometrics can stay local. |
-| Quality | Limited by models runnable on available hardware. Uzbek and multilingual quality unverified. | Access to large hosted models. Uzbek coverage still unverified. | Choose per capability after benchmarks |
-| Real-time latency | Depends on GPU availability. CPU-only voice may miss QT-03. | Network round trips, but fast hosted inference | Can put latency-critical steps wherever they measure best |
-| Cost | Hardware and operations. No per-call fees. | Per-call fees. Exposure grows with usage. | Mixed. Budgets per capability. |
-| Hardware needs | High (GPU likely for LLM and fast STT) | Minimal | Moderate. Only for capabilities run locally. |
-| Operational complexity | Model serving, updates, GPU drivers | API keys, quotas, provider outages | Highest configuration surface, mitigated by ports and profiles |
-| Provider dependency | None external | High | Low, since each capability has a replacement path |
-| Offline tests and demos | Natural | Need mocks or recordings | Mocks for tests. A local path can support offline demos. |
-| Three-week feasibility | Risky for full quality | Fastest to integrate | Feasible if defaults start simple and expand after benchmarks |
+| Ma'lumotlar nazorati | Eng kuchli. Hech qanday AI ma'lumoti joylashtirishdan chiqmaydi. | Eng kuchsiz. Barcha AI kirishlari provayderlarga ketadi. | Har bir ma'lumot toifasi uchun sozlanadi. Biometrika lokal qolishi mumkin. |
+| Sifat | Mavjud apparatda ishlaydigan modellar bilan cheklangan. O'zbek va ko'p tilli sifat tekshirilmagan. | Katta hosted modellarga kirish. O'zbek tilini qamrashi hali tekshirilmagan. | Benchmark'dan keyin har bir imkoniyat uchun tanlash |
+| Real vaqt kechikishi | GPU mavjudligiga bog'liq. Faqat-CPU ovoz QT-03 ga yetmasligi mumkin. | Tarmoq aylanishlari, lekin tez hosted inference | Kechikishga sezgir qadamlarni qayerda yaxshi o'lchansa, o'sha yerga qo'yish mumkin |
+| Xarajat | Apparat va ishlatish. Har bir chaqiruv uchun to'lov yo'q. | Har bir chaqiruv uchun to'lov. Foydalanish bilan xavf o'sadi. | Aralash. Har bir imkoniyat uchun byudjet. |
+| Apparat ehtiyoji | Yuqori (LLM va tez STT uchun ehtimol GPU) | Minimal | O'rtacha. Faqat lokal ishlaydigan imkoniyatlar uchun. |
+| Ishlatish murakkabligi | Model xizmati, yangilanishlar, GPU drayverlari | API kalitlar, kvotalar, provayder uzilishlari | Eng katta konfiguratsiya yuzasi, port'lar va profillar bilan yumshatiladi |
+| Provayderga bog'liqlik | Tashqi bog'liqlik yo'q | Yuqori | Past, chunki har bir imkoniyatning almashtirish yo'li bor |
+| Oflayn testlar va demolar | Tabiiy | Mock'lar yoki yozuvlar kerak | Testlar uchun mock'lar. Lokal yo'l oflayn demolarni qo'llab-quvvatlashi mumkin. |
+| Uch haftada amalga oshirish | To'liq sifat uchun xavfli | Ulash eng tez | Standart sozlamalar oddiy boshlanib, benchmark'dan keyin kengaytirilsa, amalga oshirsa bo'ladi |
 
-**Proposed approach for review.** Use hybrid with local-first defaults for C4 (speaker embeddings), VAD, and possibly embeddings and reranking, which are smaller models. Benchmark batch STT and diarization locally against a company API. For LLM generation and streaming speech, choose per measured quality and latency. Every capability keeps a mock and at least one documented alternative. Final bindings belong to DEC-010.
+**Ko'rib chiqish uchun taklif qilingan yondashuv.** C4 (spiker embedding'lari), VAD va ehtimol embedding'lar va reranking (kichikroq modellar) uchun lokalni birinchi tanlov qilgan gibriddan foydalanish. Batch STT va diarization'ni lokal ravishda kompaniya API'siga qarshi benchmark qilish. LLM bilan matn yaratish va oqimli nutq uchun o'lchangan sifat va kechikishga qarab tanlash. Har bir imkoniyat mock va kamida bitta hujjatlashtirilgan muqobilni saqlaydi. Yakuniy bog'lashlar DEC-010'ga tegishli.
 
-## 8. Mock Providers and Testing
+## 8. Mock provayderlar va testlash
 
-- Every port ships a **deterministic mock adapter**. Examples are a scripted chat model with fixed structured outputs and tool calls, fixed-vector embeddings, fixture transcripts with known timestamps and speakers, and silent or tone audio for TTS.
-- Mocks can simulate failures: timeouts, rate limits, malformed output, refusals, and partial streams. This lets fallback, circuit-breaker, and budget logic be tested (`NFR-REL-002`, `NFR-COST-001`).
-- **Contract tests** run the same assertions against mocks in CI and against real adapters only in separate acceptance runs (`NFR-TEST-002`).
-- Test configuration binds every capability to mocks and disables outbound network access, so tests cannot accidentally call a paid provider (`NFR-TEST-001`).
+- Har bir port **deterministik mock adapter** bilan keladi. Misollar: qat'iy tuzilgan chiqishlar va tool chaqiruvlari bilan skriptlangan chat model, qat'iy vektorli embedding'lar, ma'lum vaqt belgilari va spikerlari bor test transkriptlari, TTS uchun jim yoki ohangli audio.
+- Mock'lar xatolarni simulyatsiya qila oladi: timeout'lar, rate limit'lar, noto'g'ri formatdagi chiqish, rad etishlar va qisman oqimlar. Bu zaxira, circuit-breaker va byudjet mantiqini test qilishga imkon beradi (`NFR-REL-002`, `NFR-COST-001`).
+- **Shartnoma testlari** bir xil tekshiruvlarni CI'da mock'larga qarshi, haqiqiy adapterlarga qarshi esa faqat alohida qabul sinovlarida ishga tushiradi (`NFR-TEST-002`).
+- Test konfiguratsiyasi har bir imkoniyatni mock'larga bog'laydi va chiquvchi tarmoq kirishini o'chiradi, shunda testlar tasodifan pullik provayderni chaqira olmaydi (`NFR-TEST-001`).
 
-## 9. Traceability and Open Decisions
+## 9. Kuzatuvchanlik va ochiq qarorlar
 
-| Area | References |
+| Soha | Havolalar |
 | --- | --- |
-| Provider boundaries and replaceability | `NFR-INT-002`, `NFR-MAINT-001`, `NFR-PORT-002` |
-| Privacy | `NFR-PRIV-002`, `NFR-PRIV-003`, `NFR-PRIV-004`, `NFR-SEC-004`, `FR-SPK-002` |
-| Reliability, cost, and observability | `NFR-REL-002`, `NFR-REL-003`, `NFR-COST-001`, `NFR-OBS-002`, `NFR-CONS-001` |
-| Latency and isolation | `NFR-PERF-002`, `NFR-PERF-004`, `NFR-SCALE-002`, `NFR-AIQ-009` |
-| Testing | `NFR-TEST-001`, `NFR-TEST-002` |
+| Provayder chegaralari va almashtirilishi | `NFR-INT-002`, `NFR-MAINT-001`, `NFR-PORT-002` |
+| Maxfiylik | `NFR-PRIV-002`, `NFR-PRIV-003`, `NFR-PRIV-004`, `NFR-SEC-004`, `FR-SPK-002` |
+| Ishonchlilik, xarajat va kuzatiluvchanlik | `NFR-REL-002`, `NFR-REL-003`, `NFR-COST-001`, `NFR-OBS-002`, `NFR-CONS-001` |
+| Kechikish va ajratish | `NFR-PERF-002`, `NFR-PERF-004`, `NFR-SCALE-002`, `NFR-AIQ-009` |
+| Testlash | `NFR-TEST-001`, `NFR-TEST-002` |
 
-Open decisions:
+Ochiq qarorlar:
 
-- **DEC-005:** provider data-term approval, workspace local-only mode, and disclosure log retention.
-- **DEC-010:** per-capability provider and model bindings, supported languages, and fallback chains.
-- **DEC-011:** hardware and GPU availability, timeout, retry, and budget values, and inference instance counts.
-- **DEC-013:** real-provider credentials and acceptance environment.
+- **DEC-005:** provayder ma'lumot shartlarini tasdiqlash, workspace faqat-lokal rejimi va oshkor qilish jurnalini saqlash muddati.
+- **DEC-010:** har bir imkoniyat uchun provayder va model bog'lashlari, qo'llab-quvvatlanadigan tillar va zaxira zanjirlari.
+- **DEC-011:** apparat va GPU mavjudligi, timeout, qayta urinish va byudjet qiymatlari hamda inference nusxalari soni.
+- **DEC-013:** haqiqiy provayder kalitlari va qabul muhiti.

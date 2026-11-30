@@ -1,6 +1,6 @@
-# C4 Level 2 — Containers
+# C4 2-daraja — Konteynerlar (Container)
 
-**What it shows:** the separately running parts inside OnMeeting and how a meeting flows through them, from top to bottom. A "container" is a running app, process, or database. All backend parts come from one Python codebase (modular monolith, [ADR-0001](../adr/0001-modular-monolith-architecture.md)) and start with Docker Compose.
+**Nimani ko'rsatadi:** OnMeeting ichida alohida ishlaydigan qismlar va uchrashuv ular orqali yuqoridan pastga qanday o'tishi. "Konteyner" — bu ishlab turgan ilova, jarayon yoki ma'lumotlar bazasi. Barcha backend qismlari bitta Python kod bazasidan keladi (modulli monolit, [ADR-0001](../adr/0001-modular-monolith-architecture.md)) va Docker Compose bilan ishga tushadi.
 
 ```mermaid
 flowchart TB
@@ -9,19 +9,19 @@ flowchart TB
     subgraph OnMeeting["OnMeeting"]
         web["<b>Web App</b><br/>React + TypeScript"]
         api["<b>API</b><br/>FastAPI"]
-        rt["<b>Realtime Gateway</b><br/>Live mic + chat WebSockets"]
+        rt["<b>Realtime Gateway</b><br/>Jonli mic va chat WebSocket'lari"]
         db[("<b>PostgreSQL</b><br/>+ pgvector")]
-        redis[("<b>Redis</b><br/>Job queue")]
-        s3[("<b>MinIO</b><br/>Media and files")]
-        mw["<b>Media Worker</b><br/>STT, speakers"]
-        aw["<b>AI Worker</b><br/>Summary, files, RAG"]
-        iw["<b>Integration Worker</b><br/>Bots, recap email"]
-        local["<b>Local AI</b><br/>LLM, STT, TTS"]
+        redis[("<b>Redis</b><br/>Job navbati")]
+        s3[("<b>MinIO</b><br/>Media va fayllar")]
+        mw["<b>Media Worker</b><br/>STT, spikerlar"]
+        aw["<b>AI Worker</b><br/>Xulosa, fayllar, RAG"]
+        iw["<b>Integration Worker</b><br/>Botlar, recap email"]
+        local["<b>Lokal AI</b><br/>LLM, STT, TTS"]
     end
 
     attendee["<b>Attendee</b><br/>Meeting bot"]
-    email["<b>Email Service</b>"]
-    cloud["<b>Company AI APIs</b>"]
+    email["<b>Email xizmati</b>"]
+    cloud["<b>Kompaniya AI API'lari</b>"]
 
     user --> web
     web --> api & rt
@@ -45,31 +45,31 @@ flowchart TB
     class cloud opt
 ```
 
-## How a Meeting Flows
+## Uchrashuv qanday o'tadi
 
-1. The user sends a bot, records from the microphone, or uploads a file in the **Web App**.
-2. The **API** saves the request in **PostgreSQL**, stores media in **Object Storage**, and puts a job in **Redis**.
-3. The **Integration Worker** sends the **Attendee** bot and imports its recording.
-4. The **Media Worker** transcribes the audio and separates speakers.
-5. The **AI Worker** writes the verified summary, the JSON transcript, and the MP3 summary audio, and indexes text for search.
-6. After approval, the **Integration Worker** sends the recap email.
+1. Foydalanuvchi **Web App**'da bot yuboradi, mikrofondan yozadi yoki fayl yuklaydi.
+2. **API** so'rovni **PostgreSQL**'ga saqlaydi, mediani **Object Storage**'ga qo'yadi va **Redis**'ga job qo'yadi.
+3. **Integration Worker** **Attendee** botini yuboradi va uning yozuvini import qiladi.
+4. **Media Worker** audioni matnga aylantiradi va spikerlarni ajratadi.
+5. **AI Worker** tekshirilgan xulosa, JSON transkript va MP3 xulosa audiosini yozadi hamda matnni qidiruv uchun indekslaydi.
+6. Tasdiqdan keyin **Integration Worker** recap emailni yuboradi.
 
-## Containers
+## Konteynerlar
 
-| Container | Technology | Job |
+| Konteyner | Texnologiya | Vazifasi |
 | --- | --- | --- |
-| Web App | React, Vite, TypeScript | All screens |
-| API | Python, FastAPI | Login, workspaces, meetings, outputs, approvals, webhooks |
-| Realtime Gateway | FastAPI WebSockets | Live microphone recording, text chat |
-| PostgreSQL | PostgreSQL + pgvector | All records, search vectors, LangGraph checkpoints |
-| Redis | Redis | Job queue for Celery |
-| Object Storage | MinIO (S3-compatible) | Recordings, documents, output files |
-| Media Worker | Celery, FFmpeg | Audio preparation, STT, speakers, timestamps |
-| AI Worker | Celery, LangGraph | Summary and verification, JSON and MP3 files, RAG indexing |
-| Integration Worker | Celery, HTTPX | Attendee bots, approval and recap email |
-| Local AI | vLLM, faster-whisper, pyannote, TTS (candidates) | Optional local models |
+| Web App | React, Vite, TypeScript | Barcha ekranlar |
+| API | Python, FastAPI | Kirish, workspace'lar, uchrashuvlar, natijalar, tasdiqlar, webhook'lar |
+| Realtime Gateway | FastAPI WebSockets | Jonli mikrofondan yozish, matnli chat |
+| PostgreSQL | PostgreSQL + pgvector | Barcha yozuvlar, qidiruv vektorlari, LangGraph checkpoint'lari |
+| Redis | Redis | Celery uchun job navbati |
+| Object Storage | MinIO (S3-mos) | Yozuvlar, hujjatlar, natija fayllari |
+| Media Worker | Celery, FFmpeg | Audioni tayyorlash, STT, spikerlar, vaqt belgilari |
+| AI Worker | Celery, LangGraph | Xulosa va tekshiruv, JSON va MP3 fayllar, RAG indekslash |
+| Integration Worker | Celery, HTTPX | Attendee botlari, tasdiq va recap email |
+| Lokal AI | vLLM, faster-whisper, pyannote, TTS (nomzodlar) | Ixtiyoriy lokal modellar |
 
-Not drawn, to keep the picture simple:
-- the reverse proxy in front of the API;
-- the Celery scheduler for recovery sweeps;
-- LiveKit and the meeting agent, which come in Phase B.
+Rasmni sodda saqlash uchun chizilmagan:
+- API oldidagi reverse proxy;
+- tiklash tekshiruvlari uchun Celery scheduler;
+- LiveKit va meeting agent, ular Phase B'da keladi.

@@ -1,193 +1,193 @@
-# Audio Fundamentals for OnMeeting
+# OnMeeting uchun audio asoslari
 
-> **Scope update (2026-11-27).** Scope was refocused ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). The Chrome extension is removed and native LiveKit capture moves to Phase B. Browser microphone, upload, and the Attendee meeting bot remain the active capture sources. Findings below are kept as research history.
+> **Doiradagi o'zgarish (2026-11-27).** Loyiha doirasi qayta jamlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Chrome extension olib tashlandi, LiveKit orqali yozib olish Phase B'ga o'tdi. Brauzer mikrofoni, yuklash va Attendee meeting boti faol yozib olish manbalari bo'lib qoladi. Quyidagi topilmalar tadqiqot tarixi sifatida saqlangan.
 
-Technical Research Task 01 · Research and candidate design
+01-texnik tadqiqot vazifasi · Tadqiqot va nomzod dizayn
 
-OnMeeting needs to preserve what was recorded, provide models with compatible audio, and map each transcript segment and citation back to the media the user plays. Capture quality, processing format, and playback format are separate design choices. This document uses **16 kHz, signed 16-bit mono PCM** as an example processing format pending model compatibility and quality evaluation.
+OnMeeting yozib olingan narsani saqlashi, modellarga mos audio berishi va har bir transkript segmenti hamda havolani foydalanuvchi ijro qiladigan mediaga qayta bog'lashi kerak. Yozib olish sifati, qayta ishlash formati va ijro formati — alohida dizayn tanlovlari. Bu hujjat model mosligi va sifat baholanguncha misol sifatida **16 kHz, ishorali (signed) 16-bitli mono PCM**'ni qayta ishlash formati sifatida ishlatadi.
 
-## 1. From Sound to Digital Samples
+## 1. Tovushdan raqamli namunalarga
 
-Sound is a continuous variation in air pressure. A microphone converts it into an analog electrical signal. An analog-to-digital converter samples that signal at regular intervals and quantizes each amplitude to one of a finite number of values. Linear PCM stores the resulting amplitude codes at uniform time intervals. Sampling controls time resolution. Quantization controls amplitude resolution and introduces rounding error. Microphone position, room noise, analog gain, and upstream processing can affect the recording before any server conversion occurs.
+Tovush — havo bosimining uzluksiz o'zgarishi. Mikrofon uni analog elektr signaliga aylantiradi. Analog-raqamli o'zgartirgich bu signaldan muntazam oraliqlarda namuna (sample) oladi va har bir amplitudani cheklangan qiymatlardan biriga kvantlaydi. Chiziqli PCM natijadagi amplituda kodlarini bir xil vaqt oraliqlarida saqlaydi. Namuna olish vaqt aniqligini boshqaradi. Kvantlash amplituda aniqligini boshqaradi va yaxlitlash xatosini kiritadi. Mikrofon joylashuvi, xona shovqini, analog kuchaytirish va oldingi qayta ishlash server konvertatsiyasidan oldinoq yozuvga ta'sir qilishi mumkin.
 
 ```mermaid
 flowchart LR
-    Sound["Sound pressure"] --> Mic["Microphone and analog signal"]
-    Mic --> Filter["Anti-alias low-pass filter"]
-    Filter --> Sample["Sample at regular time intervals"]
-    Sample --> Quantize["Quantize each amplitude"]
-    Quantize --> PCM["Digital PCM samples"]
+    Sound["Tovush bosimi"] --> Mic["Mikrofon va analog signal"]
+    Mic --> Filter["Anti-alias past chastota filtri"]
+    Filter --> Sample["Muntazam vaqt oraliqlarida namuna olish"]
+    Sample --> Quantize["Har bir amplitudani kvantlash"]
+    Quantize --> PCM["Raqamli PCM namunalar"]
 ```
 
-### Sample rate and the Nyquist–Shannon principle
+### Namuna olish chastotasi va Nyquist–Shannon tamoyili
 
-Sample rate measures samples per second **per channel**. At 48 kHz, each channel contains 48,000 sample values per second. For ideal reconstruction of a baseband signal limited to bandwidth $B$, use a sample rate greater than $2B$ in practice. Half the sample rate is the Nyquist frequency. Real filters need a transition band, so keep the intended passband below that limit. A 16 kHz waveform has an 8 kHz Nyquist frequency. Without adequate filtering, a 10 kHz tone sampled at 16 kHz can appear at 6 kHz. This folding is aliasing and cannot be reliably undone from the sampled waveform. Upsampling cannot restore frequencies removed upstream. [Shannon, *Communication in the Presence of Noise*, § II](https://fab.cba.mit.edu/classes/S62.12/docs/Shannon_noise.pdf), [FFmpeg resampler documentation](https://ffmpeg.org/ffmpeg-resampler.html).
+Namuna olish chastotasi (sample rate) **har bir kanal uchun** soniyadagi namunalar sonini o'lchaydi. 48 kHz'da har bir kanalda soniyasiga 48 000 namuna qiymati bor. $B$ kenglik bilan cheklangan asosiy polosa signalini ideal tiklash uchun amalda $2B$ dan katta namuna olish chastotasi ishlatiladi. Namuna olish chastotasining yarmi — Nyquist chastotasi. Haqiqiy filtrlarga o'tish polosasi kerak, shuning uchun mo'ljallangan o'tkazish polosasi shu chegaradan pastda saqlanadi. 16 kHz to'lqin shaklining Nyquist chastotasi 8 kHz. Yetarli filtrlashsiz 16 kHz'da namuna olingan 10 kHz ohang 6 kHz'da paydo bo'lishi mumkin. Bu "buklanish" — aliasing, va uni namuna olingan to'lqin shaklidan ishonchli qaytarib bo'lmaydi. Chastotani oshirish (upsampling) oldinroq olib tashlangan chastotalarni tiklay olmaydi. [Shannon, *Communication in the Presence of Noise*, § II](https://fab.cba.mit.edu/classes/S62.12/docs/Shannon_noise.pdf), [FFmpeg resampler hujjatlari](https://ffmpeg.org/ffmpeg-resampler.html).
 
-### Bit depth, sample formats, and bytes
+### Bit chuqurligi, namuna formatlari va baytlar
 
-Signed $N$-bit two’s-complement PCM has $2^N$ possible codes, from $-2^{N-1}$ to $2^{N-1}-1$. Signed 16-bit PCM has 65,536 codes from −32,768 to +32,767. Dividing by 32,768 is one way to convert these codes to floating-point values from −1 to just below +1. Integer PCM is one possible representation. Decoders and audio APIs may use floating-point buffers, different signedness, or wider storage words. For example, conventional 8-bit PCM in WAVE is unsigned. Use the stored bytes per sample in size calculations when valid bits and storage width differ. [Microsoft waveform audio data types](https://learn.microsoft.com/en-us/windows/win32/multimedia/devices-and-data-types), [RTP L16 specification](https://datatracker.ietf.org/doc/html/rfc3551#section-4.5.11).
+Ishorali $N$-bitli ikkiga to'ldiruvchi (two's-complement) PCM'da $-2^{N-1}$ dan $2^{N-1}-1$ gacha $2^N$ ta mumkin bo'lgan kod bor. Ishorali 16-bitli PCM'da −32 768 dan +32 767 gacha 65 536 ta kod bor. 32 768 ga bo'lish — bu kodlarni −1 dan +1 ga sal yetmagan qiymatgacha bo'lgan suzuvchi nuqtali qiymatlarga aylantirishning bir usuli. Butun sonli PCM — mumkin bo'lgan ko'rinishlardan biri. Dekoderlar va audio API'lar suzuvchi nuqtali buferlar, boshqa ishoralilik yoki kengroq saqlash so'zlaridan foydalanishi mumkin. Masalan, WAVE'dagi an'anaviy 8-bitli PCM ishorasiz. Haqiqiy bitlar va saqlash kengligi farq qilsa, hajm hisoblarida bir namunaga saqlangan baytlardan foydalaning. [Microsoft waveform audio ma'lumot turlari](https://learn.microsoft.com/en-us/windows/win32/multimedia/devices-and-data-types), [RTP L16 spetsifikatsiyasi](https://datatracker.ietf.org/doc/html/rfc3551#section-4.5.11).
 
-| Signed 16-bit value | Hexadecimal word | Little-endian bytes | Big-endian bytes |
+| Ishorali 16-bitli qiymat | O'n oltilik so'z | Little-endian baytlar | Big-endian baytlar |
 | ---: | --- | --- | --- |
 | 0 | `0000` | `00 00` | `00 00` |
 | 1 | `0001` | `01 00` | `00 01` |
 | −2 | `FFFE` | `FE FF` | `FF FE` |
-| −32,768 | `8000` | `00 80` | `80 00` |
-| +32,767 | `7FFF` | `FF 7F` | `7F FF` |
+| −32 768 | `8000` | `00 80` | `80 00` |
+| +32 767 | `7FFF` | `FF 7F` | `7F FF` |
 
-A sample frame contains one sample value from each channel at a common instant. Packed stereo commonly interleaves values as `L0 R0 L1 R1`. Planar audio keeps one buffer per channel. Raw PCM bytes have no self-describing header. Sender and receiver must agree on rate, sample representation, byte order, channel order, and packing. FFmpeg’s `s16le` denotes signed 16-bit little-endian raw PCM. RTP L16 uses big-endian bytes, so the two require different decoding conventions. [FFmpeg formats documentation](https://ffmpeg.org/ffmpeg-formats.html), [RTP L16 specification](https://datatracker.ietf.org/doc/html/rfc3551#section-4.5.11).
+Namuna kadri (sample frame) bir vaqt lahzasidagi har bir kanaldan bittadan namuna qiymatini o'z ichiga oladi. Zich (packed) stereo odatda qiymatlarni `L0 R0 L1 R1` tarzida navbatlashtiradi. Planar audio har bir kanal uchun bitta bufer saqlaydi. Xom PCM baytlarida o'zini tavsiflaydigan sarlavha yo'q. Yuboruvchi va qabul qiluvchi chastota, namuna ko'rinishi, bayt tartibi, kanal tartibi va zichlash bo'yicha kelishishi kerak. FFmpeg'ning `s16le` — ishorali 16-bitli little-endian xom PCM. RTP L16 big-endian baytlardan foydalanadi, shuning uchun ikkalasi turli dekodlash qoidalarini talab qiladi. [FFmpeg formatlar hujjatlari](https://ffmpeg.org/ffmpeg-formats.html), [RTP L16 spetsifikatsiyasi](https://datatracker.ietf.org/doc/html/rfc3551#section-4.5.11).
 
-## 2. Channels, Tracks, Codecs, and Containers
+## 2. Kanallar, treklar, kodeklar va konteynerlar
 
-**Mono** has one channel, **stereo** has two, and **multichannel** audio can contain additional positions or sources. A media container may hold several independent audio tracks, each with its own channels and timestamps. Stereo inside one mixed track can contain many speakers. Separate participant tracks can preserve attribution and overlapping speech if the capture system exposes stable track ownership and timing. Audio played into a participant’s microphone or shared by that participant can still contain other voices. Keep track ownership distinct from speaker identity inferred from speech.
+**Mono**'da bitta kanal, **stereo**'da ikkita bor, **ko'p kanalli** audio esa qo'shimcha pozitsiyalar yoki manbalarni o'z ichiga olishi mumkin. Media konteyner har biri o'z kanallari va vaqt belgilariga ega bir nechta mustaqil audio treklarni saqlashi mumkin. Bitta aralash trek ichidagi stereoda ko'p spikerlar bo'lishi mumkin. Agar yozib olish tizimi treklar egaligi va vaqtini barqaror ko'rsatsa, alohida ishtirokchi treklari kimga tegishlilikni va ustma-ust nutqni saqlashi mumkin. Ishtirokchi mikrofoniga ijro qilingan yoki u ulashgan audioda baribir boshqa ovozlar bo'lishi mumkin. Trek egaligini nutqdan taxmin qilingan spiker shaxsidan alohida tuting.
 
-A **codec** describes how media is encoded and decoded. A **container** organizes encoded streams, timestamps, and metadata. WAV commonly wraps uncompressed PCM. MP4 can carry AAC audio and video. WebM can carry Opus audio and video, and Ogg can wrap Opus. A filename or MIME declaration is a hint. Probe the actual streams and validate decoding before accepting their processing results. Remuxing changes the container without re-encoding the selected streams when the destination supports them. Transcoding decodes and re-encodes, which can add generation loss with lossy codecs. [FFmpeg stream selection and streamcopy](https://ffmpeg.org/ffmpeg.html), [Ogg Opus mapping](https://www.rfc-editor.org/rfc/rfc7845.html).
+**Kodek** media qanday kodlanishi va dekodlanishini tavsiflaydi. **Konteyner** kodlangan oqimlar, vaqt belgilari va metama'lumotlarni tartibga soladi. WAV odatda siqilmagan PCM'ni o'raydi. MP4 AAC audio va videoni tashishi mumkin. WebM Opus audio va videoni tashishi mumkin, Ogg esa Opus'ni o'rashi mumkin. Fayl nomi yoki MIME e'loni — faqat ishora. Qayta ishlash natijalarini qabul qilishdan oldin haqiqiy oqimlarni tekshiring (probe) va dekodlashni tasdiqlang. Remuxing manzil qo'llab-quvvatlasa, tanlangan oqimlarni qayta kodlamasdan konteynerni o'zgartiradi. Transkodlash dekodlab, qayta kodlaydi, bu yo'qotishli kodeklarda avlod yo'qotishini qo'shishi mumkin. [FFmpeg oqim tanlash va streamcopy](https://ffmpeg.org/ffmpeg.html), [Ogg Opus mapping](https://www.rfc-editor.org/rfc/rfc7845.html).
 
-| Representation | What decoding produces | OnMeeting trade-off |
+| Ko'rinish | Dekodlash nima beradi | OnMeeting uchun trade-off |
 | --- | --- | --- |
-| Uncompressed linear PCM | The stored sample values | Straightforward for model inputs and fixtures. Storage and transmission grow linearly with sample rate, width, channels, and duration. |
-| Lossless compression such as FLAC | The same PCM samples that were encoded | Can reduce storage while preserving those samples. Savings depend on content, and receiving tools must support the codec. |
-| Lossy compression such as Opus, AAC, or MP3 | An approximation of the encoded source signal | Saves bandwidth and storage. Low bitrates and repeated transcoding can degrade speech cues, especially speech in noise or overlapping speech. |
+| Siqilmagan chiziqli PCM | Saqlangan namuna qiymatlari | Model kirishlari va test fayllari uchun oddiy. Saqlash va uzatish namuna chastotasi, kenglik, kanallar va davomiylikka chiziqli bog'liq o'sadi. |
+| FLAC kabi yo'qotishsiz siqish | Kodlangan aynan o'sha PCM namunalar | Namunalarni saqlagan holda joyni kamaytirishi mumkin. Tejash kontentga bog'liq va qabul qiluvchi vositalar kodekni qo'llab-quvvatlashi kerak. |
+| Opus, AAC yoki MP3 kabi yo'qotishli siqish | Kodlangan manba signalining taxminiy nusxasi | O'tkazish kengligi va joyni tejaydi. Past bitreytlar va takroriy transkodlash nutq belgilarini, ayniqsa shovqindagi yoki ustma-ust nutqni yomonlashtirishi mumkin. |
 
-Decoding a lossy original to PCM preserves the decoder output. It cannot undo information loss from the original encoding. OnMeeting should retain the material it actually received, including its container and track layout where available. [Opus specification](https://www.rfc-editor.org/rfc/rfc6716.html), [FLAC specification](https://www.rfc-editor.org/rfc/rfc9639.html).
+Yo'qotishli aslni PCM'ga dekodlash dekoder chiqishini saqlaydi. U asl kodlashdagi ma'lumot yo'qotishini qaytara olmaydi. OnMeeting haqiqatan olgan materialni, mavjud bo'lsa konteyner va treklar tuzilishi bilan saqlashi kerak. [Opus spetsifikatsiyasi](https://www.rfc-editor.org/rfc/rfc6716.html), [FLAC spetsifikatsiyasi](https://www.rfc-editor.org/rfc/rfc9639.html).
 
-## 3. Bitrate and Size Calculations
+## 3. Bitreyt va hajm hisoblari
 
-For packed PCM, multiply sample rate by stored bits per sample and channel count to obtain bits per second. Divide by eight to obtain bytes per second, then multiply by duration. These are payload sizes. Exclude file headers, padding, transport overhead, and metadata. Here kbit/s and MB use decimal units, while MiB uses 1,048,576 bytes. Three hours is 10,800 seconds.
+Zich PCM uchun soniyadagi bitlarni olish uchun namuna chastotasini bir namunaga saqlangan bitlar va kanallar soniga ko'paytiring. Soniyadagi baytlarni olish uchun sakkizga bo'ling, keyin davomiylikka ko'paytiring. Bular foydali yuk (payload) hajmlari. Fayl sarlavhalari, to'ldirish, transport qo'shimchasi va metama'lumotlar hisobga olinmaydi. Bu yerda kbit/s va MB o'nlik birliklar, MiB esa 1 048 576 bayt. Uch soat — 10 800 soniya.
 
-| Case | Calculation | Result |
+| Holat | Hisob | Natija |
 | --- | --- | --- |
-| Candidate speech PCM | 16,000 × 16 × 1 | 256,000 bit/s or 32,000 B/s |
-| Three hours of candidate PCM | 32,000 × 10,800 | 345,600,000 B = 345.6 MB ≈ 329.59 MiB |
-| Three hours of 48 kHz 16-bit stereo PCM | 48,000 × 16 × 2 ÷ 8 × 10,800 | 2,073,600,000 B = 2,073.6 MB ≈ 1,977.54 MiB |
-| 20 ms of candidate PCM | 16,000 × 0.020 × 2 | 320 sample frames = 640 B |
-| 30 s of candidate PCM | 32,000 × 30 | 960,000 B = 0.96 MB |
-| Three-hour compressed audio at an assumed 64 kbit/s average | 64,000 ÷ 8 × 10,800 | Approximately 86.4 MB before overhead |
-| Three-hour video and audio at assumed averages of 2 Mbit/s and 128 kbit/s | 2,128,000 ÷ 8 × 10,800 | Approximately 2,872.8 MB before overhead |
+| Nomzod nutq PCM | 16 000 × 16 × 1 | 256 000 bit/s yoki 32 000 B/s |
+| Uch soatlik nomzod PCM | 32 000 × 10 800 | 345 600 000 B = 345,6 MB ≈ 329,59 MiB |
+| Uch soatlik 48 kHz 16-bitli stereo PCM | 48 000 × 16 × 2 ÷ 8 × 10 800 | 2 073 600 000 B = 2 073,6 MB ≈ 1 977,54 MiB |
+| 20 ms nomzod PCM | 16 000 × 0,020 × 2 | 320 namuna kadri = 640 B |
+| 30 s nomzod PCM | 32 000 × 30 | 960 000 B = 0,96 MB |
+| Taxminiy o'rtacha 64 kbit/s'dagi uch soatlik siqilgan audio | 64 000 ÷ 8 × 10 800 | Qo'shimchalarsiz taxminan 86,4 MB |
+| Taxminiy o'rtacha 2 Mbit/s va 128 kbit/s'dagi uch soatlik video va audio | 2 128 000 ÷ 8 × 10 800 | Qo'shimchalarsiz taxminan 2 872,8 MB |
 
-These are arithmetic examples. A variable-bitrate encoding and its container will vary in size. Decoded memory usage can be much larger than upload size. For example, a 48 kHz float32 mono decode uses the same payload bytes per second as 48 kHz signed 16-bit stereo. Intermediate buffers, copies, and parallel jobs add to peak memory.
+Bular arifmetik misollar. O'zgaruvchan bitreytli kodlash va uning konteyneri hajm bo'yicha farq qiladi. Dekodlangan xotira sarfi yuklash hajmidan ancha katta bo'lishi mumkin. Masalan, 48 kHz float32 mono dekod soniyasiga 48 kHz ishorali 16-bitli stereo bilan bir xil foydali yuk baytlarini ishlatadi. Oraliq buferlar, nusxalar va parallel job'lar eng yuqori xotira sarfiga qo'shiladi.
 
-## 4. Streaming, Processing, and Conversion
+## 4. Oqim, qayta ishlash va konvertatsiya
 
-| Unit | Role | OnMeeting implication |
+| Birlik | Vazifasi | OnMeeting uchun ahamiyati |
 | --- | --- | --- |
-| PCM sample frame | One simultaneous sample from each channel | Count sample frames per channel when converting a PCM index to elapsed time. |
-| Codec frame or transport message | A small unit used for encoding or delivery | Packet duration and sender batching can vary. Track order, timestamps, and discontinuities. Preserve recoverable audio and handle duplicate delivery after reconnect. |
-| Recorder blob | An event-driven piece of encoded recorder output | Blob timing can vary. Individual pieces may depend on container headers or previous fragments and may be unplayable alone. Avoid using blob count as a clock. |
-| Processing chunk | A bounded unit for batch decoding, transcription, or diarization | Choose boundaries using model limits and speech pauses where feasible. A chunk can span many transport messages. Context and overlap improve boundary recognition but increase work and require result reconciliation. |
+| PCM namuna kadri | Har bir kanaldan bir vaqtdagi bitta namuna | PCM indeksini o'tgan vaqtga aylantirishda har bir kanal uchun namuna kadrlarini sanang. |
+| Kodek kadri yoki transport xabari | Kodlash yoki yetkazish uchun ishlatiladigan kichik birlik | Paket davomiyligi va yuboruvchi guruhlashi farq qilishi mumkin. Tartib, vaqt belgilari va uzilishlarni kuzating. Tiklasa bo'ladigan audioni saqlang va qayta ulanishdan keyin takroriy yetkazishni boshqaring. |
+| Recorder blob | Hodisaga asoslangan kodlangan recorder chiqishi bo'lagi | Blob vaqti farq qilishi mumkin. Alohida bo'laklar konteyner sarlavhalari yoki oldingi bo'laklarga bog'liq bo'lishi va yolg'iz ijro bo'lmasligi mumkin. Blob sonini soat sifatida ishlatmang. |
+| Qayta ishlash bo'lagi (chunk) | Batch dekodlash, transkripsiya yoki diarization uchun chegaralangan birlik | Chegaralarni imkon qadar model chegaralari va nutq pauzalari bo'yicha tanlang. Bo'lak ko'p transport xabarlarini qamrashi mumkin. Kontekst va ustma-ust kesim chegarani tanishni yaxshilaydi, lekin ishni ko'paytiradi va natijalarni solishtirishni talab qiladi. |
 
-The 20 ms and 30 s examples illustrate different units. Neither is an approved capture interval or processing chunk length. For live partials, short buffers can improve responsiveness but increase message overhead. Longer buffers reduce overhead and can add delay. [W3C MediaStream Recording](https://www.w3.org/TR/mediastream-recording/), [Opus framing](https://www.rfc-editor.org/rfc/rfc6716.html).
+20 ms va 30 s misollari turli birliklarni ko'rsatadi. Ularning hech biri tasdiqlangan yozish oralig'i yoki qayta ishlash bo'lagi uzunligi emas. Jonli qisman natijalar uchun qisqa buferlar javob tezligini yaxshilashi, lekin xabarlar qo'shimchasini oshirishi mumkin. Uzunroq buferlar qo'shimchani kamaytiradi va kechikish qo'shishi mumkin. [W3C MediaStream Recording](https://www.w3.org/TR/mediastream-recording/), [Opus kadrlash](https://www.rfc-editor.org/rfc/rfc6716.html).
 
-- **Resampling** changes the number of sample frames per second while preserving duration, subject to rounding, filtering, and alignment. Downsampling requires anti-alias filtering. Changing the rate label on unchanged bytes changes playback speed and pitch instead.
-- **Downmixing** combines channels. An illustrative stereo mix is `0.5 × L + 0.5 × R`. It can reduce bandwidth and simplify model input, but may cancel opposite-phase signals, mask an individual voice, or discard spatial and turn-taking cues. Keep independently available tracks and compare per-track processing with a mix, especially for overlapping speakers.
-- **Clipping** occurs when peaks exceed the allowed signal range and saturate. It can occur in the microphone chain, during gain or mixing, or when converting to integer samples. Leave headroom and measure peaks. Lowering the gain of pre-clipped audio cannot recover clipped detail.
-- **Normalization** can mean format standardization or level adjustment. Peak normalization scales by the largest sample magnitude. Loudness normalization targets perceived program level and should account for true peaks. Segment-by-segment gain changes or aggressive processing can amplify background noise and alter speaker cues. Evaluate any level adjustment against unchanged decoded input.
+- **Qayta namuna olish (resampling)** yaxlitlash, filtrlash va moslashtirishni hisobga olgan holda davomiylikni saqlab, soniyadagi namuna kadrlari sonini o'zgartiradi. Chastotani pasaytirish anti-alias filtrlashni talab qiladi. O'zgarmagan baytlardagi chastota yorlig'ini o'zgartirish esa ijro tezligi va ohang balandligini o'zgartiradi.
+- **Kanallarni aralashtirish (downmixing)** kanallarni birlashtiradi. Tushuntiruvchi stereo aralashma: `0.5 × L + 0.5 × R`. U o'tkazish kengligini kamaytirib, model kirishini soddalashtirishi mumkin, lekin qarama-qarshi fazali signallarni o'chirib yuborishi, alohida ovozni bosib ketishi yoki makon va navbat belgilarini yo'qotishi mumkin. Mustaqil mavjud treklarni saqlang va har bir trekni alohida qayta ishlashni aralashma bilan solishtiring, ayniqsa ustma-ust gapiradigan spikerlar uchun.
+- **Kesilish (clipping)** cho'qqilar ruxsat etilgan signal oralig'idan oshib, to'yinganda yuz beradi. U mikrofon zanjirida, kuchaytirish yoki aralashtirishda yoki butun sonli namunalarga aylantirishda yuz berishi mumkin. Zaxira (headroom) qoldiring va cho'qqilarni o'lchang. Oldindan kesilgan audioning kuchini pasaytirish kesilgan tafsilotni qaytara olmaydi.
+- **Normallashtirish** format standartlash yoki daraja sozlashni bildirishi mumkin. Cho'qqi bo'yicha normallashtirish eng katta namuna kattaligiga qarab masshtablaydi. Balandlik (loudness) bo'yicha normallashtirish idrok qilinadigan dastur darajasini nishonga oladi va haqiqiy cho'qqilarni hisobga olishi kerak. Segment-segment kuchaytirish o'zgarishlari yoki agressiv qayta ishlash fon shovqinini kuchaytirishi va spiker belgilarini o'zgartirishi mumkin. Har qanday daraja sozlashni o'zgarmagan dekodlangan kirish bilan solishtirib baholang.
 
-[FFmpeg resampler documentation](https://ffmpeg.org/ffmpeg-resampler.html), [FFmpeg audio filters, including pan and loudnorm](https://ffmpeg.org/ffmpeg-filters.html).
+[FFmpeg resampler hujjatlari](https://ffmpeg.org/ffmpeg-resampler.html), [FFmpeg audio filtrlari, jumladan pan va loudnorm](https://ffmpeg.org/ffmpeg-filters.html).
 
-## 5. Timeline Reconstruction and Evidence
+## 5. Vaqt chizig'ini tiklash va dalillar
 
-Treat the playable source timeline as the coordinate system for transcripts, speaker turns, waveform, and quoted evidence. Preserve submitted media timestamps and stream start offsets. Container presentation timestamps (PTS) are in each stream’s time base. For example, PTS 240,000 in a 1/48,000-second time base is five seconds in that stream’s timestamp coordinate. If the chosen playable timeline origin is PTS 48,000 in the same time base, its playback offset is four seconds. Choose and record a common origin before aligning multiple tracks. Codec delay, trimming, padding, delayed track starts, gaps, and a change of clock after reconnect may require different mappings for different intervals. [FFmpeg timestamp and stream documentation](https://ffmpeg.org/ffmpeg.html), [FFprobe packet and frame inspection](https://ffmpeg.org/ffprobe.html).
+Ijro qilinadigan manba vaqt chizig'ini transkriptlar, spiker navbatlari, waveform va iqtibos qilingan dalillar uchun koordinata tizimi sifatida qarang. Yuborilgan media vaqt belgilari va oqim boshlanish siljishlarini saqlang. Konteyner taqdimot vaqt belgilari (PTS) har bir oqimning vaqt asosida (time base) bo'ladi. Masalan, 1/48 000 soniyalik vaqt asosidagi PTS 240 000 shu oqim vaqt belgisi koordinatasida besh soniya. Agar tanlangan ijro vaqt chizig'i boshi xuddi shu vaqt asosidagi PTS 48 000 bo'lsa, uning ijro siljishi to'rt soniya. Bir nechta trekni moslashtirishdan oldin umumiy boshni tanlang va yozib qo'ying. Kodek kechikishi, kesish, to'ldirish, kech boshlangan treklar, bo'shliqlar va qayta ulanishdan keyin soatning o'zgarishi turli oraliqlar uchun turli moslashtirishlarni talab qilishi mumkin. [FFmpeg vaqt belgilari va oqimlar hujjatlari](https://ffmpeg.org/ffmpeg.html), [FFprobe paket va kadrlarni tekshirish](https://ffmpeg.org/ffprobe.html).
 
-For a contiguous, rate-correct processing chunk, `global time = mapped source time of chunk sample zero + local time`. Use integer sample-frame indices or rational time bases where available, converting at system boundaries to avoid accumulated rounding. For example, if a 16 kHz chunk starts at source time 58.000 s, a word at local sample-frame index 38,400 occurs at 58.000 + 38,400 ÷ 16,000 = **60.400 s**. If a previous chunk reports that same word at 60.400 s globally, reconcile the two observations in the overlapping interval. Compare timing, text, and track or speaker context before choosing a boundary or deduplicating. Keep genuine repeated words and simultaneous speaker turns. The addition formula applies only within a mapped contiguous interval. If silence is removed or gaps are padded, retain the mapping and represent gaps explicitly.
+Uzluksiz, chastotasi to'g'ri qayta ishlash bo'lagi uchun `umumiy vaqt = bo'lak nolinchi namunasining moslashtirilgan manba vaqti + lokal vaqt`. Mavjud bo'lsa, butun sonli namuna kadri indekslari yoki ratsional vaqt asoslaridan foydalaning, yig'ilib boradigan yaxlitlashdan qochish uchun tizim chegaralarida konvertatsiya qiling. Masalan, agar 16 kHz bo'lak manba vaqti 58,000 s'da boshlansa, lokal namuna kadri indeksi 38 400 dagi so'z 58,000 + 38 400 ÷ 16 000 = **60,400 s**'da bo'ladi. Agar oldingi bo'lak xuddi shu so'zni umumiy 60,400 s'da ko'rsatsa, ustma-ust oraliqdagi ikki kuzatuvni solishtiring. Chegarani tanlash yoki takrorni olib tashlashdan oldin vaqt, matn va trek yoki spiker kontekstini solishtiring. Haqiqiy takrorlangan so'zlar va bir vaqtdagi spiker navbatlarini saqlang. Qo'shish formulasi faqat moslashtirilgan uzluksiz oraliq ichida ishlaydi. Agar jimlik olib tashlansa yoki bo'shliqlar to'ldirilsa, moslashtirishni saqlang va bo'shliqlarni aniq ko'rsating.
 
 ```mermaid
 flowchart LR
-    Source["Source timestamps and track offsets"] --> Map["Map captured intervals to playback time"]
-    Map --> A["Chunk A with source start"]
-    Map --> B["Chunk B with overlapping context"]
-    A --> Local["Model timestamps relative to each chunk"]
+    Source["Manba vaqt belgilari va trek siljishlari"] --> Map["Yozilgan oraliqlarni ijro vaqtiga moslashtirish"]
+    Map --> A["Manba boshi bilan A bo'lak"]
+    Map --> B["Ustma-ust kontekstli B bo'lak"]
+    A --> Local["Har bir bo'lakka nisbatan model vaqt belgilari"]
     B --> Local
-    Local --> Global["Convert to source playback offsets"]
-    Global --> Merge["Reconcile overlap and preserve genuine simultaneous speech"]
-    Merge --> Seek["Validate transcript seeks and evidence citations"]
+    Local --> Global["Manba ijro siljishlariga aylantirish"]
+    Global --> Merge["Ustma-ust qismni solishtirish va haqiqiy bir vaqtdagi nutqni saqlash"]
+    Merge --> Seek["Transkript o'tishlari va dalil havolalarini tekshirish"]
 ```
 
-Track alignment and diarization solve different problems. A track can join late or drift relative to others. A speaker label can be local to a chunk. Review both before assigning identities or stitching speaker turns. Use manually labeled anchors at the start, across segment boundaries, after interruptions, and near the end of long recordings. Compare absolute errors and disclose failed or missing alignment. The three-hour fixture and p95 alignment tolerance in Task 04 remain proposed evaluation targets.
+Treklarni moslashtirish va diarization turli muammolarni hal qiladi. Trek kech qo'shilishi yoki boshqalarga nisbatan siljishi mumkin. Spiker nomi bo'lak ichida lokal bo'lishi mumkin. Shaxslarni belgilash yoki spiker navbatlarini tikishdan oldin ikkalasini ko'rib chiqing. Boshida, segment chegaralari bo'ylab, uzilishlardan keyin va uzun yozuvlar oxiriga yaqin qo'lda belgilangan nuqtalardan foydalaning. Absolyut xatolarni solishtiring va muvaffaqiyatsiz yoki yo'q moslashtirishni ochiq ayting. 04-vazifadagi uch soatlik test fayli va p95 moslashtirish xato chegarasi taklif qilingan baholash maqsadlari bo'lib qoladi.
 
-## 6. Application to the Five Capture Methods
+## 6. Beshta yozib olish usuliga qo'llash
 
-| Capture method | Original media to preserve | Processing and validation focus |
+| Yozib olish usuli | Saqlanadigan asl media | Qayta ishlash va tekshiruv yo'nalishi |
 | --- | --- | --- |
-| Browser microphone · `FR-CAP-001` | Audio actually captured and recoverable under the browser capture protocol, including documented gaps. Preserve the finalized original recording. | Check microphone permission, observe actual format, distinguish partial from final text, and reconnect to the same recording with deduplication. A disconnect can leave recoverable buffered audio or an interval never captured. |
-| File upload · `FR-CAP-002` | Original uploaded MP3, WAV, M4A, OGG, MP4, or WEBM bytes. | Validate and probe the selected streams. Extract audio from video for speech while preserving the video timeline and original. Treat absent or unsupported audio as an actionable processing outcome. |
-| Native LiveKit recording · `FR-CAP-003` | Authorized recording output and separate participant tracks where supported by the selected setup. | Verify track availability, track identity and starts, and any capture gaps. Preserve a composite if supplied and use per-track speech processing or an evaluated mix as appropriate. LiveKit documents track egress. Actual formats and capabilities require a proof of concept. |
-| External meeting bot · `FR-CAP-004` | Media delivered for the authorized capture request, with available timing and track metadata. | Verify provider authenticity and request association, then inspect the actual output. With Attendee, the primary provider, the documented output is a mixed MP4 or MP3 recording with a `start_timestamp_ms`. Individual tracks and finer timing detail are unvalidated. Never infer recording success or participant tracks from an unsupported status. |
-| Chrome extension · `FR-CAP-005` | Authorized tab and microphone capture, with separate sources where supported and appropriate. | Retain source identity, align tab and mic timing, and test continuity when the popup closes. When both capture the same voice through speaker bleed, assess echo and duplicated speech before mixing. Chrome documents tab capture. Microphone permission and actual extension lifecycle need independent validation. |
+| Brauzer mikrofoni · `FR-CAP-001` | Brauzer yozib olish protokoli bo'yicha haqiqatan yozilgan va tiklasa bo'ladigan audio, hujjatlashtirilgan bo'shliqlar bilan. Yakunlangan asl yozuvni saqlang. | Mikrofon ruxsatini tekshiring, haqiqiy formatni kuzating, qisman va yakuniy matnni ajrating va takrorni olib tashlash bilan o'sha yozuvga qayta ulaning. Uzilish tiklasa bo'ladigan buferdagi audio yoki umuman yozilmagan oraliq qoldirishi mumkin. |
+| Fayl yuklash · `FR-CAP-002` | Asl yuklangan MP3, WAV, M4A, OGG, MP4 yoki WEBM baytlari. | Tanlangan oqimlarni tekshiring. Video vaqt chizig'i va aslini saqlagan holda nutq uchun videodan audioni ajratib oling. Audio yo'q yoki qo'llab-quvvatlanmasa, buni nima qilish kerakligi aytilgan qayta ishlash natijasi sifatida qarang. |
+| LiveKit orqali yozish · `FR-CAP-003` | Ruxsat berilgan yozuv chiqishi va tanlangan sozlama qo'llab-quvvatlasa, alohida ishtirokchi treklari. | Treklar mavjudligi, trek identifikatori va boshlanishlari hamda yozuv bo'shliqlarini tekshiring. Kompozit berilsa saqlang va tegishlicha har bir trek bo'yicha nutqni qayta ishlash yoki baholangan aralashmadan foydalaning. LiveKit trek egress'ni hujjatlashtiradi. Haqiqiy formatlar va imkoniyatlar proof of concept talab qiladi. |
+| Tashqi meeting bot · `FR-CAP-004` | Ruxsat berilgan yozib olish so'rovi uchun yetkazilgan media, mavjud vaqt va trek metama'lumotlari bilan. | Provayder haqiqiyligi va so'rovga bog'liqligini tekshiring, keyin haqiqiy chiqishni ko'rib chiqing. Asosiy provayder Attendee bilan hujjatlashtirilgan chiqish — `start_timestamp_ms`'li aralash MP4 yoki MP3 yozuv. Alohida treklar va aniqroq vaqt tafsilotlari tekshirilmagan. Qo'llab-quvvatlanmaydigan holatdan hech qachon yozish muvaffaqiyati yoki ishtirokchi treklari haqida xulosa chiqarmang. |
+| Chrome extension · `FR-CAP-005` | Qo'llab-quvvatlansa va o'rinli bo'lsa, alohida manbalar bilan ruxsat berilgan tab va mikrofon yozuvi. | Manba identifikatorini saqlang, tab va mikrofon vaqtini moslashtiring va popup yopilganda uzluksizlikni sinang. Ikkalasi ham karnaydan sizib o'tgan bir xil ovozni yozsa, aralashtirishdan oldin aks-sado va takroriy nutqni baholang. Chrome tab capture'ni hujjatlashtiradi. Mikrofon ruxsati va haqiqiy extension hayot sikli mustaqil tekshiruvni talab qiladi. |
 
-[W3C MediaStream Recording](https://www.w3.org/TR/mediastream-recording/), [Chrome tabCapture documentation](https://developer.chrome.com/docs/extensions/reference/api/tabCapture), [LiveKit track egress](https://docs.livekit.io/transport/media/ingress-egress/egress/track/).
+[W3C MediaStream Recording](https://www.w3.org/TR/mediastream-recording/), [Chrome tabCapture hujjatlari](https://developer.chrome.com/docs/extensions/reference/api/tabCapture), [LiveKit track egress](https://docs.livekit.io/transport/media/ingress-egress/egress/track/).
 
-## 7. Conceptual Pipeline and Large-Media Constraints
+## 7. Konseptual pipeline va katta media cheklovlari
 
 ```mermaid
 flowchart TD
-    Capture["Authorized capture or upload"] --> Ingest["Shared ingestion and media validation"]
-    Ingest --> Original["Preserve original bytes, tracks, and available source timing"]
-    Original --> Play["Authorized playback or linked playback derivative"]
-    Ingest --> Observe["Probe actual format, streams, and timing"]
-    Observe --> Derive["Select, decode, and convert audio for each speech model"]
-    Derive --> Chunk["Stream or process bounded chunks with source offsets"]
-    Chunk --> Speech["Transcribe and attribute speakers"]
-    Speech --> Align["Align to source timeline and reconcile overlaps"]
-    Align --> Review["Review synchronized transcript and evidence"]
+    Capture["Ruxsat berilgan yozib olish yoki yuklash"] --> Ingest["Umumiy qabul qilish va media tekshiruvi"]
+    Ingest --> Original["Asl baytlar, treklar va mavjud manba vaqtini saqlash"]
+    Original --> Play["Ruxsatli ijro yoki bog'langan ijro hosilasi"]
+    Ingest --> Observe["Haqiqiy format, oqimlar va vaqtni tekshirish"]
+    Observe --> Derive["Har bir nutq modeli uchun audioni tanlash, dekodlash va aylantirish"]
+    Derive --> Chunk["Manba siljishlari bilan chegaralangan bo'laklarni oqim bilan uzatish yoki qayta ishlash"]
+    Chunk --> Speech["Matnga aylantirish va spikerlarni belgilash"]
+    Speech --> Align["Manba vaqt chizig'iga moslashtirish va ustma-ust qismlarni solishtirish"]
+    Align --> Review["Sinxron transkript va dalillarni ko'rib chiqish"]
     Play --> Review
 ```
 
-This is a research proposal. Validate authorization and applicable consent before capture, preserve accepted originals independently of converted assets, and keep enough source provenance to verify or reproduce a derivative. An authorized playback derivative may be appropriate for browser compatibility. Its timeline still needs a tested mapping. Model inputs can differ by task. Streaming STT, batch transcription, diarization, and speaker matching may each accept different sample rates, codecs, channel layouts, or buffers. Compare 16 kHz signed 16-bit mono against supported alternatives on reviewed fixtures and preserve per-track or higher-resolution media when available.
+Bu tadqiqot taklifi. Yozib olishdan oldin ruxsat va tegishli rozilikni tekshiring, qabul qilingan asl nusxalarni aylantirilgan fayllardan mustaqil saqlang va hosilani tekshirish yoki qayta yaratish uchun yetarli manba ma'lumotini saqlang. Brauzer mosligi uchun ruxsat berilgan ijro hosilasi o'rinli bo'lishi mumkin. Uning vaqt chizig'i baribir sinalgan moslashtirishni talab qiladi. Model kirishlari vazifaga qarab farq qilishi mumkin. Oqimli STT, batch transkripsiya, diarization va spikerni moslashtirish har biri turli namuna chastotalari, kodeklar, kanal tuzilishlari yoki buferlarni qabul qilishi mumkin. 16 kHz ishorali 16-bitli mono'ni ko'rib chiqilgan test fayllarida qo'llab-quvvatlanadigan muqobillar bilan solishtiring va mavjud bo'lsa, har bir trek bo'yicha yoki yuqoriroq aniqlikdagi mediani saqlang.
 
-For multi-hour recordings, compare limits at every boundary. Upload size, decoded duration, number of tracks, model request limits, worker memory, scratch space, wall time, and parallelism can be independent. Stream or spool incrementally where the format and selected tools allow. Some containers require seekable data or end-of-file metadata, so plan for bounded scratch storage and finalized uploads before batch inspection. Avoid allocating an entire decoded meeting in memory. Use asynchronous job status, bounded concurrency and retries, and idempotent reprocessing. Clean up temporary assets according to a reviewed policy. Measure the complete path with long audio and video fixtures, including damaged input and interrupted work. Restrict access to originals and derived audio, since both can contain private speech.
+Ko'p soatlik yozuvlar uchun har bir chegaradagi limitlarni solishtiring. Yuklash hajmi, dekodlangan davomiylik, treklar soni, model so'rov chegaralari, worker xotirasi, vaqtinchalik joy, ish vaqti va parallellik mustaqil bo'lishi mumkin. Format va tanlangan vositalar imkon bersa, bosqichma-bosqich oqim bilan uzating yoki vaqtinchalik faylga yozing. Ba'zi konteynerlar qidirsa bo'ladigan ma'lumot yoki fayl oxiridagi metama'lumotlarni talab qiladi, shuning uchun batch tekshiruvdan oldin chegaralangan vaqtinchalik joy va yakunlangan yuklashlarni rejalashtiring. Butun dekodlangan uchrashuvni xotiraga joylashtirmang. Asinxron job holati, chegaralangan parallellik va qayta urinishlar hamda idempotent qayta ishlashdan foydalaning. Vaqtinchalik fayllarni ko'rib chiqilgan siyosat bo'yicha tozalang. Butun yo'lni uzun audio va video test fayllari, jumladan buzilgan kirish va uzilgan ish bilan o'lchang. Asl nusxalar va hosila audioga kirishni cheklang, chunki ikkalasida ham maxfiy nutq bo'lishi mumkin.
 
-## 8. FFprobe and FFmpeg Examples
+## 8. FFprobe va FFmpeg misollari
 
-**FFprobe** inspects container and stream metadata, packets, or decoded frames. Metadata is useful for routing but can be absent or inaccurate. A successful probe does not establish that a long file decodes end to end. **FFmpeg** can demux, decode, explicitly select streams, filter and resample, encode, or remux. Prefer explicit stream mapping so multi-track inputs are handled deliberately. The examples below operate on local authorized fixtures and use distinct output names. They are illustrative and were not executed in this workspace. [FFprobe options and JSON output](https://ffmpeg.org/ffprobe.html), [FFmpeg stream selection and options](https://ffmpeg.org/ffmpeg.html).
+**FFprobe** konteyner va oqim metama'lumotlari, paketlar yoki dekodlangan kadrlarni tekshiradi. Metama'lumot marshrutlash uchun foydali, lekin yo'q yoki noto'g'ri bo'lishi mumkin. Muvaffaqiyatli tekshiruv uzun fayl boshidan oxirigacha dekodlanishini isbotlamaydi. **FFmpeg** demux, dekodlash, oqimlarni aniq tanlash, filtrlash va qayta namuna olish, kodlash yoki remux qila oladi. Ko'p trekli kirishlar ongli ravishda boshqarilishi uchun oqimlarni aniq moslashtirishni afzal ko'ring. Quyidagi misollar ruxsat berilgan lokal test fayllarida ishlaydi va turli chiqish nomlaridan foydalanadi. Ular tushuntirish uchun va bu ish joyida ishga tushirilmagan. [FFprobe variantlari va JSON chiqishi](https://ffmpeg.org/ffprobe.html), [FFmpeg oqim tanlash va variantlar](https://ffmpeg.org/ffmpeg.html).
 
 ```bash
-# Inspect all streams, including time bases, starts, codecs, and layouts.
+# Barcha oqimlarni tekshirish: vaqt asoslari, boshlanishlar, kodeklar va tuzilishlar.
 ffprobe -v error -show_format -show_streams -of json input.mp4
 
-# Inspect packet timestamps for the first audio stream in a bounded interval.
+# Chegaralangan oraliqda birinchi audio oqimining paket vaqt belgilarini tekshirish.
 ffprobe -v error -select_streams a:0 -read_intervals "%+5" -show_packets -of json input.mp4
 
-# Create a WAV derivative using the candidate processing format.
+# Nomzod qayta ishlash formatida WAV hosilasini yaratish.
 ffmpeg -nostdin -n -i input.mp4 -map 0:a:0 -vn -ac 1 -ar 16000 -c:a pcm_s16le speech.wav
 
-# Produce headerless PCM only when the receiver already knows its format.
+# Sarlavhasiz PCM faqat qabul qiluvchi formatni allaqachon bilsa yaratiladi.
 ffmpeg -nostdin -n -i input.mp4 -map 0:a:0 -vn -ac 1 -ar 16000 -c:a pcm_s16le -f s16le speech.pcm
 ```
 
-`0:a:0` selects the first audio stream from the first input. It does not select a particular channel or identify a participant. If the input has no such stream, route that error explicitly. For separate tracks, inspect and map each selected stream deliberately. A new WAV or raw stream alone does not preserve the playback offset of each original interval. Retain the mapping alongside job data before using derived timestamps as citations. Probe intervals can involve seeking and need not begin at an exact requested position. [FFprobe interval options](https://ffmpeg.org/ffprobe.html), [FFmpeg stream specifiers](https://ffmpeg.org/ffmpeg.html).
+`0:a:0` birinchi kirishdan birinchi audio oqimni tanlaydi. U ma'lum bir kanalni tanlamaydi yoki ishtirokchini aniqlamaydi. Agar kirishda bunday oqim bo'lmasa, bu xatoni aniq yo'naltiring. Alohida treklar uchun har bir tanlangan oqimni ongli ravishda tekshiring va moslashtiring. Yangi WAV yoki xom oqimning o'zi har bir asl oraliqning ijro siljishini saqlamaydi. Hosila vaqt belgilarini havola sifatida ishlatishdan oldin moslashtirishni job ma'lumotlari bilan birga saqlang. Tekshiruv oraliqlari qidirishni o'z ichiga olishi va aynan so'ralgan joydan boshlanmasligi mumkin. [FFprobe oraliq variantlari](https://ffmpeg.org/ffprobe.html), [FFmpeg oqim ko'rsatkichlari](https://ffmpeg.org/ffmpeg.html).
 
-## 9. Traceability and Research Decisions
+## 9. Kuzatuvchanlik va tadqiqot qarorlari
 
-| Topic | Relevant requirement IDs | Evidence to collect |
+| Mavzu | Tegishli talab ID'lari | Yig'iladigan dalillar |
 | --- | --- | --- |
-| Five capture paths and common ingestion | `FR-CAP-001` to `FR-CAP-007`, `NFR-REL-001`, `NFR-INT-001` | Format and lifecycle matrix, captured-versus-missing audio accounting, provider validation distinct from mocked tests |
-| Media preparation, original integrity, and long jobs | `FR-MED-001` to `FR-MED-004`, `NFR-PERF-004`, `NFR-DUR-001`, `NFR-COST-002` | Original checksums, peak memory and scratch space, per-request bounds, retries |
-| Speech streaming and speaker processing | `FR-STT-001` to `FR-STT-003`, `FR-SPK-001` to `FR-SPK-003`, `NFR-AIQ-002`, `NFR-AIQ-003` | Partial latency, speech and diarization scores, unknown-speaker rejection, per-track versus mixed results |
-| Alignment, review, and evidence | `FR-TRN-001`, `FR-TRN-003`, `FR-INT-002`, `NFR-AIQ-004` | Reference seek points, overlap and discontinuity tests, source-linked evidence |
-| Privacy and consent | `FR-ACL-001`, `FR-CAP-006`, `NFR-PRIV-001`, `NFR-PRIV-003`, `NFR-PRIV-004` | Approved recording rules, access checks, authorized external processing and retention rules |
+| Beshta yozib olish yo'li va umumiy qabul qilish | `FR-CAP-001` dan `FR-CAP-007` gacha, `NFR-REL-001`, `NFR-INT-001` | Format va hayot sikli matritsasi, yozilgan va yo'q audio hisobi, mock testlardan alohida provayder tekshiruvi |
+| Media tayyorlash, asl butunlik va uzun job'lar | `FR-MED-001` dan `FR-MED-004` gacha, `NFR-PERF-004`, `NFR-DUR-001`, `NFR-COST-002` | Asl checksum'lar, eng yuqori xotira va vaqtinchalik joy, har bir so'rov chegaralari, qayta urinishlar |
+| Nutq oqimi va spikerlarni qayta ishlash | `FR-STT-001` dan `FR-STT-003` gacha, `FR-SPK-001` dan `FR-SPK-003` gacha, `NFR-AIQ-002`, `NFR-AIQ-003` | Qisman natija kechikishi, nutq va diarization ballari, noma'lum spikerni rad etish, har bir trek va aralash natijalar |
+| Moslashtirish, ko'rib chiqish va dalillar | `FR-TRN-001`, `FR-TRN-003`, `FR-INT-002`, `NFR-AIQ-004` | Namunaviy o'tish nuqtalari, ustma-ust va uzilish testlari, manbaga bog'langan dalillar |
+| Maxfiylik va rozilik | `FR-ACL-001`, `FR-CAP-006`, `NFR-PRIV-001`, `NFR-PRIV-003`, `NFR-PRIV-004` | Tasdiqlangan yozib olish qoidalari, kirish tekshiruvlari, ruxsat berilgan tashqi qayta ishlash va saqlash qoidalari |
 
-[Functional requirements](../requirements/03-functional-requirements.md), [Non-functional requirements](../requirements/04-non-functional-requirements.md), [User flows and edge cases](../requirements/05-user-flows-and-edge-cases.md), [MVP scope and decision register](../requirements/06-mvp-and-stretch-goals.md).
+[Funksional talablar](../requirements/03-functional-requirements.md), [nofunksional talablar](../requirements/04-non-functional-requirements.md), [foydalanuvchi oqimlari va chekka holatlar](../requirements/05-user-flows-and-edge-cases.md), [MVP doirasi va qarorlar reyestri](../requirements/06-mvp-and-stretch-goals.md).
 
-Open decisions include model-specific accepted formats and rate choices, browser and provider formats, availability of participant tracks, mix and gain policies, overlap and chunk length, live buffering and reconnect behavior, cross-track clock alignment, and resource limits. Consent, retention, external AI processing rules, and the approved evaluation tolerances still require review. Validate these choices on a consented or synthetic corpus before finalizing the audio pipeline. No benchmark result is claimed here.
+Ochiq qarorlar: har bir modelga xos qabul qilinadigan formatlar va chastota tanlovlari, brauzer va provayder formatlari, ishtirokchi treklari mavjudligi, aralashtirish va kuchaytirish siyosatlari, ustma-ust kesim va bo'lak uzunligi, jonli buferlash va qayta ulanish xatti-harakati, treklararo soat moslashtirish va resurs chegaralari. Rozilik, saqlash muddati, tashqi AI qayta ishlash qoidalari va tasdiqlangan baholash xato chegaralari hali ko'rib chiqishni talab qiladi. Audio pipeline'ni yakunlashdan oldin bu tanlovlarni rozilik olingan yoki sintetik korpusda tekshiring. Bu yerda hech qanday benchmark natijasi da'vo qilinmaydi.
 
-## 10. Technical Defense Questions
+## 10. Texnik himoya savollari
 
-| Question | Concise answer |
+| Savol | Qisqa javob |
 | --- | --- |
-| What changes when audio is digitized? | Sampling discretizes time, and quantization maps amplitudes to finite codes. PCM stores the resulting values. |
-| Why filter a 48 kHz signal before converting to 16 kHz? | Energy above the new usable band can fold below 8 kHz without anti-alias filtering. |
-| How many codes does signed 16-bit PCM have? | 65,536, with values from −32,768 through +32,767. |
-| What does byte order change? | It changes how the bytes of a multi-byte sample value are arranged. Both ends must interpret the same order. |
-| Is stereo equivalent to two participant tracks? | Stereo has two channels within a stream. Participant tracks are independently scoped streams that may each contain multiple channels. |
-| What is the difference between Opus and WebM? | Opus encodes audio. WebM can carry encoded audio, video, and timing metadata. |
-| Does transcoding lossy audio to lossless restore detail? | It preserves the decoded approximation. Previously discarded information is unavailable. |
-| How large is three hours of the candidate PCM? | 345.6 MB of payload, approximately 329.59 MiB. |
-| Why distinguish a streaming frame from a processing chunk? | Transport uses small units for timely delivery. Batch chunks bound model work and include context across multiple transport units. |
-| What is lost when tracks are mixed to mono? | Independent source cues and spatial information can be lost. Overlapping voices may mask one another or partially cancel. |
-| Can normalization fix clipping? | It can reduce or raise levels, but cannot restore the signal shape lost during clipping. |
-| How do local model timestamps become playback timestamps? | Map the derivative’s chunk origin to the source timeline, then convert each local timestamp through that mapping. Handle discontinuities and overlap explicitly. |
-| What if the browser never captured part of a meeting? | Preserve available material, show the gap, and avoid producing transcript or evidence for nonexistent audio. |
-| What can FFprobe verify? | It can report detected stream and timing information. A complete decode or targeted validation is needed to test readability and alignment. |
-| Why keep both originals and derivatives? | Originals preserve submitted quality, timestamps, and tracks for playback and reprocessing. Derivatives serve specific compatibility and inference needs. |
-| Is 16 kHz mono PCM universal across the pipeline? | It is a candidate for models that accept it. Retain original data and evaluate formats independently for each model and capture path. |
+| Audio raqamlashtirilganda nima o'zgaradi? | Namuna olish vaqtni diskret qiladi, kvantlash esa amplitudalarni cheklangan kodlarga moslashtiradi. PCM natijadagi qiymatlarni saqlaydi. |
+| Nega 48 kHz signalni 16 kHz'ga aylantirishdan oldin filtrlash kerak? | Anti-alias filtrlashsiz yangi foydalanish polosasidan yuqoridagi energiya 8 kHz'dan pastga buklanishi mumkin. |
+| Ishorali 16-bitli PCM'da nechta kod bor? | 65 536 ta, −32 768 dan +32 767 gacha qiymatlar. |
+| Bayt tartibi nimani o'zgartiradi? | Ko'p baytli namuna qiymatining baytlari qanday joylashishini o'zgartiradi. Ikkala tomon bir xil tartibni tushunishi kerak. |
+| Stereo ikkita ishtirokchi trekiga tengmi? | Stereo — bitta oqim ichidagi ikki kanal. Ishtirokchi treklari — har biri bir nechta kanalni o'z ichiga olishi mumkin bo'lgan mustaqil oqimlar. |
+| Opus va WebM o'rtasidagi farq nima? | Opus audioni kodlaydi. WebM kodlangan audio, video va vaqt metama'lumotlarini tashishi mumkin. |
+| Yo'qotishli audioni yo'qotishsizga transkodlash tafsilotni tiklaydimi? | U dekodlangan taxminiy nusxani saqlaydi. Oldin tashlab yuborilgan ma'lumot qaytmaydi. |
+| Uch soatlik nomzod PCM qancha joy oladi? | 345,6 MB foydali yuk, taxminan 329,59 MiB. |
+| Nega oqim kadrini qayta ishlash bo'lagidan ajratish kerak? | Transport o'z vaqtida yetkazish uchun kichik birliklardan foydalanadi. Batch bo'laklar model ishini chegaralaydi va bir nechta transport birliklari bo'ylab kontekstni o'z ichiga oladi. |
+| Treklar mono'ga aralashtirilganda nima yo'qoladi? | Mustaqil manba belgilari va makon ma'lumoti yo'qolishi mumkin. Ustma-ust ovozlar bir-birini bosishi yoki qisman o'chirishi mumkin. |
+| Normallashtirish kesilishni tuzata oladimi? | U darajani pasaytirishi yoki oshirishi mumkin, lekin kesilishda yo'qolgan signal shaklini tiklay olmaydi. |
+| Lokal model vaqt belgilari ijro vaqt belgilariga qanday aylanadi? | Hosila bo'lagining boshini manba vaqt chizig'iga moslashtiring, keyin har bir lokal vaqt belgisini shu moslashtirish orqali aylantiring. Uzilishlar va ustma-ust qismlarni aniq boshqaring. |
+| Brauzer uchrashuvning bir qismini umuman yozmagan bo'lsa-chi? | Mavjud materialni saqlang, bo'shliqni ko'rsating va mavjud bo'lmagan audio uchun transkript yoki dalil yaratmang. |
+| FFprobe nimani tekshira oladi? | U aniqlangan oqim va vaqt ma'lumotlarini ko'rsata oladi. O'qilishi va mosligini sinash uchun to'liq dekodlash yoki maqsadli tekshiruv kerak. |
+| Nega ham asl nusxalarni, ham hosilalarni saqlash kerak? | Asl nusxalar ijro va qayta ishlash uchun yuborilgan sifat, vaqt belgilari va treklarni saqlaydi. Hosilalar aniq moslik va inference ehtiyojlariga xizmat qiladi. |
+| 16 kHz mono PCM butun pipeline uchun universalmi? | Bu uni qabul qiladigan modellar uchun nomzod. Asl ma'lumotlarni saqlang va formatlarni har bir model va yozib olish yo'li uchun mustaqil baholang. |
