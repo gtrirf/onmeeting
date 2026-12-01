@@ -18,13 +18,25 @@ Bu spetsifikatsiya quyidagilarni nazarda tutadi: uch haftalik amaliyot, bitta hu
 
 ## Kuzatuvchanlik va majburiy topshiriladiganlar
 
-Buni [funksional talablar](03-functional-requirements.md) va [02-vazifa](02-user-roles.md)dagi kirish chegaralari uchun sifat spetsifikatsiyasi sifatida o'qing. [Mahsulot g'oyasi](01-product-vision.md) kengaytmalarni majburiy asosdan ajratadi. Majburiy yetkazishni [asl topshiriq](original-task.md) va [repozitoriy qoidalari](../../AGENTS.md) belgilaydi.
+Buni [funksional talablar](03-functional-requirements.md) va [02-vazifa](02-user-roles.md)dagi kirish chegaralari uchun sifat spetsifikatsiyasi sifatida o'qing. [Mahsulot g'oyasi](01-product-vision.md) kengaytmalarni majburiy asosdan ajratadi. Majburiy yetkazishni [asl topshiriq](original-task.md) belgilaydi.
+
+> **Amalga oshirish holati (2026-12-01).** Har bir talab ostidagi belgilar:
+> - **Amalga oshirilgan** — kodda bor;
+> - **Qisman amalga oshirilgan** — yo'q qismi yozilgan;
+> - **Keyinga qoldirilgan** — [ADR-0014](../adr/0014-phase-a-implementation-baseline.md) bo'yicha;
+> - **Hali amalga oshirilmagan** — kod yo'q;
+> - **O'lchanmagan** — talab ishlaydi, lekin raqamli maqsad tekshirilmagan;
+> - **Olib tashlangan** — [ADR-0011](../adr/0011-remove-recap-email-and-approval.md).
+>
+> Raqamli maqsadlar avvalgidek taklif bo'lib qoladi.
 
 Asl topshiriq (§§ 3, 5, 6, 8) kod yozishdan oldin ko'rib chiqilgan arxitektura dizayn to'plamini talab qiladi: tahrirlanadigan C4 context, container va component ko'rinishlari, sequence diagrammalar, ER diagramma, LangGraph dizayn diagrammalari va yozma trade-off'lar. Shuningdek: mazmunli Git tarixi, nomlangan FastAPI backend bilan konteynerlashtirilgan full-stack ilova, qayta tiklanadigan Docker Compose stack, pullik AI chaqiruvlarisiz avtomatik testlar, baholash korpusi va sifat hamda kechikish bo'yicha hisobot, asosiy oqimlar namoyishi bilan README. Bu majburiyatlar majburiy bo'lib qoladi. Nomlangan texnologiyalar va har qanday taklif qilingan og'ishlar arxitektura ishida ko'rib chiqiladi.
 
 ## PERF — Tezlik (performance)
 
 ### NFR-PERF-001 — Oddiy API kechikishi
+
+> **O'lchanmagan (2026-12-01).** API kechikishi o'lchanmagan.
 
 Tizim oddiy REST amallarini QT-01 dagi taklif qilingan kechikish chegarasida saqlashi kerak.
 
@@ -38,6 +50,8 @@ Tizim oddiy REST amallarini QT-01 dagi taklif qilingan kechikish chegarasida saq
 ### NFR-PERF-002 — Oqim (streaming) va ovozli javob tezligi
 
 > **Qisman keyinga qoldirilgan (2026-11-27).** QT-02 (jonli mikrofon qisman transkriptlari) doirada qoladi. QT-03 va QT-04 keyinga qoldirilgan jonli ovozli Q&A'ga bog'liq (DEC-016, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
+>
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Jonli mikrofonning qisman transkriptlari (QT-02) ham keyinga qoldirilgan, chunki WebSocket oqimi yo'q.
 
 Tizim QT-02 dan QT-04 gacha bo'lgan taklif qilingan oqim va ovoz kechikishi chegaralariga mos kelishi kerak.
 
@@ -50,6 +64,8 @@ Tizim QT-02 dan QT-04 gacha bo'lgan taklif qilingan oqim va ovoz kechikishi cheg
 
 ### NFR-PERF-003 — Fondagi qayta ishlashda javob berish
 
+> **Amalga oshirilgan (2026-12-01).** Og'ir ishlar Celery worker'da bajariladi, API band bo'lib qolmaydi. Javob vaqti o'lchanmagan.
+
 Tizim qayta ishlash job'ini qabul qilgandan keyin nutqni qayta ishlash tugashini kutmasdan boshqaruvni qaytarishi kerak.
 
 - **Asoslash** — Katta ishlar workspace'dan foydalanishga xalaqit bermasligi kerak.
@@ -61,6 +77,8 @@ Tizim qayta ishlash job'ini qabul qilgandan keyin nutqni qayta ishlash tugashini
 
 ### NFR-PERF-004 — Chegaralangan yuklash va katta fayllarni qayta ishlash
 
+> **Amalga oshirilgan (2026-12-01).** Yuklangan audio yoki video diskka 1 MB'dan yoziladi, to'liq xotiraga olinmaydi (chegara 2 GB). Hujjatlar 25 MB gacha va xotirada o'qiladi. Media HTTP Range bilan beriladi.
+
 Tizim ko'p soatlik mediani e'lon qilingan worker xotirasi va provayder kirish chegaralari doirasida qayta ishlashi va yuklash natijalarini kuzatsa bo'ladigan qilishi kerak.
 
 - **Asoslash** — Katta fayllar xotirani tugatishi yoki provayder chegarasidan oshib ketishi mumkin.
@@ -71,6 +89,8 @@ Tizim ko'p soatlik mediani e'lon qilingan worker xotirasi va provayder kirish ch
 - **Tekshirish usuli** — Uzun audio va video fayllar bilan o'lchov asboblari o'rnatilgan yuklash va worker benchmark'i.
 
 ### NFR-PERF-005 — Natijalar tayyor bo'lish vaqti
+
+> **O'lchanmagan (2026-12-01).** Kuzatuvlar: 73 soniyalik yozuv STT'da 5–14 soniya, offline meeting to'liq qayta ishlanishi ~7 soniya. Bir marta STT sekin ishladi (2 daqiqalik yozuvga ~6 daqiqa), sababi server tomonida ([ADR-0012](../adr/0012-company-ai-server-provider.md)).
 
 Tizim yozuv tugaganidan transkript fayli, xulosa va xulosa audiosi tayyor bo'lgunicha ketgan vaqtni o'lchashi va hisobot qilishi kerak.
 
@@ -85,6 +105,8 @@ Tizim yozuv tugaganidan transkript fayli, xulosa va xulosa audiosi tayyor bo'lgu
 
 ### NFR-SCALE-001 — E'lon qilingan bir vaqtdagi ish chegarasi
 
+> **Hali amalga oshirilmagan (2026-12-01).** Bir vaqtdagi ish chegarasi e'lon qilinmagan.
+
 Tizim hujjatlashtirilgan namunaviy muhitda faol foydalanuvchilar, yozish sessiyalari, o'zimizning xonalar va ishtirokchilar hamda navbatdagi va ishlayotgan job'larning e'lon qilingan kombinatsiyasini ko'tarishi kerak.
 
 - **Asoslash** — Sig'im apparat va provayder kvotalariga bog'liq.
@@ -95,6 +117,8 @@ Tizim hujjatlashtirilgan namunaviy muhitda faol foydalanuvchilar, yozish sessiya
 - **Tekshirish usuli** — Bosqichma-bosqich aralash yuklama benchmark'i.
 
 ### NFR-SCALE-002 — Worker parallelligi va bosimni boshqarish (backpressure)
+
+> **Qisman amalga oshirilgan (2026-12-01).** AI serverga har bir xizmat bo'yicha ko'pi bilan 4 ta parallel so'rov. Docker'da worker parallelligi 2, Windows'da `--pool=solo`.
 
 Tizim sozlangan worker parallelligi, navbat va har bir job chegaralarini qo'llashi hamda qabul qilingan ishni yo'qotmasdan ortiqcha yuklama haqida signal berishi kerak.
 
@@ -109,6 +133,8 @@ Tizim sozlangan worker parallelligi, navbat va har bir job chegaralarini qo'llas
 
 ### NFR-REL-001 — Sahifa yangilanishi va aloqa uzilishidan tiklanish
 
+> **Qisman amalga oshirilgan (2026-12-01).** Meeting sahifasi holatni polling bilan oladi, yangilangandan keyin ham davom etadi. Mikrofon yozuvini uzilishdan tiklash keyinga qoldirilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).
+
 Tizim qo'llab-quvvatlanadigan brauzer yangilanishi va aloqa uzilishlaridan keyin o'sha yozuvni tiklashi, yozilgan audioni saqlashi va tiklab bo'lmaydigan yo'qotishni ko'rsatishi kerak.
 
 - **Asoslash** — Yozuv tiklasa bo'ladigan mediani saqlashi va bo'shliqlarni to'g'ri ko'rsatishi kerak.
@@ -120,6 +146,8 @@ Tizim qo'llab-quvvatlanadigan brauzer yangilanishi va aloqa uzilishlaridan keyin
 
 ### NFR-REL-002 — Chegaralangan qayta urinishlar va timeout'lar
 
+> **Amalga oshirilgan (2026-12-01).** AI so'rovlarida 429, 503 va 504 uchun chegaralangan qayta urinish, STT'ga 180 soniya chegara. Qotib qolgan meeting 15 daqiqadan keyin qayta navbatga qo'yiladi.
+
 Tizim job'lar va integratsiya chaqiruvlari uchun qayta urinishlar soni va kutish vaqtini chegaralashi hamda qayta urinsa bo'ladigan xatolarni yakuniy xatolardan ajratishi kerak.
 
 - **Asoslash** — Ishlamayotgan integratsiya navbatni cheksiz to'xtatib qo'ymasligi kerak.
@@ -130,6 +158,8 @@ Tizim job'lar va integratsiya chaqiruvlari uchun qayta urinishlar soni va kutish
 - **Tekshirish usuli** — Boshqariladigan provayder javoblari bilan xato kiritish.
 
 ### NFR-REL-003 — Provayder ishlamaganda yumshoq pasayish
+
+> **Qisman amalga oshirilgan (2026-12-01).** Ikkinchi provayder va fallback yo'q. AI server ishlamasa, meeting xato sababi bilan "xato" holatiga o'tadi va keyin qayta ishlanadi ([ADR-0012](../adr/0012-company-ai-server-provider.md)).
 
 Tizim alohida provayder ishlamay qolganda ham avval ruxsat berilgan materiallarni mavjud saqlashi va qaysi imkoniyat ishlamayotganini ko'rsatishi kerak.
 
@@ -144,6 +174,8 @@ Tizim alohida provayder ishlamay qolganda ham avval ruxsat berilgan materiallarn
 
 ### NFR-DUR-001 — Asl media butunligi
 
+> **Amalga oshirilgan (2026-12-01).** Asl yozuv MinIO'da o'zgartirilmasdan saqlanadi. Qayta ishlash undan nusxa oladi.
+
 Tizim asl yuklangan audio yoki video va yakunlangan asl yozuvni undan olingan fayllardan mustaqil saqlashi va qayta ishlashdan keyin butunligini tekshirishi kerak.
 
 - **Asoslash** — Asl media ijro va dalil uchun tayanch.
@@ -155,6 +187,8 @@ Tizim asl yuklangan audio yoki video va yakunlangan asl yozuvni undan olingan fa
 
 ### NFR-DUR-002 — Saqlanadigan job va tasdiq holati
 
+> **Qisman amalga oshirilgan (2026-12-01).** Job holati LangGraph checkpoint'larida (PostgreSQL) saqlanadi. Tasdiq holati olib tashlangan ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).
+
 Tizim qayta ishga tushganda qayta ishlashni davom ettirish yoki xavfsiz qayta urinish hamda kutilayotgan va qaror qilingan tasdiqlarni tiklash uchun yetarli holatni saqlashi kerak.
 
 - **Asoslash** — Saqlangan holat yo'qotish va kutilmagan bajarilishning oldini oladi.
@@ -165,6 +199,8 @@ Tizim qayta ishga tushganda qayta ishlashni davom ettirish yoki xavfsiz qayta ur
 - **Tekshirish usuli** — Jarayonni to'xtatish va qayta ishga tushirish testlari.
 
 ### NFR-DUR-003 — Zaxira nusxa va tiklashga tayyorlik
+
+> **Hali amalga oshirilmagan (2026-12-01).** Zaxira nusxa avtomatlashtirilmagan. README'da `pg_dump` buyrug'i bor.
 
 Tizim doimiy yozuvlar, ruxsat bog'lanishlari va asl media uchun hujjatlashtirilgan zaxira nusxa (backup) va tiklash tartibini berishi kerak.
 
@@ -179,6 +215,8 @@ Tizim doimiy yozuvlar, ruxsat bog'lanishlari va asl media uchun hujjatlashtirilg
 
 ### NFR-SEC-001 — Autentifikatsiyalangan sessiyalar va identifikator
 
+> **Qisman amalga oshirilgan (2026-12-01).** JWT (24 soat), Argon2 parol xeshi. Tokenni chaqirib olish yo'q.
+
 Tizim himoyalangan amallarda tasdiqlangan identifikator va joriy sessiya amal qilishini talab qilishi kerak.
 
 - **Asoslash** — Ajratish uchun server tekshirgan identifikator kerak.
@@ -191,6 +229,8 @@ Tizim himoyalangan amallarda tasdiqlangan identifikator va joriy sessiya amal qi
 ### NFR-SEC-002 — Workspace va resurslarni ajratish
 
 > **Yangilangan (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Shaxsiy workspace'lar va loyiha doirasidagi ruxsatlar endi yo'q. Ajratish workspace a'zoligi orqali ta'minlanadi: bir a'zoli workspace — foydalanuvchi chegarasi, umumiy workspace — jamoa chegarasi.
+>
+> **Amalga oshirilgan (2026-12-01).** Har bir so'rovda workspace a'zoligi va resursning workspace'ga tegishliligi tekshiriladi.
 
 Tizim to'g'ridan-to'g'ri va hosila kirish uchun resurs va workspace chegaralarini, jumladan shaxsiy workspace'lar va loyiha doirasidagi ruxsatlarni qo'llashi kerak.
 
@@ -203,6 +243,8 @@ Tizim to'g'ridan-to'g'ri va hosila kirish uchun resurs va workspace chegaralarin
 
 ### NFR-SEC-003 — Imtiyozli kirish va qayta tekshirish
 
+> **Qisman amalga oshirilgan (2026-12-01).** Owner amallari har so'rovda tekshiriladi. Fon job'lari a'zolikni qayta tekshirmaydi.
+
 Tizim rollar, resurs ruxsatnomalari va tasdiqlarni kirish, yetkazish va bajarish paytida qayta tekshirishi kerak, jumladan doirasi cheklangan tashqi ishtirokchilar uchun ham.
 
 - **Asoslash** — Ruxsat bekor qilinishi va rol o'zgarishi navbatdagi va faol ishlarni ham cheklashi kerak.
@@ -213,6 +255,8 @@ Tizim rollar, resurs ruxsatnomalari va tasdiqlarni kirish, yetkazish va bajarish
 - **Tekshirish usuli** — Rol, sessiya va tasdiq o'zgarishi testlari.
 
 ### NFR-SEC-004 — Media va kalitlarni himoyalash
+
+> **Amalga oshirilgan (2026-12-01).** Kalitlar faqat `.env` da. Media 2 soat amal qiladigan imzolangan havola bilan beriladi. MinIO tashqariga to'g'ridan-to'g'ri ochilmaydi.
 
 Tizim himoyalangan mediani ruxsat bilan yetkazishi, kalitlar va ichki saqlash yo'llarini klient javoblari va diagnostika chiqishlaridan uzoq tutishi kerak.
 
@@ -225,6 +269,8 @@ Tizim himoyalangan mediani ruxsat bilan yetkazishi, kalitlar va ichki saqlash yo
 
 ### NFR-SEC-005 — Webhook haqiqiyligi va doirasi
 
+> **Amalga oshirilgan (2026-12-01).** Attendee webhook'lari HMAC-SHA256 bilan tekshiriladi (sir berilganda). Ishtirokchilar ovozi websocket'i meeting uchun HMAC token bilan himoyalangan.
+
 Tizim kiruvchi provayder hodisalarini tasdiqlangan provayder mexanizmi bilan tekshirishi va qayta ishlashni tasdiqlangan, ruxsat berilgan so'rovlar bilan cheklashi kerak.
 
 - **Asoslash** — Soxta yoki qayta yuborilgan hodisalar mediani noto'g'ri workspace'ga biriktirishi mumkin.
@@ -235,6 +281,8 @@ Tizim kiruvchi provayder hodisalarini tasdiqlangan provayder mexanizmi bilan tek
 - **Tekshirish usuli** — Provayder fixture'lari bilan integratsiya xavfsizligi testlari.
 
 ### NFR-SEC-006 — AI tool ruxsati va injection'ga chidamlilik
+
+> **Qisman amalga oshirilgan (2026-12-01).** Yordamchida tool yo'q. Modelga manbalardagi ko'rsatmalarni bajarmaslik aytiladi, model JSON javobi sxema bo'yicha tekshiriladi. Injection testlari yo'q.
 
 Tizim maxfiy ma'lumot olish, modelga oshkor qilish va tool bajarilishidan oldin backend ruxsatini tekshirishi, foydalanuvchi va topilgan matnni ishonchsiz ma'lumot sifatida qarashi kerak.
 
@@ -249,6 +297,8 @@ Tizim maxfiy ma'lumot olish, modelga oshkor qilish va tool bajarilishidan oldin 
 
 ### NFR-PRIV-001 — Rozilikni qo'llash
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Rozilikni qo'llash yo'q (DEC-005).
+
 Tizim tasdiqlangan yozib olish rozilik qoidalarini barcha yozib olish usullarida bir xil qo'llashi kerak.
 
 - **Asoslash** — Yozib olish oxir-oqibat tanlangan siyosatning haqiqiy qo'llanishini talab qiladi.
@@ -261,6 +311,8 @@ Tizim tasdiqlangan yozib olish rozilik qoidalarini barcha yozib olish usullarida
 ### NFR-PRIV-002 — Ovoz profillari va maxfiy shaxsiy vazifalar
 
 > **Qisman olib tashlangan (2026-11-27).** Shaxsiy vazifalarga oid qism Tasks moduli bilan birga olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Ovoz profillarini himoyalash kuchda qoladi.
+>
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Ovoz profillari yo'q.
 
 Tizim ovoz profillarini faqat ruxsat berilgan foydalanish bilan cheklashi va shaxsiy vazifalarni jamoa natijalari va jamlanmalaridan chiqarib tashlashi kerak.
 
@@ -273,6 +325,8 @@ Tizim ovoz profillarini faqat ruxsat berilgan foydalanish bilan cheklashi va sha
 
 ### NFR-PRIV-003 — Tashqi AI'ga oshkor qilish chegaralari
 
+> **Amalga oshirilgan (2026-12-01).** Barcha AI so'rovlari kompaniya serveriga ketadi, ma'lumot kompaniya infratuzilmasidan chiqmaydi ([ADR-0012](../adr/0012-company-ai-server-provider.md)).
+
 Tizim tashqarida qayta ishlanadigan ma'lumotlarni ruxsat berilgan kontent va tasdiqlangan qayta ishlash siyosati ruxsat bergan maydonlar bilan cheklashi kerak.
 
 - **Asoslash** — Provayder so'rovlari ma'lumotni mo'ljallangan auditoriyadan tashqariga oshkor qilishi mumkin.
@@ -283,6 +337,8 @@ Tizim tashqarida qayta ishlanadigan ma'lumotlarni ruxsat berilgan kontent va tas
 - **Tekshirish usuli** — Yozib oluvchi mock bilan provayder chegarasi testlari.
 
 ### NFR-PRIV-004 — Saqlash muddati va o'chirishni qo'llash
+
+> **Qisman amalga oshirilgan (2026-12-01).** Meeting o'chirilganda uning ma'lumotlari, fayllari va Attendee'dagi bot ma'lumoti o'chiriladi. Saqlash muddati siyosati keyinga qoldirilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).
 
 Tizim tasdiqlangan saqlash muddati va o'chirish qoidalarini manbalar, hosila ma'lumotlar hamda tegishli zaxira va integratsiya nusxalariga qo'llashi kerak.
 
@@ -308,6 +364,8 @@ Tizim umumiy ovozli kontentni qidiruv va ijrodan oldin barcha mo'ljallangan ting
 
 ### NFR-PRIV-006 — Recap email oshkor qilish chegaralari
 
+> **Olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).** Quyidagi matn kuzatuvchanlik uchun saqlangan.
+
 Tizim recap email mazmuni va qabul qiluvchilarni tasdiqlangan oshkor qilish siyosati ruxsat bergan doirada cheklashi va himoyalangan natijalarni odatiy holatda ruxsatli havolalar ortida saqlashi kerak.
 
 - **Asoslash** — Email OnMeeting kirish nazoratidan tashqariga chiqadi.
@@ -321,6 +379,8 @@ Tizim recap email mazmuni va qabul qiluvchilarni tasdiqlangan oshkor qilish siyo
 
 ### NFR-AIQ-001 — Vakillik qiluvchi baholash to'plami
 
+> **O'lchanmagan (2026-12-01).** Baholash to'plami yo'q. Bu majburiy topshiriladigan hisobot uchun ochiq ish.
+
 Tizim takrorlanadigan baholashni qo'llab-quvvatlashi kerak: ko'rib chiqilgan ko'p spikerli korpus, namunaviy transkriptlar va spiker vaqt chiziqlari, belgilangan topilmalar va tegishli parchalari bor namunaviy savollar bilan.
 
 - **Asoslash** — Sifat o'lchovlari uchun solishtirsa bo'ladigan namunaviy dalil kerak.
@@ -331,6 +391,8 @@ Tizim takrorlanadigan baholashni qo'llab-quvvatlashi kerak: ko'rib chiqilgan ko'
 - **Tekshirish usuli** — Korpus va qayta takrorlanuvchanlikni ko'rib chiqish.
 
 ### NFR-AIQ-002 — Nutq va diarization'ni o'lchash
+
+> **O'lchanmagan (2026-12-01).** WER va DER o'lchanmagan.
 
 Tizim so'z xatosi darajasi (WER) va diarization xatosi darajasini (DER) ko'rib chiqilgan namunalarga nisbatan o'lchashi kerak.
 
@@ -343,6 +405,8 @@ Tizim so'z xatosi darajasi (WER) va diarization xatosi darajasini (DER) ko'rib c
 
 ### NFR-AIQ-003 — Spikerni moslashtirish va noma'lumni rad etish
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Ovoz profillari yo'q, moslashtirish o'lchanmaydi.
+
 Tizim ro'yxatdan o'tgan spikerni aniqlash va noma'lum spikerni rad etishni nomzod chegaralarda o'lchashi kerak.
 
 - **Asoslash** — Noto'g'ri moslik gaplarni boshqa odamga bog'lab qo'yishi mumkin.
@@ -353,6 +417,8 @@ Tizim ro'yxatdan o'tgan spikerni aniqlash va noma'lum spikerni rad etishni nomzo
 - **Tekshirish usuli** — Ajratilgan to'plamda moslashtirish benchmark'i va chegaralarni sinab chiqish.
 
 ### NFR-AIQ-004 — Umumiy vaqt belgilarining mosligi
+
+> **O'lchanmagan (2026-12-01).** Vaqt belgilari bo'laklar ofseti bilan umumiy vaqtga qaytariladi, aniqligi o'lchanmagan.
 
 Tizim vaqt belgilari siljishini qo'lda belgilangan manba nuqtalariga nisbatan, jumladan segment chegaralari va yozuvning oxirgi qismlarida o'lchashi kerak.
 
@@ -365,6 +431,8 @@ Tizim vaqt belgilari siljishini qo'lda belgilangan manba nuqtalariga nisbatan, j
 
 ### NFR-AIQ-005 — Ajratib olish aniqligi (precision) va to'liqligi (recall)
 
+> **O'lchanmagan (2026-12-01).**
+
 Tizim qaror va vazifalarni ajratib olishni ko'rib chiqilgan belgilashlarga nisbatan o'lchashi va precision hamda recall'ni hisobot qilishi kerak.
 
 - **Asoslash** — Soxta va'dalar ham, o'tkazib yuborilgan va'dalar ham keyingi ishlarga ta'sir qiladi.
@@ -375,6 +443,8 @@ Tizim qaror va vazifalarni ajratib olishni ko'rib chiqilgan belgilashlarga nisba
 - **Tekshirish usuli** — Inson belgilagan ajratib olish benchmark'i.
 
 ### NFR-AIQ-006 — Iqtibos va ma'no bo'yicha dalil tekshiruvi
+
+> **Qisman amalga oshirilgan (2026-12-01).** Iqtibos tekshiruvi ishlaydi, ma'no tekshiruvi yo'q. Tekshiruv darajasi o'lchanmagan.
 
 Tizim qaror yoki vazifalarni tasdiqlashdan oldin iqtibos mavjudligini va ma'no jihatidan qo'llab-quvvatlashini tekshirishi va tekshiruv qamrovini o'lchashi kerak.
 
@@ -387,6 +457,8 @@ Tizim qaror yoki vazifalarni tasdiqlashdan oldin iqtibos mavjudligini va ma'no j
 
 ### NFR-AIQ-007 — Reranking bilan va reranking'siz qidiruv sifati
 
+> **O'lchanmagan (2026-12-01).** Reranking bilan va reranking'siz Recall@k o'lchanmagan.
+
 Tizim belgilangan savollar to'plamida, teng ruxsat berilgan nomzodlar va filtrlar bilan, reranking'dan oldin va keyin Recall@k'ni o'lchashi kerak.
 
 - **Asoslash** — O'lchov reranking qidiruvni yaxshilaydimi-yo'qmi, shuni ko'rsatadi.
@@ -397,6 +469,8 @@ Tizim belgilangan savollar to'plamida, teng ruxsat berilgan nomzodlar va filtrla
 - **Tekshirish usuli** — Takrorlanadigan qidiruv benchmark'i.
 
 ### NFR-AIQ-008 — Javobni asoslash, havolalar va noaniqlik
+
+> **Qisman amalga oshirilgan (2026-12-01).** Javob faqat manbalardan, manba bo'lmasa ochiq aytiladi. Sifat o'lchanmagan.
 
 Tizim javobning qo'llab-quvvatlanishi va havolalar aniqligini o'lchashi hamda dalili yo'q savollarda noaniqlikni to'g'ri ko'rsatishini tekshirishi kerak.
 
@@ -437,6 +511,8 @@ Tizim joriy deb ko'rsatilgan vazifa ma'lumotlarining yangiligi va ruxsat doirasi
 
 ### NFR-AIQ-011 — Xulosa audiosining aniqligi
 
+> **O'lchanmagan (2026-12-01).** TTS ishlaydi, uch til bo'yicha sifat o'lchanmagan (DEC-015).
+
 Tizim xulosa audiosi saqlangan xulosa matnini aynan o'qishini tekshirishi va ko'rib chiqilgan namunada tushunarlilikni hisobot qilishi kerak.
 
 - **Asoslash** — Audio ko'rib chiqilgan matndan farqli narsani aytmasligi kerak.
@@ -450,6 +526,8 @@ Tizim xulosa audiosi saqlangan xulosa matnini aynan o'qishini tekshirishi va ko'
 
 ### NFR-CONS-001 — Idempotent media va transkript qayta ishlash
 
+> **Amalga oshirilgan (2026-12-01).** Meeting `PROCESSING` ga faqat bir marta o'tadi (shartli UPDATE). Graph qadamlari natija saqlanganini tekshiradi, takror qayta ishlash natijani ikki marta yaratmaydi.
+
 Tizim qayta urinishlar va qayta ishlash amaldagi transkript bo'laklari yoki vazifalarni takrorlamasligini ta'minlashi kerak.
 
 - **Asoslash** — Qisman xatodan keyin qayta ishlash qayta urinilishi mumkin.
@@ -462,6 +540,8 @@ Tizim qayta urinishlar va qayta ishlash amaldagi transkript bo'laklari yoki vazi
 ### NFR-CONS-002 — Versiya va yangilik izchilligi
 
 > **Qisman olib tashlangan (2026-11-27).** Vazifalar yangiligi Tasks moduli bilan birga olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Qidiruv metama'lumotlari, havolalar, topilma holati va natija fayllarining manba versiyalariga mosligi kuchda qoladi.
+>
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Transkript versiyalari yo'q ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).
 
 Tizim qidiruv metama'lumotlari, havolalar, topilma holati va vazifa yangiligini manba versiyalari bilan mos holda saqlashi kerak.
 
@@ -473,6 +553,8 @@ Tizim qidiruv metama'lumotlari, havolalar, topilma holati va vazifa yangiligini 
 - **Tekshirish usuli** — Tahrirdan qidiruvgacha va vazifa yangiligi integratsiya testlari.
 
 ### NFR-CONS-003 — Tasdiq va tashqi bajarilish izchilligi
+
+> **Olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).** Tashqi amal yo'q. Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
 Tizim bajarishni tasdiqlangan amal versiyasiga bog'lashi va qo'llab-quvvatlanadigan qayta urinish va tiklash yo'llarida takroriy tashqi ta'sirlarning oldini olishi kerak.
 
@@ -487,6 +569,8 @@ Tizim bajarishni tasdiqlangan amal versiyasiga bog'lashi va qo'llab-quvvatlanadi
 
 ### NFR-OBS-001 — Operatsion loglar, korrelyatsiya va job holati
 
+> **Qisman amalga oshirilgan (2026-12-01).** Oddiy loglar, Celery job loglari, AI xatolarida `X-Request-Id`. Korrelyatsiya ID'si yo'q.
+
 Tizim job o'tishlari va xatolarini tuzilgan loglar va korrelyatsiya identifikatorlari orqali, keraksiz nozik kontentsiz, kuzatsa bo'ladigan qilishi kerak.
 
 - **Asoslash** — Operatorlar manba ma'lumotlarini oshkor qilmasdan xatolarni aniqlashi kerak.
@@ -497,6 +581,8 @@ Tizim job o'tishlari va xatolarini tuzilgan loglar va korrelyatsiya identifikato
 - **Tekshirish usuli** — Loglarni tekshirish va job'ga ataylab xato kiritish testi.
 
 ### NFR-OBS-002 — Tezlik, provayderdan foydalanish va AI workflow izlari
+
+> **Hali amalga oshirilmagan (2026-12-01).** Tezlik va provayder foydalanish o'lchovlari, AI workflow izlari yo'q.
 
 Tizim so'rov va provayder kechikishi, navbat chuqurligi, xatolar soni, foydalanish va AI workflow o'tishlari uchun maxfiylikni saqlaydigan iz (trace) metama'lumotlari bilan metrikalarni yozishi kerak.
 
@@ -511,6 +597,8 @@ Tizim so'rov va provayder kechikishi, navbat chuqurligi, xatolar soni, foydalani
 
 ### NFR-MAINT-001 — Modulli integratsiyalar va almashtiriladigan provayderlar
 
+> **Qisman amalga oshirilgan (2026-12-01).** Integratsiyalar alohida modullarda (`integrations/attendee.py`, `integrations/zehn.py`). Port interfeysi va almashtiriladigan provayder yo'q ([ADR-0012](../adr/0012-company-ai-server-provider.md)).
+
 Tizim hujjatlashtirilgan xizmat chegaralari orqali alohida test qilsa bo'ladigan yozib olish, qayta ishlash va provayder integratsiyalarini qo'llab-quvvatlashi kerak.
 
 - **Asoslash** — Modulli dizayn amaliyot davomida provayder o'zgarishlarini boshqarsa bo'ladigan qiladi.
@@ -521,6 +609,8 @@ Tizim hujjatlashtirilgan xizmat chegaralari orqali alohida test qilsa bo'ladigan
 - **Tekshirish usuli** — Arxitekturani ko'rib chiqish va provayderni almashtirish testi.
 
 ### NFR-MAINT-002 — Konfiguratsiya, hujjatlar va kod sifati
+
+> **Amalga oshirilgan (2026-12-01).** Sozlamalar `.env` orqali, ruff lint, README.
 
 Tizim ishga tushirish sozlamalarini hujjatlashtirilgan va tashqariga chiqarilgan holda saqlashi hamda hujjatlashtirilgan build, lint va test tekshiruvlarini qo'llab-quvvatlashi kerak.
 
@@ -535,6 +625,8 @@ Tizim ishga tushirish sozlamalarini hujjatlashtirilgan va tashqariga chiqarilgan
 
 ### NFR-PORT-001 — Qayta tiklanadigan Docker Compose muhiti
 
+> **Amalga oshirilgan (2026-12-01).** `docker compose up -d --build` butun stekni ko'taradi: web, api, worker, beat, PostgreSQL, Redis, MinIO. Attendee va AI server tashqi.
+
 Tizim hujjatlashtirilgan konteynerlashtirilgan lokal stack'ni Docker Compose orqali qayta tiklanadigan sozlash va asosiy oqimlar bilan ishga tushirishi kerak.
 
 - **Asoslash** — Tekshiruvchilarga takrorlanadigan lokal namoyish kerak.
@@ -545,6 +637,8 @@ Tizim hujjatlashtirilgan konteynerlashtirilgan lokal stack'ni Docker Compose orq
 - **Tekshirish usuli** — Toza kompyuterda ishga tushirish va demo bo'ylab yurib chiqish.
 
 ### NFR-PORT-002 — Muhit sozlamalari, migratsiyalar va oldindan kerakli narsalar
+
+> **Amalga oshirilgan (2026-12-01).** `.env.example`, Alembic migratsiyalari (API ishga tushganda qo'llanadi), README.
 
 Tizim muhitga asoslangan konfiguratsiyani, takrorlanadigan ma'lumotlar bazasi migratsiyalarini va haqiqiy integratsiyalar uchun hujjatlashtirilgan oldindan kerakli narsalarni qo'llab-quvvatlashi kerak.
 
@@ -559,6 +653,8 @@ Tizim muhitga asoslangan konfiguratsiyani, takrorlanadigan ma'lumotlar bazasi mi
 
 ### NFR-TEST-001 — Pullik AI chaqiruvlarisiz avtomatik testlar
 
+> **Amalga oshirilgan (2026-12-01).** 19 ta unit test, HTTP mock (`respx`) bilan, pullik AI chaqiruvlarisiz. API va integratsiya testlari hali kam.
+
 Tizim unit, API, integratsiya, boshidan oxirigacha (end-to-end), xavfsizlik va AI baholash regressiya testlarini pullik AI chaqiruvlarisiz qo'llab-quvvatlashi kerak.
 
 - **Asoslash** — Ishonchli yetkazish uchun takrorlanadigan tekshiruvlar kerak.
@@ -569,6 +665,8 @@ Tizim unit, API, integratsiya, boshidan oxirigacha (end-to-end), xavfsizlik va A
 - **Tekshirish usuli** — Tashqi chaqiruvlar bloklangan holda test to'plamini ishga tushirish va qamrovni ko'rib chiqish.
 
 ### NFR-TEST-002 — Haqiqiy provayder bilan qabul testlarini ajratish
+
+> **Qisman amalga oshirilgan (2026-12-01).** Haqiqiy provayderlar bilan tekshiruv qo'lda qilingan (Meet, Teams, kompaniya AI). Avtomatik qabul testlari yo'q.
 
 Tizim kiritilgan integratsiyalar uchun alohida mock regressiya testlari va haqiqiy provayder bilan qabul sinovlarini qo'llab-quvvatlashi kerak.
 
@@ -583,6 +681,8 @@ Tizim kiritilgan integratsiyalar uchun alohida mock regressiya testlari va haqiq
 
 ### NFR-UX-001 — Yozish va xatolar haqida xabar
 
+> **Amalga oshirilgan (2026-12-01).** Yozish holati, jonli panel (bosqichlar, ishtirokchilar, graph qadami), xato sabablari o'zbekcha ko'rsatiladi.
+
 Tizim tegishli oqim davomida yozish holati, uzilishlar, jarayon va nima qilish kerakligi aytilgan xatolarni ko'rinadigan qilishi kerak.
 
 - **Asoslash** — Foydalanuvchilar yozish va qayta ishlash hali ishlayaptimi, buni bilishi kerak.
@@ -593,6 +693,8 @@ Tizim tegishli oqim davomida yozish holati, uzilishlar, jarayon va nima qilish k
 - **Tekshirish usuli** — Brauzerda ssenariy testlari.
 
 ### NFR-UX-002 — Qulay va moslashuvchan boshqaruv elementlari
+
+> **Qisman amalga oshirilgan (2026-12-01).** Tugmalarda label, klaviatura fokusi, 820px dan kichik ekranda menyu tepaga o'tadi. To'liq accessibility tekshiruvi qilinmagan.
 
 Tizim media navigatsiyasi, yozish va ovoz boshqaruvi hamda asosiy transkript amallarini qo'llab-quvvatlanadigan ekran o'lchamlarida klaviatura bilan ishlatsa bo'ladigan qilishi kerak.
 
@@ -607,6 +709,8 @@ Tizim media navigatsiyasi, yozish va ovoz boshqaruvi hamda asosiy transkript ama
 
 ### NFR-INT-001 — Yozib olish integratsiyalari chegaralari
 
+> **Amalga oshirilgan (2026-12-01).** Attendee faqat `integrations/attendee.py` orqali, holat Attendee API'sidan tekshiriladi.
+
 Tizim LiveKit, meeting bot provayderi (asosiysi Attendee) va Chrome extension integratsiya chegaralarida media egaligi, qo'llab-quvvatlanadigan hodisalar va manzil workspace'ni tekshirishi kerak.
 
 - **Asoslash** — Yozib olish manbalari turli imkoniyatlarga ega va mustaqil ravishda ishlamay qolishi mumkin.
@@ -619,6 +723,8 @@ Tizim LiveKit, meeting bot provayderi (asosiysi Attendee) va Chrome extension in
 ### NFR-INT-002 — Vazifa va AI provayderlari chegaralari
 
 > **Qisman olib tashlangan (2026-11-27).** Vazifa provayderlari olib tashlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). AI provayder chegarasi kuchda qoladi va email provayderiga ham tegishli ([ADR-0009](../adr/0009-output-delivery.md)).
+>
+> **Amalga oshirilgan (2026-12-01).** AI provayderi qismi: faqat `integrations/zehn.py` orqali ([ADR-0012](../adr/0012-company-ai-server-provider.md)).
 
 Tizim vazifa va AI provayderlarini hujjatlashtirilgan kirish, chiqish, xato ma'nolari va ruxsat chegaralari ortida ajratib qo'yishi kerak.
 
@@ -633,6 +739,8 @@ Tizim vazifa va AI provayderlarini hujjatlashtirilgan kirish, chiqish, xato ma'n
 
 ### NFR-COST-001 — Chegaralangan AI so'rovlari va foydalanish
 
+> **Qisman amalga oshirilgan (2026-12-01).** Parallel so'rovlar chegaralangan, ishtirokchilarning jim bo'laklari STT'ga yuborilmaydi. Byudjet va hisob yo'q.
+
 Tizim sozlanadigan so'rov, token, workflow qadami va timeout byudjetlarini qo'llashi hamda har bir workflow va provayder bo'yicha foydalanishni yozishi kerak.
 
 - **Asoslash** — Chegaralangan workflow'lar nazoratsiz foydalanishdan saqlaydi.
@@ -643,6 +751,8 @@ Tizim sozlanadigan so'rov, token, workflow qadami va timeout byudjetlarini qo'll
 - **Tekshirish usuli** — Byudjet tugashi va foydalanishni solishtirish testlari.
 
 ### NFR-COST-002 — Media resurslaridan nazoratli foydalanish
+
+> **Qisman amalga oshirilgan (2026-12-01).** Bot faqat audio yozadi. Yuklangan katta fayllar oqim bilan yoziladi. Saqlash muddati yo'q.
 
 Tizim sozlanadigan media hajmi, qayta ishlash vaqti, parallellik va vaqtinchalik saqlash chegaralarini qo'llashi va vaqtinchalik fayllarni tozalashi kerak.
 
