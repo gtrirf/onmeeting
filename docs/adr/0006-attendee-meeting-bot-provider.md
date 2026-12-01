@@ -1,10 +1,11 @@
 # ADR-0006: Asosiy tashqi meeting bot provayderi sifatida Attendee
 
-- **Holat** — Qabul qilingan. Attendee — dasturchi tasdiqlagan asosiy provayder. **Amaliy integratsiya tekshiruvi kutilmoqda.**
+- **Holat** — Qabul qilingan. Attendee — dasturchi tasdiqlagan asosiy provayder. **Amaliy tekshiruv o'tkazildi (2026-12-01, [ADR-0013](0013-attendee-integration-in-practice.md)): Google Meet va Microsoft Teams tasdiqlandi, Zoom kutilmoqda.**
 - **Sana** — 2026-11-27
 - **Nimaning o'rnini egallaydi** — [ADR-0003](0003-livekit-plane-and-recall-integrations.md)dagi Recall.ai qarori, 3-band. Recall.ai muqobil provayderga aylanadi. ADR-0003'dagi LiveKit qarori o'zgarmaydi.
 - **Doira** — Tashqi uchrashuvlarda qatnashish va yozib olish (`FR-CAP-004`). O'zimizning uchrashuvlar LiveKit'da qoladi.
 - **O'zgartirilgan (2026-11-27)** — [ADR-0007](0007-phase-a-scope-refocus.md) Attendee orqali yozib olishni **Phase A asosiy oqimi**ga aylantiradi: P2 dan P0 ga ko'tariladi. LiveKit uchrashuvlari Phase B'ga o'tadi. Amaliy tekshiruv (DEC-006) va litsenziyani ko'rib chiqish endi muhim yo'lda (critical path).
+- **O'zgartirilgan (2026-12-01)** — [ADR-0013](0013-attendee-integration-in-practice.md): kompaniya joylashtirgan nusxa (`attendee.i37.uz`), faqat MP3 audio, polling asosiy, webhook ixtiyoriy, ochiq manzil bo'lsa ishtirokchilar ovozi alohida. `MeetingBotProvider` port interfeysi hozir yo'q, bitta HTTPX klient bor.
 
 Provayder faktlari 2026-11-27 da ochilgan rasmiy repozitoriylar va hujjatlardan olingan. Hech narsa o'rnatilmagan yoki ishga tushirilmagan. Provayder hujjatlashtirgan imkoniyatlar meeting platformasi, platforma akkaunt sozlamalari va joylashtirish rejimiga qarab farq qilishi mumkin. Har bir imkoniyat faqat [Attendee meeting bot integratsiyasi](../architecture/03-attendee-meeting-bot-integration.md) § 12 dagi tekshiruvlardan keyin tasdiqlangan hisoblanadi.
 

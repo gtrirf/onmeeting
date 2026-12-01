@@ -4,6 +4,7 @@
 - **Sana** — 2026-11-27
 - **Nimaning o'rnini egallaydi** — [ADR-0004](0004-native-tasks-module.md) (o'zimizning Tasks moduli) to'liq
 - **Nimani o'zgartiradi** — [ADR-0003](0003-livekit-plane-and-recall-integrations.md): LiveKit Phase B'ga o'tadi. [ADR-0006](0006-attendee-meeting-bot-provider.md): Attendee orqali yozib olish P2 dan Phase A asosiy oqimiga o'tadi.
+- **O'zgartirilgan (2026-12-01)** — [ADR-0011](0011-remove-recap-email-and-approval.md): natijalar faqat platforma ichida yetkaziladi, recap email va tasdiq olib tashlangan. [ADR-0014](0014-phase-a-implementation-baseline.md): jadvaldagi bir nechta P0 bandi keyinga qoldirilgan.
 
 ## Kontekst
 

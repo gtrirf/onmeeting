@@ -3,6 +3,7 @@
 - **Holat** — Qabul qilingan (dasturchi qarori). Batafsil sxema va provayder tanlovlari — takliflar.
 - **Sana** — 2026-11-27
 - **Doira** — OnMeeting har bir qayta ishlangan uchrashuv uchun yaratadigan ikkita fayl (`FR-OUT-001`, `FR-OUT-002`)
+- **Amalga oshirilgan (2026-12-01)** — JSON transkript (`GET .../transcript.json`) va MP3 xulosa (kompaniya serverining `omnivoice` TTS'i, [ADR-0012](0012-company-ai-server-provider.md)) ishlaydi.
 
 ## Kontekst
 
