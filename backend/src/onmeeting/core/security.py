@@ -35,3 +35,27 @@ def decode_access_token(token: str) -> int:
         return int(payload["sub"])
     except (jwt.PyJWTError, KeyError, ValueError) as exc:
         raise Unauthorized("Token yaroqsiz yoki muddati tugagan") from exc
+
+
+MEDIA_TOKEN_MINUTES = 120
+
+
+def create_media_token(key: str, content_type: str) -> str:
+    """A short-lived link token for one stored file. Audio and video elements
+    cannot send the Authorization header, so the token goes in the URL."""
+    expires = datetime.now(UTC) + timedelta(minutes=MEDIA_TOKEN_MINUTES)
+    payload = {"aud": "media", "key": key, "type": content_type, "exp": expires}
+    return jwt.encode(payload, get_settings().jwt_secret.get_secret_value(), algorithm=_ALGORITHM)
+
+
+def decode_media_token(token: str) -> tuple[str, str]:
+    try:
+        payload = jwt.decode(
+            token,
+            get_settings().jwt_secret.get_secret_value(),
+            algorithms=[_ALGORITHM],
+            audience="media",
+        )
+        return str(payload["key"]), str(payload["type"])
+    except (jwt.PyJWTError, KeyError) as exc:
+        raise Unauthorized("Media havolasi yaroqsiz yoki muddati tugagan") from exc

@@ -56,6 +56,12 @@ async def duration_seconds(path: Path) -> float:
     return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
 
 
+async def has_video(path: Path) -> bool:
+    """Whether the file holds a real video stream (cover art does not count)."""
+    log = await _ffmpeg("-i", str(path), "-f", "null", "-t", "0.1", "-")
+    return any("Video:" in line and "attached pic" not in line for line in log.splitlines())
+
+
 async def silences(path: Path) -> list[tuple[float, float]]:
     log = await _ffmpeg(
         "-i", str(path), "-af", "silencedetect=noise=-35dB:d=0.4", "-f", "null", "-"

@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from onmeeting.api import auth, chat, documents, meetings, webhooks, workspaces
+from onmeeting.api import auth, chat, documents, media, meetings, streams, webhooks, workspaces
 from onmeeting.core import storage
 from onmeeting.core.config import get_settings
 from onmeeting.core.errors import register_error_handlers
@@ -33,7 +33,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     register_error_handlers(app)
-    for module in (auth, workspaces, meetings, documents, chat, webhooks):
+    for module in (auth, workspaces, meetings, documents, chat, webhooks, streams, media):
         app.include_router(module.router)
 
     @app.get("/api/health", tags=["health"])
