@@ -1,8 +1,33 @@
 # OnMeeting gibrid AI provayder arxitekturasi
 
-Arxitektura yo'nalishi · 2-bosqich uchun kirish ma'lumoti
+Arxitektura yo'nalishi · 2-bosqich uchun kirish ma'lumoti, 2026-12-01 da amaldagi holat qo'shilgan
 
 Bu hujjat [ADR-0002](../adr/0002-hybrid-ai-provider-architecture.md)ni batafsil ochib beradi. Port nomlari, ma'lumot toifalari, zaxira qoidalari va siyosat maydonlari — **takliflar**. Bu yerda hech qanday provayder, model yoki raqamli chegara tanlanmaydi. Tanlov DEC-010 va DEC-011 ostidagi benchmark'dan keyin bo'ladi. Nomzod nomlari [asl topshiriq](../requirements/original-task.md) § 4 va oldingi tadqiqotlardan olingan ([STT, TTS va VAD](../research/02-stt-tts-vad.md), [spikerlarni ajratish](../research/03-speaker-diarization.md), [RAG va qidiruv](../research/05-rag-and-retrieval.md), [LangGraph va AI workflow'lar](../research/06-langgraph-and-ai-workflows.md)).
+
+## 0. Amalda (2026-12-01)
+
+Provayder tanlandi: barcha AI qobiliyatlari uchun **kompaniya AI serveri** ([ADR-0012](../adr/0012-company-ai-server-provider.md)). Quyidagi 1–9-bo'limlar ko'p provayderli taklif sifatida saqlangan va kelajak tamoyili bo'lib qoladi.
+
+| Port (taklif) | Amalda | Model |
+| --- | --- | --- |
+| Batch STT | `ZehnClient.transcribe` (segment va so'z vaqtlari) | `zehn-whisper` |
+| Diarizatsiya | `ZehnClient.diarize` (butun yozuv bo'yicha) | `zehn-whisper` xizmati |
+| LLM (ajratib olish, javob) | `ZehnClient.chat` va `chat_json` (JSON schema) | `glm-5.3-flash` (`ZEHN_LLM_MODEL`) |
+| Embedding | `ZehnClient.embed` (32 tadan) | `zehn-embed`, 1024 o'lcham |
+| Rerank | `ZehnClient.rerank` | `zehn-rerank` |
+| TTS | `ZehnClient.speak` (4096 belgidan bo'ladi) | `omnivoice`, ovoz `default` |
+| Real vaqt STT va TTS | Yo'q: jonli oqim keyinga qoldirilgan, jonli ovozli Q&A olib tashlangan | — |
+
+Taklifdan farqlar:
+- **Port va reyestr yo'q.** Bitta klient bor: `backend/src/onmeeting/integrations/zehn.py`.
+- **Zaxira provayder va fallback yo'q (3-bo'lim).** Xato bo'lsa, meeting "xato" holatiga o'tadi va keyin qayta ishlanadi.
+- **Ma'lumot toifalari siyosati (4-bo'lim) qo'llanmaydi**, chunki barcha so'rovlar kompaniya infratuzilmasi ichida qoladi.
+- **Timeout va qayta urinish (5-bo'lim) amalda:**
+  - har bir xizmat uchun bir vaqtda 4 tadan ortiq so'rov yuborilmaydi;
+  - 429 da `Retry-After` kutiladi;
+  - 503 va 504 da 1, 2, 4 soniyadan keyin qayta uriniladi;
+  - STT so'roviga 180 soniya, boshqalariga 600 soniya chegara.
+- **Mock (8-bo'lim):** testlar HTTP darajasida `respx` bilan mock qilinadi, alohida mock provayder yo'q.
 
 ## 1. Imkoniyat port'lari
 
