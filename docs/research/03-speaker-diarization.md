@@ -1,6 +1,12 @@
 # Spikerlarni ajratish (diarization) va spiker embedding'lari
 
 > **Doiradagi o'zgarish (2026-11-27).** Loyiha doirasi qayta jamlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Bot uchrashuvlarida meeting platformasidagi ishtirokchi ismlari diarization yonida tekshirilmagan nom sifatida ishlatilishi mumkin (`FR-SPK-004`). Attendee ishtirokchi ismlari, gapirish boshlanishi va to'xtashi hodisalari va har bir ishtirokchi uchun real vaqt audio WebSocket'ini hujjatlashtiradi, saqlangan yozuv esa aralash. Tafsilotlar [Attendee integratsiyasi](../architecture/03-attendee-meeting-bot-integration.md) § 3a da. Ro'yxatdan o'tkazish mavjud qoladi va bot uchrashuvlari uchun ixtiyoriy.
+>
+> **Amalga oshirish (2026-12-01).** Quyidagi tadqiqot tarixiy yozuv sifatida saqlangan. Amalda tanlangan va qilingan narsalar:
+> - Mikrofon yozuvlari uchun butun yozuv bo'yicha kompaniya serverining diarizatsiyasi ishlatiladi ([ADR-0012](../adr/0012-company-ai-server-provider.md)). Speakerlar "Speaker 1, 2…" deb nomlanadi.
+> - Bot meeting'larida ism platformadan olinadi: gapirish hodisalaridan yoki ishtirokchilarning alohida ovozidan ([ADR-0013](../adr/0013-attendee-integration-in-practice.md)).
+> - Speaker so'zma-so'z biriktiriladi: STT so'z vaqtlari o'sha paytdagi navbatlar bilan solishtiriladi, juda qisqa noto'g'ri almashishlar silliqlanadi (`services/speakers.py`).
+> - Ovozni ro'yxatdan o'tkazish, speakerni qayta nomlash va birlashtirish keyinga qoldirilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).
 
 03-texnik tadqiqot vazifasi · Hujjatlarni ko'rib chiqish va baholash taklifi
 

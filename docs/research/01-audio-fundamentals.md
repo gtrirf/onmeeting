@@ -1,6 +1,12 @@
 # OnMeeting uchun audio asoslari
 
 > **Doiradagi o'zgarish (2026-11-27).** Loyiha doirasi qayta jamlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Chrome extension olib tashlandi, LiveKit orqali yozib olish Phase B'ga o'tdi. Brauzer mikrofoni, yuklash va Attendee meeting boti faol yozib olish manbalari bo'lib qoladi. Quyidagi topilmalar tadqiqot tarixi sifatida saqlangan.
+>
+> **Amalga oshirish (2026-12-01).** Quyidagi tadqiqot tarixiy yozuv sifatida saqlangan. Amalda tanlangan va qilingan narsalar:
+> - Audio ffmpeg bilan tayyorlanadi (`imageio-ffmpeg`, `services/audio.py`): mono, 16 kHz, 48 kbit/s MP3.
+> - Uzun yozuv ~2 daqiqalik bo'laklarga jimlikdan bo'linadi (`silencedetect`, −35 dB, 0,4 s). Har bir bo'lakning ofseti vaqt belgilariga qo'shiladi.
+> - Brauzer mikrofoni MediaRecorder bilan WebM/Opus yozadi. Ovoz chastotalari Web Audio `AnalyserNode` bilan real vaqtda chiziladi.
+> - Bot faqat MP3 yozadi. Yuklangan videodan AI uchun faqat ovoz olinadi.
 
 01-texnik tadqiqot vazifasi · Tadqiqot va nomzod dizayn
 

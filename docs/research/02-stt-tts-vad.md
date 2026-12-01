@@ -1,6 +1,11 @@
 # Speech-to-Text, Text-to-Speech va ovoz faolligini aniqlash (VAD)
 
 > **Doiradagi o'zgarish (2026-11-27).** Loyiha doirasi qayta jamlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Bo'lib qo'yish (barge-in) bilan jonli ovozli Q&A keyinga qoldirildi (DEC-016). TTS endi MP3 xulosa audiosi uchun **batch** rejimida ham ishlatiladi ([ADR-0008](../adr/0008-meeting-output-files.md), DEC-015). Jonli mikrofonning qisman transkriptlari uchun oqimli STT doirada qoladi. Quyidagi topilmalar tadqiqot tarixi sifatida saqlangan.
+>
+> **Amalga oshirish (2026-12-01).** Quyidagi tadqiqot tarixiy yozuv sifatida saqlangan. Amalda tanlangan va qilingan narsalar:
+> - STT va TTS provayderi kompaniya AI serveri ([ADR-0012](../adr/0012-company-ai-server-provider.md)). STT — `zehn-whisper` (segment va so'z vaqtlari bilan), TTS — `omnivoice`.
+> - Alohida VAD modeli yo'q. Kesish joylari ffmpeg `silencedetect` bilan topiladi, ishtirokchilar ovozining jim bo'laklari RMS chegarasi bilan tashlanadi.
+> - Oqimli (streaming) STT keyinga qoldirilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)). Jonli ovozli Q&A olib tashlangan (DEC-016).
 
 02-texnik tadqiqot vazifasi · Hujjatlarni ko'rib chiqish va benchmark taklifi
 
