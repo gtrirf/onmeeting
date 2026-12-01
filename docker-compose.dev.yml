@@ -1,0 +1,41 @@
+# Infrastructure only, for running the API, worker and web app on the host:
+#   docker compose -f docker-compose.dev.yml up -d
+# Host ports avoid a local Postgres (5432), a local Redis (6379) and MinIO defaults (9000).
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg17
+    environment:
+      POSTGRES_USER: onmeeting
+      POSTGRES_PASSWORD: onmeeting
+      POSTGRES_DB: onmeeting
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onmeeting"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:8.2-alpine
+    ports:
+      - "6380:6379"
+
+  minio:
+    # Pin an exact release at setup (ADR-0005), e.g. MINIO_IMAGE=minio/minio:RELEASE.<date>.
+    image: ${MINIO_IMAGE:-minio/minio:latest}
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-onmeeting}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-onmeeting-secret}
+    ports:
+      - "9100:9000"
+      - "9101:9001"
+    volumes:
+      - miniodata:/data
+
+volumes:
+  pgdata:
+  miniodata:
