@@ -4,7 +4,16 @@ from datetime import datetime
 from enum import IntEnum
 from typing import Any
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -79,3 +88,23 @@ class MeetingSummary(IdMixin, CreatedAtMixin, Base):
     action_items: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     # Object storage key of the spoken summary (MP3).
     audio_key: Mapped[str | None] = mapped_column(String(500))
+
+
+class MeetingParticipant(IdMixin, Base):
+    """Who attended a bot meeting, as the meeting platform reported it. Names are
+    display names (unverified labels)."""
+
+    __tablename__ = "meeting_participants"
+    __table_args__ = (UniqueConstraint("meeting_id", "platform_uuid"),)
+
+    meeting_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("meetings.id", ondelete="CASCADE"), index=True
+    )
+    # The participant's id on the platform (Attendee `uuid`).
+    platform_uuid: Mapped[str] = mapped_column(String(300))
+    name: Mapped[str] = mapped_column(String(200))
+    is_host: Mapped[bool] = mapped_column(Boolean, default=False)
+    joined_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    left_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Total time the platform reported this participant speaking.
+    speaking_ms: Mapped[int] = mapped_column(Integer, default=0)

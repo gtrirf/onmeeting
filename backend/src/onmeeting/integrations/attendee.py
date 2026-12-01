@@ -47,6 +47,12 @@ class Recording(BaseModel):
     start_timestamp_ms: int
 
 
+class Participant(BaseModel):
+    name: str
+    uuid: str
+    is_host: bool = False
+
+
 class ParticipantEvent(BaseModel):
     participant_name: str
     participant_uuid: str
@@ -76,6 +82,7 @@ class AttendeeClient:
         deduplication_key: str,
         metadata: dict[str, str],
         webhook_url: str | None = None,
+        per_participant_audio_url: str | None = None,
     ) -> Bot:
         """Send a bot into the meeting.
 
@@ -95,6 +102,10 @@ class AttendeeClient:
         }
         if webhook_url:
             payload["webhooks"] = [{"url": webhook_url, "triggers": ["bot.state_change"]}]
+        if per_participant_audio_url:
+            payload["websocket_settings"] = {
+                "per_participant_audio": {"url": per_participant_audio_url, "sample_rate": 16000}
+            }
         return Bot.model_validate(await self._request("POST", "/bots", json=payload))
 
     async def get_bot(self, bot_id: str) -> Bot:
@@ -115,6 +126,16 @@ class AttendeeClient:
             events.extend(ParticipantEvent.model_validate(item) for item in page["results"])
             url = page.get("next")
         return events
+
+    async def list_participants(self, bot_id: str) -> list[Participant]:
+        """Everyone who was in the meeting, following cursor pagination."""
+        participants: list[Participant] = []
+        url: str | None = f"/bots/{bot_id}/participants"
+        while url:
+            page = await self._request("GET", url)
+            participants.extend(Participant.model_validate(item) for item in page["results"])
+            url = page.get("next")
+        return participants
 
     async def delete_data(self, bot_id: str) -> None:
         await self._request("POST", f"/bots/{bot_id}/delete_data")

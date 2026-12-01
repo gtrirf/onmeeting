@@ -11,6 +11,7 @@ from onmeeting.models.knowledge import (
 )
 from onmeeting.models.meeting import (
     Meeting,
+    MeetingParticipant,
     MeetingStatus,
     MeetingSummary,
     TranscriptSegment,
@@ -24,6 +25,7 @@ __all__ = [
     "Document",
     "DocumentStatus",
     "Meeting",
+    "MeetingParticipant",
     "MeetingStatus",
     "MeetingSummary",
     "Member",

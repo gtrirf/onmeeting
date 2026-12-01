@@ -9,8 +9,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from onmeeting.core.config import get_settings
 from onmeeting.core.db import utcnow
-from onmeeting.integrations.attendee import AttendeeClient, Bot, detect_platform
+from onmeeting.core.errors import AppError
+from onmeeting.integrations.attendee import (
+    AttendeeClient,
+    AttendeeError,
+    Bot,
+    ParticipantEvent,
+    detect_platform,
+)
 from onmeeting.models import Meeting, MeetingStatus
+from onmeeting.services.participant_audio import stream_token
 
 log = logging.getLogger(__name__)
 
@@ -31,12 +39,29 @@ _STATE_MAP = {
     "leaving": MeetingStatus.BOT_FINISHING,
     "post_processing": MeetingStatus.BOT_FINISHING,
 }
+# Bot states in which Attendee accepts a leave request.
+LEAVABLE_STATES = {
+    "staged",
+    "joining",
+    "waiting_room",
+    "joined_not_recording",
+    "joined_recording",
+    "joined_recording_paused",
+    "joined_recording_permission_denied",
+    "joining_breakout_room",
+    "leaving_breakout_room",
+}
 _FAILED_STATES = {"fatal_error", "data_deleted"}
 
 # Human-readable reasons for Attendee event codes (type or sub_type) that end a
 # meeting badly. Sub-types are checked first, as they are more specific.
 _EVENT_REASONS = {
     "meeting_not_found": "Meeting topilmadi: havolani tekshiring",
+    "unpublished_zoom_app": (
+        "Zoom ilovasi hali tasdiqlanmagan: bot faqat ilova egasining Zoom akkauntidagi "
+        "meeting'larga kira oladi"
+    ),
+    "zoom_authorization_failed": "Zoom ilova kalitlari noto'g'ri (Attendee sozlamalari)",
     "request_to_join_denied": "Botni meeting'ga kiritishmadi",
     "waiting_room_timeout_exceeded": "Bot kutish zalida juda uzoq qoldi",
     "meeting_not_started_waiting_for_host": "Meeting boshlanmagan, host kutilmoqda edi",
@@ -72,9 +97,15 @@ async def start_bot_meeting(
     await session.flush()
 
     settings = get_settings()
-    webhook_url = None
-    if settings.public_base_url and settings.public_base_url.startswith("https://"):
-        webhook_url = f"{settings.public_base_url.rstrip('/')}/api/webhooks/attendee"
+    webhook_url = audio_url = None
+    public = (settings.public_base_url or "").rstrip("/")
+    if public.startswith("https://"):
+        # Attendee can reach us: stream each participant's audio separately, and
+        # push state changes when a webhook secret is configured.
+        host = public.removeprefix("https://")
+        audio_url = f"wss://{host}/ws/attendee/audio/{meeting.id}?token={stream_token(meeting.id)}"
+        if settings.attendee_webhook_secret and settings.attendee_webhook_secret.get_secret_value():
+            webhook_url = f"{public}/api/webhooks/attendee"
     try:
         bot = await attendee.create_bot(
             meeting_url,
@@ -82,7 +113,16 @@ async def start_bot_meeting(
             deduplication_key=f"onmeeting-meeting-{meeting.id}",
             metadata={"meeting_id": str(meeting.id), "workspace_id": str(workspace_id)},
             webhook_url=webhook_url,
+            per_participant_audio_url=audio_url,
         )
+    except AttendeeError as exc:
+        await session.rollback()
+        if "Zoom App credentials" in exc.message:
+            raise AppError(
+                "Zoom'ga ulanish uchun Attendee'ga Zoom ilova kalitlari (Client ID va Client "
+                "Secret) qo'shilmagan. Attendee -> Settings -> Credentials bo'limida qo'shing."
+            ) from exc
+        raise
     except Exception:
         await session.rollback()
         raise
@@ -190,3 +230,19 @@ def _first_event_time(bot: Bot, event_type: str) -> datetime | None:
         if event.type == event_type:
             return datetime.fromisoformat(event.created_at.replace("Z", "+00:00"))
     return None
+
+
+def live_participants(events: list[ParticipantEvent]) -> list[dict[str, object]]:
+    """Who is in the meeting now and who is speaking, from the event history."""
+    present: dict[str, dict[str, object]] = {}
+    for event in sorted(events, key=lambda e: e.timestamp_ms):
+        uid = event.participant_uuid
+        if event.event_type == "leave":
+            present.pop(uid, None)
+            continue
+        entry = present.setdefault(uid, {"name": event.participant_name, "speaking": False})
+        if event.event_type == "speech_start":
+            entry["speaking"] = True
+        elif event.event_type == "speech_stop":
+            entry["speaking"] = False
+    return list(present.values())
