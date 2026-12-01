@@ -1,13 +1,13 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useSession } from "../lib/session";
-import { initials } from "./ui";
+import { Icon, initials } from "./ui";
 
 const NAV = [
-  { to: "/", label: "Yangi meeting", end: true },
-  { to: "/meetings", label: "Meeting'lar" },
-  { to: "/chat", label: "Chat" },
-  { to: "/documents", label: "Hujjatlar" },
-  { to: "/workspace", label: "Workspace va a'zolar" },
+  { to: "/", label: "Yangi meeting", icon: Icon.plus, end: true },
+  { to: "/meetings", label: "Meeting'lar", icon: Icon.list },
+  { to: "/chat", label: "Chat", icon: Icon.chat },
+  { to: "/documents", label: "Hujjatlar", icon: Icon.file },
+  { to: "/workspace", label: "Workspace va a'zolar", icon: Icon.users },
 ];
 
 export function Layout() {
@@ -35,6 +35,7 @@ export function Layout() {
         <nav className="nav" aria-label="Asosiy menyu">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end}>
+              {item.icon}
               {item.label}
             </NavLink>
           ))}
@@ -47,7 +48,9 @@ export function Layout() {
               <div>{user.name}</div>
               <div>{workspace?.role === "owner" ? "Owner" : "Member"}</div>
             </div>
-            <button type="button" className="btn ghost small" onClick={signOut}>Chiqish</button>
+            <button type="button" className="btn ghost icon" onClick={signOut} aria-label="Chiqish" title="Chiqish">
+              {Icon.logout}
+            </button>
           </div>
         )}
       </aside>

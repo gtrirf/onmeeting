@@ -42,6 +42,7 @@ export interface Meeting {
   ended_at: string | null;
   failure_reason: string | null;
   has_recording: boolean;
+  has_video: boolean;
   created_at: string;
 }
 
@@ -54,7 +55,16 @@ export interface Finding {
   speaker: string | null;
 }
 
+export interface Participant {
+  name: string;
+  is_host: boolean;
+  joined_at: string | null;
+  left_at: string | null;
+  speaking_ms: number;
+}
+
 export interface MeetingDetail extends Meeting {
+  participants: Participant[];
   summary: {
     language: string;
     summary: string;

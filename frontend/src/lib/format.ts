@@ -32,6 +32,7 @@ export const PLATFORM_NAMES: Record<string, string> = {
   zoom: "Zoom",
   teams: "Microsoft Teams",
   other: "Boshqa",
+  offline: "Offline (mikrofon)",
 };
 
 export const STATUS: Record<MeetingStatus, { label: string; tone: Tone }> = {

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AuthAudio, ErrorNote, Icon, PageHeader, Spinner } from "../components/ui";
+import { ApiAudioPlayer } from "../components/AudioPlayer";
+import { Markdown } from "../components/Markdown";
+import { ErrorNote, Icon, PageHeader, Spinner } from "../components/ui";
 import { api } from "../lib/api";
 import { formatDate, formatMs } from "../lib/format";
 import { useAction, useApi } from "../lib/hooks";
@@ -125,9 +127,9 @@ export function ChatPage() {
               <div key={m.id} className="bubble-user">{m.content}</div>
             ) : (
               <div key={m.id} className="answer">
-                <p>{clean(m.content)}</p>
+                <Markdown text={clean(m.content)} />
                 {speaking === m.id ? (
-                  <AuthAudio path={`${base}/${chatId}/messages/${m.id}/speech`} method="POST" />
+                  <ApiAudioPlayer path={`${base}/${chatId}/messages/${m.id}/speech`} method="POST" label="Javob" autoPlay />
                 ) : (
                   <button type="button" className="pill-btn" onClick={() => setSpeaking(m.id)}>
                     {Icon.speaker} Eshitish
