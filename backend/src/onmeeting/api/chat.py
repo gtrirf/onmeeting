@@ -10,9 +10,10 @@ from sqlalchemy import select
 
 from onmeeting.api.deps import SessionDep, WorkspaceDep
 from onmeeting.core.errors import NotFound
+from onmeeting.graphs.assistant import ask
 from onmeeting.integrations.zehn import zehn_client
 from onmeeting.models import Chat, ChatMessage
-from onmeeting.services.chat import ask, guess_language
+from onmeeting.services.chat import guess_language, plain_text
 
 router = APIRouter(prefix="/api/workspaces/{workspace_id}/chats", tags=["chat"])
 
@@ -127,7 +128,8 @@ async def speak(
     if message is None or message.chat_id != chat.id or message.role != "assistant":
         raise NotFound("Javob topilmadi")
     async with zehn_client() as ai:
-        audio = await ai.speak(message.content, language=guess_language(message.content))
+        text = plain_text(message.content)
+        audio = await ai.speak(text, language=guess_language(text))
     return Response(audio, media_type="audio/mpeg")
 
 

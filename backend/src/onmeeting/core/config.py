@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     # Application
     app_name: str = "OnMeeting"
     log_level: str = "INFO"
+    # Dates in chat answers ("today", "yesterday") use this time zone.
+    timezone: str = "Asia/Tashkent"
     cors_origins: list[str] = ["http://localhost:5173"]
     # Public HTTPS address of this API. When set, Attendee pushes webhooks to it;
     # otherwise the scheduler polls bot state.

@@ -64,7 +64,7 @@ def transcript_passages(segments: list[TranscriptSegment]) -> list[Passage]:
     lines: list[str] = []
     first: TranscriptSegment | None = None
     for segment in segments:
-        line = f"{segment.speaker or 'Spiker'}: {segment.text}"
+        line = f"{segment.speaker or 'Speaker'}: {segment.text}"
         if lines and sum(len(x) for x in lines) + len(line) > PASSAGE_CHARS:
             passages.append(_transcript_passage(first, lines))
             lines, first = [], None

@@ -38,11 +38,18 @@ class SttSegment(BaseModel):
     speaker: str | None = None
 
 
+class SttWord(BaseModel):
+    word: str
+    start: float
+    end: float
+
+
 class Transcription(BaseModel):
     language: str | None = None
     duration: float | None = None
     text: str
     segments: list[SttSegment] = []
+    words: list[SttWord] | None = None
 
 
 class SpeakerTurn(BaseModel):
@@ -81,11 +88,12 @@ class ZehnClient:
     async def transcribe(
         self, audio: bytes, filename: str, *, language: str = "auto", prompt: str | None = None
     ) -> Transcription:
-        data = {
+        data: dict[str, Any] = {
             "model": self._settings.zehn_stt_model,
             "language": language,
             "response_format": "verbose_json",
-            "timestamp_granularities[]": "segment",
+            # Word times let speakers be matched word by word, not per long segment.
+            "timestamp_granularities[]": ["segment", "word"],
         }
         if prompt:
             data["prompt"] = prompt

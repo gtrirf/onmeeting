@@ -8,18 +8,20 @@ engine (`task_session`).
 """
 
 import asyncio
+from collections.abc import Coroutine
+from typing import Any
 
 from celery import Celery
 
 from onmeeting.core.config import get_settings
 from onmeeting.core.db import task_session
 from onmeeting.core.logging import configure_logging
+from onmeeting.graphs.meeting import run_meeting_graph
 from onmeeting.integrations.attendee import attendee_client
 from onmeeting.integrations.zehn import zehn_client
 from onmeeting.models import Document
 from onmeeting.services.documents import index_document as run_document_indexing
 from onmeeting.services.meetings import poll_active_bots, requeue_stuck_processing
-from onmeeting.services.pipeline import process_meeting as run_meeting_processing
 
 settings = get_settings()
 configure_logging()
@@ -41,13 +43,18 @@ celery_app.conf.update(
 )
 
 
+def _run(coroutine: Coroutine[Any, Any, None]) -> None:
+    # psycopg (the LangGraph checkpointer) needs a selector event loop on Windows.
+    asyncio.run(coroutine, loop_factory=asyncio.SelectorEventLoop)
+
+
 @celery_app.task(name="onmeeting.process_meeting")
 def process_meeting(meeting_id: int) -> None:
     async def main() -> None:
         async with task_session() as session, zehn_client() as ai, attendee_client() as attendee:
-            await run_meeting_processing(session, ai, attendee, meeting_id)
+            await run_meeting_graph(session, ai, attendee, meeting_id)
 
-    asyncio.run(main())
+    _run(main())
 
 
 @celery_app.task(name="onmeeting.index_document")
@@ -58,7 +65,7 @@ def index_document(document_id: int) -> None:
             if document is not None:
                 await run_document_indexing(session, ai, document)
 
-    asyncio.run(main())
+    _run(main())
 
 
 @celery_app.task(name="onmeeting.poll_bots", ignore_result=True)
@@ -71,7 +78,7 @@ def poll_bots() -> None:
             await poll_active_bots(session, attendee, queue_processing)
             await requeue_stuck_processing(session, queue_processing)
 
-    asyncio.run(main())
+    _run(main())
 
 
 def queue_processing(meeting_id: int) -> None:
