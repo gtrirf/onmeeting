@@ -1,14 +1,16 @@
 # Sequence diagrammalar
 
-**Nimani ko'rsatadi:** beshta asosiy oqimda OnMeeting qismlari orasidagi xabarlar tartibi. Vaqt yuqoridan pastga yuradi. Qism nomlari [container diagrammasi](02-c4-container.md)ga mos.
+**Nimani ko'rsatadi:** beshta asosiy oqimda OnMeeting qismlari orasidagi xabarlar tartibi. Vaqt yuqoridan pastga yuradi. Qism nomlari [container diagrammasi](02-c4-container.md)ga mos. Holat: 2026-12-01.
 
 | # | Oqim | Asosiy talab |
 | --- | --- | --- |
-| 1 | Meeting bot orqali yozib olish | `FR-CAP-004`, `FR-CAP-008` |
-| 2 | Qayta ulanish bilan jonli mikrofon | `FR-CAP-001`, `NFR-REL-001` |
-| 3 | Yuklash va uzun audioni qayta ishlash | `FR-CAP-002`, `FR-MED-002`, `FR-INT-002`, `FR-OUT-001`, `FR-OUT-002` |
-| 4 | Recap tasdig'i va email | `FR-APR-001`–`FR-APR-003`, `FR-OUT-004` |
-| 5 | Matnli savol va tinglash | `FR-AST-001`, `FR-AST-007` |
+| 1 | Meeting bot orqali yozib olish | `FR-CAP-004`, `FR-MED-003` |
+| 2 | Mikrofon bilan yozish va yuklash | `FR-CAP-001` (qisman), `FR-CAP-002` |
+| 3 | Meeting'ni qayta ishlash | `FR-MED-002`, `FR-SPK-001`, `FR-INT-002`, `FR-OUT-001`, `FR-OUT-002` |
+| 4 | Ishtirokchilar ovozini alohida olish | `FR-SPK-001`, `FR-SPK-004` |
+| 5 | Chatda savol va tinglash | `FR-AST-001`, `FR-AST-005`, `FR-AST-007` |
+
+Dastlabki dizayndagi "Recap tasdig'i va email" oqimi olib tashlandi ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md)). Jonli mikrofonda qayta ulanish keyinga qoldirildi ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).
 
 ## 1. Meeting bot orqali yozib olish
 
@@ -17,123 +19,112 @@ sequenceDiagram
     autonumber
     actor U as Foydalanuvchi
     participant API
-    participant W as Integration Worker
     participant A as Attendee
-    participant S as MinIO
+    participant B as Beat
+    participant W as Worker
 
-    U->>API: Uchrashuv URL'iga bot yuborish
-    API->>API: Workspace roli va rozilikni tekshirish
-    API->>W: Job: bot yaratish
-    W->>A: Bot yaratish (deduplication key)
-    A-->>API: Webhook: qo'shilmoqda, kutmoqda, yozmoqda
-    API->>API: Imzoni tekshirish, takrorlarni tashlash
-    A-->>API: Webhook: uchrashuv tugadi
-    W->>A: Yozuv havolasini olish
-    W->>S: Aslini yuklab olish va saqlash
-    W->>W: Media qayta ishlashni boshlash (3-oqim)
+    U->>API: Meeting havolasi
+    API->>A: Bot yaratish (mp3, deduplication key)
+    API-->>U: Meeting sahifasi (jonli panel)
+    loop Har 20 soniyada
+        B->>A: Bot holati?
+        A-->>B: joining, waiting_room, recording...
+    end
+    A-->>B: ended
+    B->>W: Qayta ishlash job'i (bir marta)
 ```
 
-- Bot yaratish timeout bo'lsa, worker avval Attendee'ni tekshiradi, shuning uchun hech qachon ikkinchi bot yubormaydi.
-- Webhook'lar o'tkazib yuborilishi mumkin, shuning uchun worker bot holatini so'rab ham turadi.
+- Meeting sahifasi ochiq bo'lsa, API holatni har 3 soniyada o'zi ham so'raydi, ishtirokchilar va kim gapirayotganini oladi.
+- Webhook faqat ochiq manzil va sir berilganda ishlatiladi. Kelganda ham bot holati qayta o'qiladi.
 
-## 2. Qayta ulanish bilan jonli mikrofon
+## 2. Mikrofon bilan yozish va yuklash
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Brauzer
-    participant R as Realtime Gateway
+    participant API
     participant S as MinIO
+    participant W as Worker
 
-    U->>R: WebSocket ochish (tizimga kirilgan)
-    loop Yozish davomida
-        U->>R: Audio bo'lagi n
-        R->>S: n-bo'lakni saqlash
-        R-->>U: n tasdiqlandi + qoralama transkript
+    U->>U: Mikrofon bilan yozish (chastotalar ko'rinadi)
+    U->>U: Tugatish va tinglab ko'rish
+    U->>API: Yozuv yoki faylni yuklash
+    API->>API: Diskka bo'lib yozish, video bormi tekshirish
+    API->>S: Asl faylni saqlash
+    API->>W: Qayta ishlash job'i
+    API-->>U: Meeting sahifasi (jonli panel)
+```
+
+- Video yuklansa, meeting sahifasida video ko'rsatiladi. AI faqat ovozi bilan ishlaydi.
+- Yozuv yuklanmaguncha brauzerda turadi: oqim bilan yuborish va qayta ulanish keyinga qoldirilgan.
+
+## 3. Meeting'ni qayta ishlash
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant W as Worker (LangGraph)
+    participant A as Attendee
+    participant S as MinIO
+    participant L as AI serveri
+    participant DB as PostgreSQL
+
+    W->>A: Yozuv havolasi va qatnashchilar (bot bo'lsa)
+    W->>S: Yozuvni saqlash
+    W->>L: Bo'laklarni transkript qilish (so'z vaqtlari bilan)
+    W->>L: Diarizatsiya (mikrofon yozuvi bo'lsa)
+    W->>DB: Spikerli transkript
+    W->>L: Embedding va topilmalarni ajratish
+    W->>W: Iqtiboslarni transkriptda tekshirish
+    W->>L: Xulosani nutqqa aylantirish
+    W->>DB: Topilmalar, MP3 kaliti, holat "tayyor"
+```
+
+- Holat har qadamdan keyin saqlanadi (checkpoint). Xato bo'lsa, qayta ishga tushirish o'sha qadamdan davom etadi.
+- Uzun yozuv pauzalardan ~2 daqiqalik bo'laklarga bo'linadi, bo'laklar 4 tadan parallel yuboriladi.
+
+## 4. Ishtirokchilar ovozini alohida olish
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Attendee bot
+    participant API
+    participant S as MinIO
+    participant W as Worker
+
+    A->>API: wss ulanish (meeting tokeni bilan)
+    loop Meeting davomida
+        A->>API: Ishtirokchi ovozi bo'lagi (uuid, PCM)
+        API->>S: Pauzada yoki 20 s da WAV bo'lak
     end
-    Note over U,R: Aloqa uzildi, brauzer bo'laklarni saqlab turadi
-    U->>R: Qayta ulanish (oxirgi tasdiqlangan n)
-    R-->>U: n + 1 dan davom etish
-    U->>R: To'xtatish
-    R->>R: Media qayta ishlashni boshlash (3-oqim)
+    A->>API: Ulanish yopildi
+    W->>S: Bo'laklarni olish
+    W->>W: Har birini alohida transkript, ism uuid bo'yicha
 ```
 
-- Faqat tasdiqlangan bo'laklar saqlangan deb hisoblanadi, shuning uchun qayta ulanishdan keyin hech narsa yo'qolmaydi va takrorlanmaydi.
+- Faqat API internetdan ochiq bo'lganda ishlaydi (`PUBLIC_BASE_URL`, lokalda ngrok). Aks holda 3-oqim umumiy yozuvdan va platformaning gapirish hodisalaridan foydalanadi.
 
-## 3. Yuklash va uzun audioni qayta ishlash
+## 5. Chatda savol va tinglash
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Foydalanuvchi
-    participant API
-    participant M as Media Worker
-    participant AI as AI Worker
-    participant L as AI Server
+    participant API as API (Assistant graph)
     participant DB as PostgreSQL
+    participant L as AI serveri
 
-    U->>API: Audio yoki video yuklash
-    API->>API: Tur va hajmni tekshirish, aslini MinIO'ga saqlash
-    API->>M: Job: mediani qayta ishlash
-    M->>L: Har bir segment uchun nutqni matnga aylantirish
-    M->>L: Spikerlarni ajratish
-    M->>DB: Spikerlar va vaqtlar bilan transkriptni saqlash
-    M->>AI: Job: uchrashuv tahlili
-    AI->>L: Topilmalarni ajratib olish va tekshirish (LangGraph)
-    AI->>DB: Tekshirilgan topilmalarni saqlash
-    AI->>L: Xulosa uchun matnni nutqqa aylantirish
-    AI->>DB: JSON transkript va MP3 xulosani ro'yxatga olish
-    API-->>U: Uchrashuv tayyor
-```
-
-- Uzun audio pauzalarda segmentlarga bo'linadi, shuning uchun xotira kichik qoladi va vaqt belgilari butun uchrashuv uchun qayta tiklanadi.
-
-## 4. Recap tasdig'i va email
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor M as Member
-    actor O as Owner
-    participant API
-    participant W as Integration Worker
-    participant DB as PostgreSQL
-    participant E as SMTP
-
-    M->>API: Recap email taklif qilish
-    API->>DB: So'rovning 1-versiyasini saqlash
-    API->>W: Tasdiq graph'ini boshlash
-    W->>DB: Pauza va kutish (saqlangan)
-    Note over W,DB: Bu yerda qayta ishga tushish kutish holatini saqlaydi
-    O->>API: 1-versiyani tasdiqlash
-    API->>DB: Qarorni saqlash
-    API->>W: Davom ettirish
-    W->>DB: Owner huquqlari va email mazmunini qayta tekshirish
-    W->>DB: Yuborishni bir marta band qilish
-    W->>E: Email yuborish
-    W->>DB: Yuborildi deb belgilash
-```
-
-- Owner emailni tahrirlasa, u 2-versiyaga aylanadi va yangi tasdiq talab qiladi.
-- SMTP timeout bo'lsa, natija "noma'lum" deb belgilanadi va har qanday qayta urinishdan oldin tekshiriladi, shuning uchun email hech qachon ikki marta yuborilmaydi.
-
-## 5. Matnli savol va tinglash
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Foydalanuvchi
-    participant R as Realtime Gateway
-    participant DB as PostgreSQL
-    participant L as AI Server
-
-    U->>R: Savol berish
-    R->>DB: Ruxsat berilgan uchrashuv va hujjatlardan qidirish
-    R->>L: Topilgan parchalardan javob yozish
-    R-->>U: Manbalar bilan javob
-    U->>R: "Tinglash"ni bosish
-    R->>L: Matnni nutqqa aylantirish
-    R-->>U: Audioni ijro qilish
+    U->>API: Savol (yangi yoki mavjud chat)
+    API->>DB: Chat tarixi va oxirgi meeting'lar (sana bilan)
+    API->>L: Savolni embedding qilish
+    API->>DB: Workspace ichida vektor qidiruv
+    API->>L: Rerank va manbalardan javob yozish
+    API-->>U: Javob (Markdown) va manbalar
+    U->>API: "Eshitish"
+    API->>L: Matnni nutqqa aylantirish
+    API-->>U: Audio
 ```
 
 - Qidiruv faqat foydalanuvchining workspace'ini ko'radi. Dalil yetarli bo'lmasa, javob taxmin qilish o'rniga buni aytadi.

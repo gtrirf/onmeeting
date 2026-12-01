@@ -25,27 +25,27 @@ svg{display:block;width:100%;min-width:900px;height:auto}
 <body>
 <main>
 <h1>C4: OnMeeting</h1>
-<p>2026-11-28 dagi qarorlar bo'yicha Phase A (ADR-0007 dan ADR-0010 gacha). Rollar faqat Owner va Member. Uchrashuvlar Attendee boti, brauzerdagi jonli mikrofon yoki fayl yuklashdan keladi. Natijalar — JSON transkript va o'zbek, rus yoki ingliz tilidagi MP3 xulosa. Recap email faqat Owner tasdiqlagandan keyin SMTP orqali yuboriladi. LiveKit orqali o'zimizning uchrashuvlar — Phase B. Jonli ovozli Q&amp;A olib tashlangan; javoblarni baribir ovozda tinglash mumkin.</p>
+<p>2026-12-01 dagi ishlaydigan versiya (ADR-0007 dan ADR-0014 gacha). Rollar faqat Owner va Member. Uchrashuvlar Attendee boti (faqat audio), brauzerdagi mikrofon yoki audio va video yuklashdan keladi. Natijalar — spikerli transkript, tekshirilgan xulosa, JSON transkript va MP3 xulosa, faqat platforma ichida. Barcha AI qobiliyatlari kompaniya AI serveridan. Recap email va tasdiq olib tashlangan; LiveKit orqali o'zimizning uchrashuvlar — Phase B.</p>
 <div class="lg"><span><i style="background:#5ea6ee"></i>OnMeeting (bizniki)</span><span><i style="background:#6b5d6d"></i>Tashqi</span><span><i style="background:#1c86b6"></i>Ma'lumotlar ombori</span></div>
 
 <h2>C1: Tizim konteksti</h2>
-<p>OnMeeting'dan kim foydalanadi va u qaysi tashqi tizimlar bilan gaplashadi. Owner va Member — ikki workspace roli. Recap oluvchi — tasdiqlangan emailni oladigan odam, alohida rol emas.</p>
+<p>OnMeeting'dan kim foydalanadi va u qaysi tashqi tizimlar bilan gaplashadi. Owner va Member — ikki workspace roli.</p>
 <div class="cv" id="c1"></div>
 
 <h2>C2: Konteynerlar</h2>
-<p>Alohida ishlaydigan qismlar. Barcha backend qismlari bitta Python kod bazasidan keladi (modulli monolit) va Docker Compose bilan ishga tushadi. Chizilmagan: API'ga keladigan Attendee webhook'lari, tiklash uchun Celery scheduler va worker'larning PostgreSQL hamda MinIO'ga o'qish-yozishi.</p>
+<p>Alohida ishlaydigan qismlar. Barcha backend qismlari bitta Python kod bazasidan keladi (modulli monolit) va Docker Compose bilan ishga tushadi. Chizilmagan: Attendee'dan API'ga keladigan ishtirokchilar ovozi oqimi (ngrok orqali, ixtiyoriy) va worker'ning PostgreSQL hamda MinIO'ga o'qish-yozishi.</p>
 <div class="cv" id="c2"></div>
 
 <h2>C3: Komponentlar (API)</h2>
-<p>Har bir so'rov bir xil kirish va rol tekshiruvidan o'tadi. Har bir so'rov workspace bo'yicha filtrlanadi.</p>
+<p>Har bir so'rov bir xil kirish va workspace tekshiruvidan o'tadi. Websocket va media oqimi ham shu konteyner ichida.</p>
 <div class="cv" id="c3a"></div>
 
-<h2>C3: Komponentlar (Realtime Gateway)</h2>
-<p>Bitta WebSocket kirishi ortida ikki oqim: qayta ulanishli jonli mikrofon va "Tinglash" bilan matnli savollar.</p>
+<h2>C3: Komponentlar (Attendee bilan aloqa)</h2>
+<p>Bot holati uch yo'l bilan keladi: polling (asosiy), webhook (ixtiyoriy) va ishtirokchilar ovozi oqimi (API ochiq manzilda bo'lsa).</p>
 <div class="cv" id="c3b"></div>
 
-<h2>C3: Komponentlar (Worker'lar)</h2>
-<p>Bitta kod bazasidan uchta worker konteyneri. Faqat Integration Worker OnMeeting'dan tashqarida harakat qiladi: bot va recap email yuboradi. Har bir AI chaqiruvi provider port orqali o'tadi, shuning uchun testlar pullik AI o'rniga mock ishlatadi.</p>
+<h2>C3: Komponentlar (Worker)</h2>
+<p>Meeting Intelligence graph'ining tugunlari (graphs/meeting.py). Holat har qadamdan keyin PostgreSQL'ga saqlanadi va xatodan keyin o'sha qadamdan davom etadi. Testlar AI va Attendee'ni HTTP darajasida mock qiladi.</p>
 <div class="cv" id="c3c"></div>
 </main>
 <script>
@@ -66,144 +66,119 @@ document.getElementById(id).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img"><
 +items.filter(n=>n[0]=='D').map(node).join('')+edges.map(e=>`<path class="e" d="${e[0]}"/>`).join('')+items.filter(n=>n[0]!='D').map(node).join('')+edges.map(e=>lab(e[1],e[2],e[3])).join('')+'</svg>'}
 
 /* C1: System Context */
-draw('c1',1000,600,[
-['P',55,20,190,140,'Owner','Odam, workspace roli',"Workspace yaratadi, a'zo taklif qiladi, recap tasdiqlaydi. Member ishlarini ham qiladi"],
-['P',405,20,190,140,'Member','Odam, workspace roli',"Bot yuboradi, mikrofondan jonli yozadi, fayl yuklaydi, ko'rib chiqadi, savol beradi, recap taklif qiladi"],
-['Q',755,20,190,140,'Recap oluvchi','Odam',"Tasdiqlangan recap'ni oladi. Odatda workspace a'zolari; havolalar kirishni talab qiladi"],
-['G',40,250,200,110,'Attendee','Self-hosted, ELv2',"Meeting bot xizmati: tashqi uchrashuvlarga qo'shilib yozib oladi"],
-['B',380,250,240,110,'OnMeeting','Dasturiy tizim','Spikerli transkript, tekshirilgan xulosa, JSON transkript, MP3 xulosa audiosi, tasdiqlangan recap email'],
-['G',760,250,200,110,'SMTP server','Email','Tasdiqlangan recap emaillarni yetkazadi'],
-['G',40,470,200,110,'Meeting platformalari','Tashqi','Zoom, Google Meet, Microsoft Teams'],
-['G',380,470,240,110,'Kompaniya AI serveri','Self-hosted, API kalit env da',"TTS o'zbek, rus, ingliz tilida. LLM, STT, embedding ma'lumot siyosati bo'yicha"],
-['D',740,470,220,110,"LiveKit (o'zimizning uchrashuvlar)",'Phase B, batafsil chizilmagan']],
-[['M150 160V205H430V250','Workspace yaratadi, taklif qiladi,|recap tasdiqlaydi [HTTPS]',290,205],
-['M500 160V250','Bot, jonli mic, yuklash,|savollar [HTTPS, WSS]',500,200],
-['M850 250V162','Tasdiqlangan recap|yetkazadi [Email]',850,205],
-['M380 305H242','Bot yuboradi,|yozuvni oladi|[REST + webhook]',310,278],
-['M620 305H758','Tasdiqlangan recap|yuboradi [SMTP]',690,278],
-['M140 360V468',"Qo'shilib yozadi",140,415],
-['M500 360V468','AI va TTS chaqiruvlari|[HTTPS + API kalit]',500,415]]);
+draw('c1',1000,560,[
+['P',55,20,190,130,'Owner','Odam, workspace roli',"Workspace yaratadi, a'zolarni qo'shadi va chiqaradi. Member ishlarini ham qiladi"],
+['P',405,20,190,130,'Member','Odam, workspace roli',"Bot yuboradi, mikrofon bilan yozadi, fayl yuklaydi, chatda so'raydi"],
+['G',40,240,200,110,'Attendee','attendee.i37.uz',"Meeting bot: tashqi uchrashuvlarga qo'shilib audio yozadi"],
+['B',380,240,240,110,'OnMeeting','Dasturiy tizim','Spikerli transkript, tekshirilgan xulosa, JSON transkript, MP3 xulosa, manbali chat'],
+['G',760,240,200,110,'Kompaniya AI serveri','api.zehnmind.com','STT, diarizatsiya, TTS, LLM, embedding, rerank'],
+['G',40,430,200,100,'Meeting platformalari','Tashqi','Zoom, Google Meet, Microsoft Teams'],
+['D',740,430,220,100,"LiveKit (o'zimizning uchrashuvlar)",'Phase B, chizilmagan']],
+[['M150 150V195H430V238',"Workspace va|a'zolar [HTTPS]",290,195],
+['M500 150V238',"Bot, mikrofon, yuklash,|chat [HTTPS]",500,192],
+['M380 295H242',"Bot yuboradi, holat,|yozuv [REST]",310,268],
+['M620 295H758',"AI so'rovlari|[HTTPS + kalit]",690,268],
+['M140 350V428',"Qo'shiladi, yozadi",140,390]]);
 
 /* C2: Containers */
-draw('c2',1260,1270,[
-['P',250,20,190,130,'Owner','Odam',"Workspace'ni boshqaradi, recap tasdiqlaydi"],
-['P',470,20,190,130,'Member','Odam',"Yozadi, yuklaydi, ko'rib chiqadi, so'raydi"],
-['D',30,200,960,900,'OnMeeting','[Dasturiy tizim]'],
-['B',330,230,320,80,'Web App','React, TypeScript, Vite',"Uchrashuvlar, jonli mic, yuklash, ko'rib chiqish, recap tasdig'i, Savol va Tinglash"],
-['B',330,360,320,60,'Reverse Proxy','Taklif: Nginx, Caddy yoki Traefik','TLS, marshrutlash, WebSocket upgrade, fayl havolalari'],
-['B',120,480,280,100,'API','Python, FastAPI',"Kirish, workspace'lar, uchrashuvlar, natijalar, tasdiqlar, hujjatlar, Attendee webhook'lari"],
-['B',580,480,280,100,'Realtime Gateway','FastAPI WebSockets',"Jonli mic bo'laklari: tasdiq va qayta ulanish. Matnli savollar va Tinglash"],
-['Y',60,640,220,130,'PostgreSQL','pgvector',"Yozuvlar, vektorlar, LangGraph checkpoint'lari, outbox"],
-['Y',380,640,220,110,'Redis','Broker','Celery job navbatlari'],
-['Y',700,640,220,110,'MinIO','S3-mos, qotirilgan stable','Yozuvlar, hujjatlar, JSON transkriptlar, MP3 xulosalar'],
-['B',80,860,220,100,'Media Worker','Celery, FFmpeg','Audio tayyorlash, STT, spikerlar, umumiy vaqt belgilari'],
-['B',380,860,220,100,'AI Worker','Celery, LangGraph','Tekshirilgan topilmalar, JSON va MP3 fayllar, qidiruv indeksi'],
-['B',680,860,220,100,'Integration Worker','Celery, HTTPX, LangGraph',"Attendee botlari, recap tasdig'i, SMTP yuborish"],
-['B',80,1000,520,70,'Lokal AI (ixtiyoriy)','Nomzodlar: vLLM, faster-whisper, pyannote',"Faqat ma'lumot siyosati lokal modelni afzal ko'rgan joyda"],
-['G',1040,700,200,100,'Meeting platformalari','Tashqi','Zoom, Google Meet, Microsoft Teams'],
-['G',1040,860,200,100,'Attendee','Self-hosted, ELv2',"Bot uchrashuvga qo'shilib yozib oladi"],
-['G',1040,1000,200,90,'SMTP server','Email','Tasdiqlangan recap emaillarni yetkazadi'],
-['G',330,1150,320,100,'Kompaniya AI serveri','Self-hosted, API kalit env da',"TTS o'zbek, rus, ingliz tilida (hal qilingan). LLM, STT, embedding ma'lumot siyosati bo'yicha"]],
-[['M345 150V228','Recap tasdiqlaydi|[HTTPS]',345,180],
-['M565 150V228',"Yozadi, yuklaydi,|so'raydi [HTTPS]",565,180],
-['M490 310V358','[HTTPS, WSS]',490,334],
-['M420 420V450H260V478','REST [HTTP]',330,450],
-['M560 420V450H720V478','WebSocket',650,450],
-['M170 580V638','[SQL]',170,610],
-['M330 580V610H490V638','Job',410,610],
-['M400 560H540V625H780V638','Fayllar [S3]',650,625],
-['M810 580V638',"Bo'laklar [S3]",810,610],
-['M490 750V800H190V858',"Job'lar [Celery]",340,800],
-['M490 750V858','',0,0],
-['M490 750V800H790V858','',0,0],
-['M190 960V998','STT, spikerlar',190,980],
-['M450 960V998','LLM, embeddings',450,980],
-['M600 920H640V1148','TTS, AI|[HTTPS + kalit]',640,1110],
-['M860 530H950V1170H652','Javoblar, Tinglash|[HTTPS + kalit]',950,800],
-['M900 910H1038','Botlar [REST]',995,895],
-['M1140 860V802',"Qo'shiladi, yozadi",1140,830],
-['M790 960V1045H1038','Recap [SMTP]',880,1045]]);
+draw('c2',1260,1000,[
+['P',250,20,190,120,'Owner','Odam',"Workspace va a'zolarni boshqaradi"],
+['P',470,20,190,120,'Member','Odam',"Yozadi, yuklaydi, so'raydi"],
+['D',30,180,960,620,'OnMeeting','[Dasturiy tizim, docker-compose.yml]'],
+['B',330,210,320,80,'Web App','React, Vite, nginx',"Meeting'lar, mikrofon, yuklash, hujjatlar, chat, pleyer"],
+['B',330,340,320,100,'API','Python, FastAPI',"Kirish, workspace'lar, meeting'lar, hujjatlar, chat, media oqimi, ishtirokchilar ovozi (wss)"],
+['Y',60,500,220,120,'PostgreSQL','pgvector',"Yozuvlar, vektorlar, LangGraph checkpoint'lari"],
+['Y',380,500,220,110,'Redis','Broker','Celery navbati, joriy qadam'],
+['Y',700,500,220,110,'MinIO','S3-mos',"Yozuvlar, ovoz bo'laklari, hujjatlar, MP3"],
+['B',230,680,280,90,'Worker','Celery, LangGraph, FFmpeg',"Meeting'ni qayta ishlash, hujjat indekslash"],
+['B',560,680,200,90,'Beat','Celery beat','Bot polling (20 s), qotganlarni qayta navbat'],
+['G',1040,500,200,100,'Meeting platformalari','Tashqi','Zoom, Google Meet, Microsoft Teams'],
+['G',1040,680,200,100,'Attendee','attendee.i37.uz',"Bot qo'shiladi va MP3 yozadi"],
+['G',330,860,320,100,'Kompaniya AI serveri','api.zehnmind.com, kalit .env da','STT, diarizatsiya, TTS, LLM, embedding, rerank']],
+[['M345 140V208','Boshqaradi [HTTPS]',345,172],
+['M565 140V208',"Yozadi, so'raydi|[HTTPS]",565,172],
+['M490 290V338','REST [HTTPS]',490,314],
+['M400 440V470H170V498','[SQL]',280,470],
+['M490 440V498','Job',490,470],
+['M580 440V470H810V498','Fayllar [S3]',700,470],
+['M490 610V640H370V678',"Job'lar",430,640],
+['M660 678V650H560V612','Davriy',690,650],
+['M370 770V858','STT, LLM, TTS|[HTTPS + kalit]',370,815],
+['M650 390H960V910H652','Chat: LLM,|TTS',960,720],
+['M370 770V800H1000V730H1038','Holat, yozuv|[REST]',880,800],
+['M650 365H1010V700H1038','Bot yuborish|[REST]',1010,440],
+['M1140 680V602',"Qo'shiladi, yozadi",1140,640]]);
 
 /* C3: API */
 draw('c3a',1000,740,[
-['G',200,20,240,70,'Web App','Konteyner','reverse proxy orqali'],
-['G',560,20,240,70,'Attendee','Tashqi','bot holati webhooklari'],
+['G',200,20,240,70,'Web App','Konteyner','brauzer'],
+['G',560,20,240,70,'Attendee','Tashqi','webhook (ixtiyoriy), ovoz oqimi'],
 ['D',20,130,960,450,'API','[Konteyner: Python, FastAPI]'],
-['B',300,170,400,70,'API Routers','Komponent',"REST endpoint'lar; Attendee webhook imzosi va takrorni tekshirish"],
-['B',300,280,400,70,'Kirish va ruxsatlar','Komponent',"har so'rovda foydalanuvchi, workspace, rol (Owner yoki Member)"],
-['B',40,380,170,90,"Workspace'lar",'Komponent','yaratish, taklif, Owner yoki Member'],
-['B',226,380,170,90,'Uchrashuvlar','Komponent',"bot so'rovi, yuklash, holat, transkript tahrirlari"],
-['B',412,380,170,90,'Topilmalar, natijalar','Komponent','topilmalar, JSON va MP3 havolalari'],
-['B',598,380,170,90,'Tasdiqlar','Komponent',"recap taklifi, Owner qarori, graph'ni davom ettirish"],
-['B',784,380,170,90,'Hujjatlar, qidiruv','Komponent',"yuklash, indeks job'lari, filtrlar"],
-['B',300,500,400,60,'Repozitoriylar','Komponent',"har so'rov workspace_id bo'yicha filtrlanadi"],
+['B',300,170,400,70,'Routerlar','api/','auth, workspaces, meetings, documents, chats, media, webhooks, streams'],
+['B',300,280,400,70,'Kirish va ruxsat','api/deps.py',"JWT, workspace a'zoligi, Owner tekshiruvi"],
+['B',40,380,170,90,"Meeting'lar",'services/meetings.py','bot holati, live panel, yuklash'],
+['B',226,380,170,90,'Ishtirokchilar ovozi','participant_audio.py',"WAV bo'laklar, meeting tokeni"],
+['B',412,380,170,90,'Hujjatlar','services/documents.py',"holat, indeks job'i"],
+['B',598,380,170,90,'Chat','graphs/assistant.py','manbali javob, sana, TTS'],
+['B',784,380,170,90,'Media','api/media.py','imzolangan havola, Range oqimi'],
+['B',300,500,400,60,"Ma'lumotga kirish",'core/db.py, core/storage.py',"har so'rov workspace bo'yicha filtrlanadi"],
 ['Y',120,630,220,90,'PostgreSQL','pgvector','yozuvlar va vektorlar'],
 ['Y',390,630,220,90,'Redis','Broker',"Celery job'lari"],
 ['Y',660,630,220,90,'MinIO','S3-mos','media va fayllar']],
 [['M320 90V168','REST [HTTPS]',320,120],
-['M680 90V168','Webhooks [HMAC]',680,120],
+['M680 90V168','Webhook, wss|[HMAC]',680,124],
 ['M500 240V278',"har so'rov",500,260],
 ['M500 350V365H125V378','',0,0],['M500 350V365H311V378','',0,0],['M500 350V365H497V378','',0,0],['M500 350V365H683V378','',0,0],['M500 350V365H869V378','',0,0],
 ['M125 470V485H500V498','',0,0],['M311 470V485H500V498','',0,0],['M497 470V498','',0,0],['M683 470V485H500V498','',0,0],['M869 470V485H500V498','',0,0],
 ['M500 560V600H230V628','',0,0],['M500 560V628','',0,0],['M500 560V600H770V628','SQL, job, S3',640,600]]);
 
-/* C3: Realtime Gateway */
-draw('c3b',1000,680,[
-['G',380,20,240,70,'Web App','Konteyner','jonli mic va chat ekranlari'],
-['D',20,130,960,390,'Realtime Gateway','[Konteyner: FastAPI WebSockets]'],
-['B',300,170,400,60,'WebSocket Handler','Komponent','har ulanishda kirish, workspace va rolni tekshiradi'],
-['B',60,270,360,60,"Audio bo'laklari",'Komponent',"n-bo'lakni saqlash, n ni tasdiqlash, qoralama transkript"],
-['B',60,350,360,60,'Qayta ulanishda tiklash','Komponent','brauzer oxirgi tasdiqlangan n + 1 dan qayta yuboradi'],
-['B',60,430,360,60,'Yozishni tugatish','Komponent','media qayta ishlashni boshlash'],
-['B',580,270,360,60,'Yordamchi graph','LangGraph','doira, ruxsat berilgan parchalarni qidirish, javob yozish'],
-['B',580,350,360,60,'Manbani tekshirish','Komponent',"manba yo'q bo'lsa, nima yetishmasligini aytadi"],
-['B',580,430,360,60,'Tinglash','TTS',"javobni o'zbek, rus yoki ingliz tilida o'qib beradi"],
-['Y',30,560,200,90,'MinIO','S3-mos',"audio bo'laklari"],
-['Y',280,560,160,90,'Redis','Broker','media job'],
-['Y',540,560,200,90,'PostgreSQL','pgvector','parchalar, chat'],
-['G',770,560,200,90,'Kompaniya AI serveri','Tashqi','LLM, TTS']],
-[['M500 90V168','WebSocket [WSS]',500,110],
-['M500 230V250H240V268','',0,0],['M500 230V250H760V268','',0,0],
-['M240 330V348','',0,0],['M240 410V428','',0,0],
-['M760 330V348','',0,0],['M760 410V428','',0,0],
-['M60 300H45V558','S3',45,525],
-['M340 490V558','Media job boshlash',340,525],
-['M580 300H560V558','Qidiruv [SQL]',560,525],
-['M870 490V558','TTS',870,525],
-['M940 300H962V558','LLM',962,525]]);
+/* C3: Attendee bilan aloqa */
+draw('c3b',1000,610,[
+['G',380,20,240,70,'Attendee','Tashqi','attendee.i37.uz'],
+['D',20,130,960,330,'Attendee bilan aloqa','[API va Worker komponentlari]'],
+['B',60,170,260,70,'Polling','Celery beat + worker','har 20 s GET /bots/{id}'],
+['B',370,170,260,70,'Webhook','api/webhooks.py','HMAC imzo, ixtiyoriy'],
+['B',680,170,260,70,'Ovoz oqimi','api/streams.py','wss + meeting tokeni'],
+['B',200,300,300,80,'Bot holatini moslash','services/meetings.py','shartli UPDATE, qayta ishlash bir marta navbatga'],
+['B',650,300,300,80,"Ovoz bo'laklari",'participant_audio.py',"pauza yoki 20 s, jim bo'laklar tashlanadi"],
+['Y',200,500,300,80,'PostgreSQL','meetings','holat, xato sababi'],
+['Y',650,500,300,80,'MinIO','S3-mos','meetings/{id}/participants/']],
+[['M500 90V168','bot.state_change',500,125],
+['M190 168V55H378','GET /bots',250,55],
+['M622 55H810V168','per-participant|audio [WSS]',810,110],
+['M190 240V270H300V298','',0,0],
+['M500 240V270H400V298','',0,0],
+['M810 240V298','',0,0],
+['M350 380V498','[SQL]',350,440],
+['M800 380V498','WAV [S3]',800,440]]);
 
-/* C3: Workers */
-draw('c3c',1000,830,[
-['Y',390,20,220,80,'Redis','Broker','Celery navbatlari'],
-['D',20,150,960,510,"Worker'lar",'[Celery konteynerlari]'],
-['B',40,190,280,60,'Media Worker','Konteyner: Celery, FFmpeg'],
-['B',360,190,280,60,'AI Worker','Konteyner: Celery, LangGraph'],
-['B',680,190,280,60,'Integration Worker','Konteyner: Celery, HTTPX'],
-['B',40,280,280,80,'Audioni tayyorlash','Komponent',"tekshirish, FFmpeg, uzun audioni pauzalarda bo'lish"],
-['B',40,380,280,80,'Nutqdan matn va spikerlar','Komponent',"STT, diarization, Attendee ismlari (tekshirilmagan), ro'yxatdan o'tkazish"],
-['B',40,480,280,80,'Transkriptni saqlash','Komponent','umumiy vaqt belgilari, yangi versiya'],
-['B',360,280,280,80,'Meeting Intelligence graph','LangGraph',"topilmalar, iqtibos va ma'no tekshiruvi, qayta urinish"],
-['B',360,380,280,80,'Natija tayyorlovchi','Komponent','JSON transkript, TTS orqali MP3 xulosa'],
-['B',360,480,280,80,'Qidiruv indeksatori','Komponent',"manbali javoblar uchun chunk va embedding'lar"],
-['B',680,280,280,80,'Bot boshqaruvchisi','Komponent',"dedup kalit bilan bot yaratish, holatni so'rash, yozuvni import"],
-['B',680,380,280,80,"Recap tasdig'i graph'i",'LangGraph','Owner uchun pauza, huquq va mazmunni qayta tekshirish'],
-['B',680,480,280,80,'Email yuboruvchi','Komponent',"bir marta band qilish, SMTP orqali yuborish, timeout'da solishtirish"],
-['B',40,580,920,60,"Umumiy port'lar va repozitoriylar",'Komponent',"ChatModel, Transcriber, Diarizer, Embeddings, SpeechSynthesizer, MeetingBotProvider, EmailSender. Testlarda mock'lar"],
-['Y',40,710,200,90,'PostgreSQL','pgvector',"yozuvlar, checkpoint'lar"],
-['Y',270,710,200,90,'MinIO','S3-mos','media va fayllar'],
-['G',500,710,220,90,'Kompaniya AI serveri','Self-hosted',"yoki Lokal AI, siyosat bo'yicha"],
-['G',750,710,110,90,'Attendee','Bot API'],
-['G',880,710,100,90,'SMTP','Email']],
-[['M500 100V125H180V188',"Job'lar [Celery]",340,125],['M500 100V188','',0,0],['M500 100V125H820V188','',0,0],
-['M180 250V278','',0,0],['M180 360V378','',0,0],['M180 460V478','',0,0],
-['M500 250V278','',0,0],['M500 360V378','',0,0],['M500 460V478','',0,0],
-['M820 250V278','',0,0],['M960 220H972V420H962','',0,0],['M820 460V478','',0,0],
-['M180 560V578','',0,0],['M500 560V578','',0,0],['M820 560V578','',0,0],
-['M140 640V708','SQL',140,675],
-['M370 640V708','S3',370,675],
-['M610 640V708','HTTPS + kalit',610,675],
-['M805 640V708','REST',805,675],
-['M930 640V708','SMTP',930,675]]);
+/* C3: Worker */
+draw('c3c',1000,770,[
+['Y',390,20,220,80,'Redis','Broker','Celery navbati'],
+['D',20,140,960,470,'Worker','[Konteyner: Celery, LangGraph]'],
+['B',60,180,400,60,'fetch_recording','tugun','Attendee yozuvi → MinIO'],
+['B',60,260,400,60,'save_participants','tugun','ism, host, kirish va chiqish'],
+['B',60,340,400,60,'transcribe','tugun',"bo'laklar, STT, so'zma-so'z speaker"],
+['B',60,420,400,60,'index_transcript','tugun','embedding → chunks'],
+['B',540,180,400,60,'propose_findings','tugun','xulosa, qarorlar, vazifalar'],
+['B',540,260,400,60,'verify_findings','tugun',"iqtibos transkriptda bormi; yo'q bo'lsa qayta"],
+['B',540,340,400,60,'save_findings','tugun','meeting_summaries'],
+['B',540,420,400,60,'speak_summary','tugun','TTS → MP3'],
+['B',60,520,400,60,'Hujjat indekslash','services/documents.py',"matn ajratish, bo'laklash, embedding"],
+['B',540,520,400,60,'Tashqi klientlar','integrations/zehn.py, attendee.py','qayta urinish, 4 tadan parallel'],
+['Y',60,660,200,90,'PostgreSQL','pgvector',"jadvallar, checkpoint'lar"],
+['Y',290,660,200,90,'MinIO','S3-mos','yozuvlar, MP3'],
+['G',540,660,240,90,'Kompaniya AI serveri','Tashqi','STT, LLM, TTS, embedding'],
+['G',810,660,170,90,'Attendee','Tashqi','bot API']],
+[['M500 100V160H260V178',"Job'lar",380,160],
+['M260 240V258','',0,0],['M260 320V338','',0,0],['M260 400V418','',0,0],
+['M460 450H500V210H538','',0,0],
+['M740 240V258','',0,0],['M740 320V338','',0,0],['M740 400V418','',0,0],
+['M940 290H962V210H942','qayta (≤2)',962,250],
+['M160 580V658','SQL',160,620],
+['M390 580V658','S3',390,620],
+['M660 580V658','HTTPS + kalit',660,620],
+['M895 580V658','REST',895,620]]);
 </script>
 </body>
 </html>

@@ -1,110 +1,83 @@
 # LangGraph diagrammalari
 
-**Nimani ko'rsatadi:** uchta LangGraph workflow'i, ularning qadamlari, qarorlari va qayerda pauza qilishi, saqlashi yoki qayta urinishi. Har bir graph alohida ishlaydi ([06-tadqiqot](../research/06-langgraph-and-ai-workflows.md), [ADR-0005](../adr/0005-core-technology-stack.md)).
+**Nimani ko'rsatadi:** OnMeeting'dagi ikkita LangGraph graph'i, ularning qadamlari, qarorlari va qayerda saqlashi yoki qayta urinishi. Holat: 2026-12-01, kod: `backend/src/onmeeting/graphs/` ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).
 
 Belgilar:
 - yumaloq quti: boshlanish yoki tugash;
 - romb: qaror;
-- to'q sariq punktir quti: **inson uchun pauza**;
-- punktir strelka: **qayta urinish**.
+- punktir strelka: **qayta urinish**;
+- yashil quti: natijani saqlaydigan qadam.
 
-Holat har bir qadamdan keyin PostgreSQL'ga saqlanadi (`PostgresSaver`, sync durability), shuning uchun ishdan chiqqandan keyin oxirgi tugagan qadamdan davom etadi.
+## 1. Meeting Intelligence (uchrashuvni qayta ishlash)
 
-## 1. Meeting Intelligence (uchrashuv tahlili)
-
-Transkriptni tekshirilgan topilmalar, JSON transkript va xulosa audiosiga aylantiradi. AI Worker'da ishlaydi.
+Yozuvdan tekshirilgan xulosa va xulosa audiosigacha. Celery worker'da ishlaydi (`graphs/meeting.py`).
 
 ```mermaid
 flowchart TB
-    start([Boshlanish]) --> load["Transkript versiyasini yuklash"]
-    load --> extract["Topilmalarni ajratib olish<br/>xulosa, qarorlar, vazifalar, xavflar"]
-    extract --> quote["Iqtibos borligini tekshirish<br/>spiker va vaqt transkriptdan"]
-    quote --> meaning["Ma'no da'voni qo'llashini tekshirish"]
-    meaning --> ok{"Tekshirildimi?"}
-    ok -->|"ha"| save["Topilmalar to'plamini saqlash"]
-    ok -->|"yo'q, urinish qoldi"| extract
-    ok -->|"yo'q, urinishlar tugadi"| mark["Tasdiqlanmagan deb belgilash"]
-    mark --> save
-    save --> files["JSON transkript<br/>va MP3 xulosani yozish"]
-    files --> done([Tugash])
+    start([Boshlanish]) --> fetch["fetch_recording<br/>Yozuvni MinIO'ga olish"]
+    fetch --> people["save_participants<br/>Qatnashchilar"]
+    people --> stt["transcribe<br/>Transkript va speakerlar"]
+    stt --> index["index_transcript<br/>Qidiruv bo'laklari"]
+    index --> propose["propose_findings<br/>Xulosa, qarorlar, vazifalar"]
+    propose --> verify["verify_findings<br/>Iqtiboslarni transkriptda qidirish"]
+    verify --> ok{"Hamma iqtibos topildimi?"}
+    ok -->|"yo'q, urinish qoldi"| propose
+    ok -->|"ha yoki urinishlar tugadi"| save["save_findings"]
+    save --> tts["speak_summary<br/>MP3 xulosa"]
+    tts --> done([finish])
 
-    linkStyle 6 stroke:#f59e0b,stroke-dasharray:5 5
+    linkStyle 7 stroke:#f59e0b,stroke-dasharray:5 5
     classDef step fill:#2563eb,stroke:#1e40af,color:#fff
     classDef save fill:#14532d,stroke:#22c55e,color:#fff
-    class load,extract,quote,meaning,mark step
-    class save,files save
+    class fetch,people,stt,index,propose,verify step
+    class save,tts save
 ```
 
-| Saqlanadigan holat | Misol |
+| Saqlanadigan holat (`MeetingState`) | Misol |
 | --- | --- |
-| Qaysi uchrashuv va versiya | `meeting_id`, `revision_id` |
-| Taklif qilingan topilmalar | da'vo, iqtibos, segment ID'lari |
-| Tekshiruv natijalari | iqtibos topildi, ma'no belgisi |
-| Qayta urinish hisoblagichi | har bir topilma uchun urinishlar (cheklangan) |
+| Qaysi uchrashuv | `meeting_id` |
+| Til | `uz`, `ru` yoki `en` |
+| Taklif qilingan topilmalar | xulosa, qarorlar, vazifalar (iqtibos, `verified`, `start_ms`, `speaker` bilan) |
+| Topilmagan iqtiboslar | qayta so'rashda modelga beriladi |
+| Urinishlar soni | ko'pi bilan 2 |
 
-## 2. Assistant (matnli savollar)
+- **Checkpoint.** Holat har bir qadamdan keyin PostgreSQL'ga saqlanadi (`AsyncPostgresSaver`, thread `meeting-<id>`). Xato yoki worker to'xtasa, keyingi ishga tushirish o'sha qadamdan davom etadi.
+- **Haqiqat manbai — OnMeeting jadvallari.** Har bir qadam natijasi allaqachon saqlanganini tekshiradi (segmentlar, bo'laklar, xulosa, audio) va bo'lsa, ishni o'tkazib yuboradi.
+- **Urinishlar tugasa,** topilma o'chirilmaydi, "tekshirilmagan" belgisi bilan saqlanadi.
+- **Joriy qadam** Redis'ga yoziladi va meeting sahifasida ko'rsatiladi.
+- Bot meeting'ida `fetch_recording` Attendee'dan oladi. Mikrofon yoki fayl yozuvi oldindan saqlangan, shuning uchun bu qadam o'tkazib yuboriladi.
 
-Savolga manbalar bilan javob beradi. Realtime Gateway'da ishlaydi. "Tinglash" (text to speech) javobdan keyin alohida chaqiruv.
+## 2. Assistant (chat savollari)
+
+Savolga manbalar bilan javob beradi. API ichida ishlaydi (`graphs/assistant.py`). "Eshitish" (TTS) javobdan keyin alohida chaqiruv.
 
 ```mermaid
 flowchart TB
-    start([Savol]) --> scope["Foydalanuvchi va workspace'ni tekshirish"]
-    scope --> kind{"Savol uchrashuvlar yoki hujjatlar haqidami?"}
-    kind -->|"yo'q"| decline["Xushmuomalalik bilan rad etish"]
-    kind -->|"ha"| search["Ruxsat berilgan parchalardan qidirish"]
-    search --> enough{"Dalil yetarlimi?"}
-    enough -->|"ha"| answer["Manbalar bilan javob yozish"]
-    enough -->|"yo'q"| unsure["Nima yetishmayotganini aytish"]
-    answer --> check["Har bir manbani tekshirish"]
-    check --> done([Javob])
+    start([Savol]) --> ctx["load_context<br/>Chat tarixi va oxirgi meeting'lar (sana bilan)"]
+    ctx --> search["search<br/>Workspace ichida vektor qidiruv va rerank"]
+    search --> enough{"Manba bormi?"}
+    enough -->|"ha"| answer["answer<br/>Raqamlangan manbalardan javob"]
+    enough -->|"yo'q"| unsure["not_enough<br/>Ma'lumot topilmadi"]
+    answer --> done([Javob va manbalar])
     unsure --> done
-    decline --> done
 
     classDef step fill:#2563eb,stroke:#1e40af,color:#fff
-    class scope,search,answer,check,unsure,decline step
+    class ctx,search,answer,unsure step
 ```
 
-| Saqlanadigan holat | Misol |
+| Holat (`AssistantState`) | Misol |
 | --- | --- |
-| Savol va workspace | matn, `workspace_id` |
-| Topilgan parchalar | manbali chunk ID'lari |
+| Savol va chat | `question`, `chat_id`, `workspace_id` |
+| Tarix | oxirgi 6 ta xabar |
+| Manbalar | topilgan bo'laklar va oxirgi 20 ta meeting katalogi, raqamlangan |
+| Javob | matn va iqtibos qilingan manbalar |
 
-## 3. Recap Approval (recap tasdig'i)
+- **Checkpointer yo'q.** Chat tarixi `chats` va `chat_messages` jadvallarida saqlanadi, graph har savolda yangidan ishlaydi.
+- **Sana.** Bugungi sana (Toshkent vaqti) va meeting'larning sanasi kontekstga qo'shiladi, shunda "bugun", "oxirgi meeting" kabi savollarga javob beriladi.
+- **Manba belgilari** (`[1]`) javob matnidan olib tashlanadi, manbalar alohida ko'rsatiladi.
 
-Recap emailni faqat Owner tasdiqlagandan keyin va faqat bir marta yuboradi. Integration Worker'da ishlaydi.
+## Dastlabki dizayndan farqlar
 
-```mermaid
-flowchart TB
-    start([Recap taklif qilindi]) --> prepare["Emailni tayyorlash<br/>xulosa, qarorlar, vazifalar"]
-    prepare --> store["So'rov versiyasini saqlash"]
-    store --> wait["Owner'ni kutish<br/>(pauza)"]
-    wait --> decision{"Owner qarori"}
-    decision -->|"rad etildi"| stop([Tugash, hech narsa yuborilmadi])
-    decision -->|"tahrirlandi"| store
-    decision -->|"tasdiqlandi"| recheck{"Hali ham ruxsat bormi va o'zgarmaganmi?"}
-    recheck -->|"yo'q"| blocked([Tugash, bloklandi])
-    recheck -->|"ha"| claim["Yuborishni bir marta band qilish"]
-    claim --> send["SMTP orqali yuborish"]
-    send --> result{"Natija"}
-    result -->|"yuborildi"| record["Yuborildi deb belgilash"]
-    result -->|"timeout"| reconcile["Har qanday qayta urinishdan oldin tekshirish"]
-    reconcile -.->|"yuborilmagan"| send
-    reconcile -->|"allaqachon yuborilgan"| record
-    record --> done([Tugash])
-
-    classDef step fill:#2563eb,stroke:#1e40af,color:#fff
-    classDef pause fill:#fff7ed,stroke:#f59e0b,color:#92400e,stroke-width:2px,stroke-dasharray:5 5
-    classDef save fill:#14532d,stroke:#22c55e,color:#fff
-    class prepare,claim,send,reconcile step
-    class wait pause
-    class store,record save
-```
-
-| Saqlanadigan holat | Misol |
-| --- | --- |
-| So'rov va versiya | `request_id`, `version`, `payload_hash` |
-| Owner qarori | tasdiqlandi, rad etildi, tahrirlandi |
-| Yuborish yozuvi | idempotency key, yuborildi yoki noma'lum |
-
-- **Pauza.** Pauza LangGraph `interrupt()`'dan foydalanadi. Davom ettirilganda graph davom ettirish xabariga ishonish o'rniga Owner qarorini ma'lumotlar bazasidan qayta yuklaydi.
-- **Qayta ishga tushish.** Kutish paytida qayta ishga tushish so'rovni kutish holatida qoldiradi va hech narsa yuborilmaydi.
+- **Recap Approval graph'i olib tashlangan** ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md)). Shu sababli inson tasdig'i uchun `interrupt()` pauzasi yo'q. Asl topshiriq LangGraph dizaynida tasdiq interrupt'ini kutadi, bu yozib qo'yilgan og'ish.
+- **Ma'no tekshiruvi** ("iqtibos da'voni qo'llaydimi") yo'q: faqat iqtibos tekshiriladi.
+- **Media qadamlari** (yozuv, transkript, indeks) dizaynda alohida worker'larda edi, endi Meeting Intelligence graph'ining tugunlari.
