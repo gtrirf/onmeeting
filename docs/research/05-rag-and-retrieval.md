@@ -1,6 +1,13 @@
 # OnMeeting uchun RAG va qidiruv
 
 > **Doiradagi o'zgarish (2026-11-27).** Loyiha doirasi qayta jamlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Manbali **matnli** javoblar bilan uchrashuvlararo va hujjatlar bo'yicha RAG P0 bo'lib qoladi. Joriy vazifa hisobotlari (§ 9) va umumiy ovozli auditoriyalar olib tashlangan yoki Phase B'ga o'tkazilgan, ovozli javob yo'li esa keyinga qoldirilgan (DEC-016). Quyidagi topilmalar tadqiqot tarixi sifatida saqlangan.
+>
+> **Amalga oshirish (2026-12-01).** Quyidagi tadqiqot tarixiy yozuv sifatida saqlangan. Amalda tanlangan va qilingan narsalar:
+> - Embedding — `zehn-embed` (1024 o'lcham), reranking — `zehn-rerank` ([ADR-0012](../adr/0012-company-ai-server-provider.md)).
+> - Bo'laklar ~1200 belgi, 150 belgi ustma-ust. Transkript bo'laklari speaker va vaqtni saqlaydi.
+> - pgvector HNSW (cosine) indeksidan 30 ta nomzod olinadi, rerank'dan keyin eng yaxshi 5 tasi (0,3 baldan yuqori) qoladi.
+> - Kalit so'z (BM25/full-text) qidiruvi va metama'lumot filtrlari keyinga qoldirilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).
+> - Kontekstga bugungi sana va oxirgi 20 ta meeting (sana va xulosa bilan) qo'shiladi, shunda vaqtga oid savollarga javob beriladi.
 
 05-texnik tadqiqot vazifasi · Adabiyot va hujjatlarni ko'rib chiqish
 

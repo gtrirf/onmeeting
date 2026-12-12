@@ -11,12 +11,19 @@ Har bir talabda ishtirokchi (actor), manba, taklif qilingan ustuvorlik va tekshi
 
 Kengaytmalar ustuvorligi MVP doirasi tasdiqlanguncha vaqtinchalik. Ustuvorlik hech qanday ruxsat talabini yumshatmaydi.
 
+> **Amalga oshirish holati (2026-12-01).** Har bir talab ostida holat belgisi bor:
+> - **Amalga oshirilgan** — kodda ishlaydi;
+> - **Qisman amalga oshirilgan** — qaysi qismi yo'qligi yozilgan;
+> - **Keyinga qoldirilgan** — P0 dan chiqarilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md));
+> - **Hali amalga oshirilmagan** — ustuvorlik o'zgarmagan, lekin kod yo'q;
+> - **Olib tashlangan** — ID kuzatuvchanlik uchun saqlangan ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md) va oldingi ADR'lar).
+
 Ishtirokchi nomlari 02-vazifadagi workspace, loyiha, resurs, auditoriya va tasdiq tekshiruvlari bajarilgan deb hisoblaydi. Taklif qilingan siyosatlar va kelishilgan chegaralarga havolalar — tegishli qabul testlari yakunlanishidan oldin ko'rib chiqilishi kerak bo'lgan kirish ma'lumotlari. Provayder fixture va mock'lari avtomatik integratsiya xatti-harakati va xato yo'llarini sinaydi. Kiritilgan haqiqiy integratsiyani qabul qilish va namoyish qilish uchun esa tanlangan provayder ruxsat berilgan test muhitida boshidan oxirigacha, u qo'llab-quvvatlaydigan yozib olish rejimlari bilan sinab ko'rilishi kerak. Bu farq asl topshiriqdagi task-board'ga mock yuborishga aniq ruxsatni saqlab qoladi.
 
 ## Manba va yetkazish bo'yicha kuzatuvchanlik
 
 - Majburiy funksional talablar [asl topshiriq](original-task.md)ning tegishli bo'limlariga havola qiladi.
-- OnMeeting kengaytmalari [mahsulot g'oyasi](01-product-vision.md), [foydalanuvchi rollari va kirish modeli](02-user-roles.md), [repozitoriy qoidalari](../../AGENTS.md) va 03-vazifa modul doirasidan kelib chiqadi.
+- OnMeeting kengaytmalari [mahsulot g'oyasi](01-product-vision.md), [foydalanuvchi rollari va kirish modeli](02-user-roles.md) va 03-vazifa modul doirasidan kelib chiqadi.
 - Asl topshiriq kod yozishdan oldin arxitekturani ko'rib chiqishni hamda yozma trade-off'lar bilan tahrirlanadigan C4, sequence, ER va LangGraph dizayn to'plamini ham talab qiladi (§§ 3, 8). Topshiriladiganlar: mazmunli Git tarixi, konteynerlashtirilgan full-stack ilova va qayta tiklanadigan Docker Compose muhiti, nomlangan FastAPI backend, README va asosiy oqimlar demosi (§§ 5, 8). Shu nomlangan topshiriladiganlarga ta'sir qiladigan texnologiya muqobillari ko'rib chiqilishi kerak.
 - Majburiy tekshiruv ishlari pullik AI chaqiruvlarisiz avtomatik unit, API va integratsiya testlarini o'z ichiga oladi. Qamrov: validatsiya, segmentlash va vaqt belgilari, spiker chegaralari, tekshiruv va ruxsat, WebSocket hayot sikli, qayta urinishlar va idempotentlik, mock qilingan boshidan oxirigacha pipeline'lar. Ko'rib chiqilgan ko'p spikerli korpus va namunaviy savollar quyidagilarni hisobot qilishga yordam beradi: transkripsiya va diarization sifati, vaqt chizig'i moslashuvi, ajratib olish aniqligi, iqtibos tekshiruvi darajasi, reranking bilan va reranking'siz Recall@k, ovozli javob kechikishi (§§ 6, 8).
 - Imkon qadar mavjud SDK, API va open-source yechimlardan qayta foydalaniladi, jumladan vazifalarni boshqarish uchun ham. Provayder tanlovi va implementatsiya shartnomalari ochiq qoladi.
@@ -24,6 +31,8 @@ Ishtirokchi nomlari 02-vazifadagi workspace, loyiha, resurs, auditoriya va tasdi
 ## AUTH — Autentifikatsiya
 
 ### FR-AUTH-001 — Akkauntni ro'yxatdan o'tkazish
+
+> **Amalga oshirilgan (2026-12-01).** Email, ism va parol bilan ro'yxatdan o'tish. Emailni tasdiqlash va parolni tiklash yo'q (DEC-003).
 
 **Ishtirokchi** — Bo'lajak foydalanuvchi  
 **Manba** — OnMeeting kengaytmasi  
@@ -35,6 +44,8 @@ Tizim foydalanuvchini noyob akkaunt identifikatori bilan ro'yxatdan o'tkazishi k
 
 ### FR-AUTH-002 — Tizimga kirish va tasdiqlangan identifikator
 
+> **Amalga oshirilgan (2026-12-01).** Email va parol bilan kirish, JWT bearer token. Parol Argon2 bilan saqlanadi.
+
 **Ishtirokchi** — Ro'yxatdan o'tgan foydalanuvchi  
 **Manba** — OnMeeting kengaytmasi  
 **Ustuvorlik** — Zarur poydevor
@@ -44,6 +55,8 @@ Tizim muvaffaqiyatli autentifikatsiyadan keyin sessiya ochishi va himoyalangan a
 **Qabul mezonlari** — To'g'ri autentifikatsiya to'g'ri foydalanuvchi uchun sessiya ochadi. Noto'g'ri autentifikatsiya sessiya ochmaydi. Klient yuborgan foydalanuvchi ID'sini o'zgartirish amal bajarayotgan shaxsni o'zgartirmaydi.
 
 ### FR-AUTH-003 — Sessiya hayot sikli
+
+> **Hali amalga oshirilmagan (2026-12-01).** JWT 24 soat amal qiladi. Tokenni yangilash va chaqirib olish (server tomonida chiqish) yo'q (DEC-003).
 
 **Ishtirokchi** — Tizimga kirgan foydalanuvchi  
 **Manba** — OnMeeting kengaytmasi  
@@ -70,6 +83,8 @@ Tizim har bir akkaunt uchun aynan bitta shaxsiy workspace berishi va unga faqat 
 ### FR-WS-002 — Jamoa workspace'lari va ular orasida almashish
 
 > **Yangilangan (2026-11-28, [ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).** Har qanday ro'yxatdan o'tgan foydalanuvchi workspace yarata oladi va uning Owner'iga aylanadi. Workspace bir a'zoli (shaxsiy) bo'lib qolishi yoki taklifnomalar orqali umumiyga aylanishi mumkin. Ustuvorlik: P0.
+>
+> **Amalga oshirilgan (2026-12-01).** Workspace yaratish, almashtirish va nomini o'zgartirish ishlaydi.
 
 **Ishtirokchi** — Ro'yxatdan o'tgan foydalanuvchi  
 **Manba** — OnMeeting kengaytmasi  
@@ -82,6 +97,8 @@ Tizim foydalanuvchilarga bir nechta jamoa workspace'larini yaratish, ularga qo's
 ### FR-WS-003 — Taklifnomalar va a'zolik hayot sikli
 
 > **Yangilangan (2026-11-28).** Taklifnomalarni faqat Owner yuboradi va a'zoliklarni faqat Owner boshqaradi. Admin roli olib tashlangan ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+>
+> **Qisman amalga oshirilgan (2026-12-01).** Owner ro'yxatdan o'tgan foydalanuvchini email orqali qo'shadi va chiqaradi. Taklifnoma yuborish, qabul qilish va muddat yo'q.
 
 **Ishtirokchi** — Workspace Owner'i yoki vakolat berilgan Admin, taklif qilingan foydalanuvchi  
 **Manba** — OnMeeting kengaytmasi  
@@ -94,6 +111,8 @@ Tizim jamoaga taklifnoma yuborish, qabul qilish va bekor qilishni hamda berilgan
 ### FR-WS-004 — Egalikni himoyalash bo'yicha taklif qilingan qoidalar
 
 > **Yangilangan (2026-11-28).** Admin olib tashlangani uchun qoidalar shunday: har bir workspace'da kamida bitta Owner qoladi, oxirgi Owner chiqib ketishdan oldin egalikni o'tkazishi yoki workspace'ni o'chirishi kerak ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+>
+> **Qisman amalga oshirilgan (2026-12-01).** Owner — workspace'ni yaratgan odam, uni chiqarib bo'lmaydi. Egalikni o'tkazish, ikkinchi Owner va workspace'ni o'chirish yo'q.
 
 **Ishtirokchi** — Workspace Owner'i yoki Admin  
 **Manba** — OnMeeting kengaytmasi  
@@ -106,6 +125,8 @@ Tizim jamoa egaligi va a'zoligini o'zgartirishda taklif qilingan himoya qoidalar
 ### FR-WS-005 — Jamoaga minimal a'zolik berish
 
 > **Yangilangan (2026-11-28).** Vakolatli administrator — bu workspace Owner'i ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+>
+> **Amalga oshirilgan (2026-12-01).** Qo'shilgan odam Member bo'ladi.
 
 **Ishtirokchi** — Jamoa workspace'ining vakolatli administratori  
 **Manba** — OnMeeting kengaytmasi  
@@ -119,6 +140,8 @@ Tizim vakolatli administratorga majburiy jamoa ajratilishini ta'minlash uchun ke
 
 ### FR-ACL-001 — Foydalanuvchi va jamoa resurslarini ajratish
 
+> **Amalga oshirilgan (2026-12-01).** Har bir so'rovda workspace a'zoligi tekshiriladi. A'zo bo'lmagan workspace uchun "topilmadi" qaytadi.
+
 **Ishtirokchi** — Tegishli resursga kirish huquqi bor, tizimga kirgan foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 2.4, 5)  
 **Ustuvorlik** — Majburiy asos
@@ -130,6 +153,8 @@ Tizim yozuvlar, transkriptlar, loyiha hujjatlari, ovoz profillari va ulardan oli
 ### FR-ACL-002 — Workspace rollari va har bir resurs bo'yicha tekshiruv
 
 > **Yangilangan (2026-11-28).** Rollar — Owner va Member. Misol: bir workspace'da Owner, boshqasida Member bo'lgan foydalanuvchi har birida turli imtiyozlarga ega bo'ladi ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+>
+> **Amalga oshirilgan (2026-12-01).** Owner va Member. A'zolarni faqat Owner boshqaradi. Meeting'ni uni yaratgan odam yoki Owner, hujjatni uni yuklagan odam yoki Owner o'chiradi.
 
 **Ishtirokchi** — Workspace a'zosi yoki doirasi cheklangan xizmat identifikatori  
 **Manba** — OnMeeting kengaytmasi  
@@ -165,6 +190,8 @@ Tizim Guest'larni ruxsat berilgan uchrashuvlar va ular bilan aniq bo'lishilgan r
 
 ### FR-ACL-005 — Ruxsatlarni qayta tekshirish
 
+> **Qisman amalga oshirilgan (2026-12-01).** Ruxsat har bir so'rovda qayta tekshiriladi. Fon job'lari (worker) a'zolikni qayta tekshirmaydi.
+
 **Ishtirokchi** — Barcha shaxslar va xizmatlar  
 **Manba** — OnMeeting kengaytmasi  
 **Ustuvorlik** — Zarur poydevor
@@ -174,6 +201,8 @@ Tizim himoyalangan kirish, yetkazish va bajarish paytida ruxsatlarni qayta teksh
 **Qabul mezonlari** — Bekor qilingandan keyin yangi so'rovlar ishlamaydi. Ta'sirlangan faol kirishlar, navbatdagi amallar va keshlangan hisobot yoki suhbatga kirish qayta baholanadi. Joriy ruxsatni aniqlab bo'lmasa, himoyalangan kirish rad etiladi.
 
 ### FR-ACL-006 — Integratsiya doirasi
+
+> **Qisman amalga oshirilgan (2026-12-01).** Attendee va kompaniya AI kalitlari faqat serverda. Bot oqimi meeting uchun maxsus token bilan himoyalangan ([ADR-0013](../adr/0013-attendee-integration-in-practice.md)).
 
 **Ishtirokchi** — Vakolatli foydalanuvchi yoki doirasi cheklangan integratsiya xizmati  
 **Manba** — OnMeeting kengaytmasi  
@@ -224,6 +253,8 @@ Tizim ruxsat bilan qo'shilish, chiqish, moderatsiya va uchrashuvni yopishni bosh
 ### FR-MTG-004 — Uchrashuvlar tarixi va tafsilotlari
 
 > **Phase B'ga qoldirilgan (2026-11-27).** LiveKit orqali o'zimizning uchrashuvlar Phase A tugab, ko'rib chiqilgandan keyin keladi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). Phase A bu talabga to'sqinlik qilmasligi kerak.
+>
+> **Phase A qismi amalga oshirilgan (2026-12-01).** Bot va offline uchrashuvlar ro'yxati va tafsilotlari: manba (platforma), holat, xato sababi, yozuv, transkript, xulosa va qatnashchilar. O'zimizning (LiveKit) uchrashuvlar qismi Phase B'da qoladi.
 
 **Ishtirokchi** — Vakolatli workspace foydalanuvchisi  
 **Manba** — OnMeeting kengaytmasi  
@@ -237,6 +268,8 @@ Tizim ruxsat berilgan uchrashuvlar tarixi va tafsilotlarini ko'rsatishi kerak: y
 
 ### FR-CAP-001 — Brauzer mikrofonidan yozish va tiklash
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Qilingan qismi: brauzerda MediaRecorder bilan yozish (ovoz chastotalari real vaqtda ko'rinadi), keyin faylni yuklash va qayta ishlash. Qoldirilgan qismi: WebSocket oqimi, qisman transkript, sahifa yangilanishi yoki uzilishdan tiklanish.
+
 **Ishtirokchi** — Yozishga ruxsati bor foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 1, 2.1)  
 **Ustuvorlik** — Majburiy asos
@@ -246,6 +279,8 @@ Tizim mikrofon ruxsatini tekshirishi, aniq "boshlash" va "to'xtatish" tugmalarin
 **Qabul mezonlari** — Ruxsat berilmasa, yozish bloklanadi va uni qanday yoqish tushuntiriladi. Boshlash va to'xtatish yozuv chegarasini aniq ko'rsatadi. Sahifa yangilangandan yoki aloqa uzilgandan keyin tiklash o'sha yozuvni audio takrorlanmasdan davom ettiradi va tiklab bo'lmaydigan bo'shliq bo'lsa, buni ochiq aytadi.
 
 ### FR-CAP-002 — Yozuvni yuklash
+
+> **Amalga oshirilgan (2026-12-01).** Audio (MP3, WAV, M4A, OGG, FLAC, WEBM) va video (MP4, MOV, MKV, WEBM) 2 GB gacha. Video bo'lsa, meeting sahifasida video ko'rsatiladi, AI faqat ovoz bilan ishlaydi.
 
 **Ishtirokchi** — Yuklashga ruxsati bor foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 1, 2.1)  
@@ -269,6 +304,8 @@ Tizim ruxsat berilgan LiveKit uchrashuvlarini yozib olishi va tanlangan integrat
 
 ### FR-CAP-004 — Tashqi uchrashuvni yozib olish
 
+> **Amalga oshirilgan (2026-12-01).** Attendee orqali. Google Meet va Microsoft Teams amalda tasdiqlangan, Zoom'ga Zoom ilova kalitlari kerak ([ADR-0013](../adr/0013-attendee-integration-in-practice.md)). Bot faqat audio (MP3) yozadi.
+
 **Ishtirokchi** — Yozib olishni so'rashga vakolatli foydalanuvchi  
 **Manba** — OnMeeting kengaytmasi  
 **Ustuvorlik** — Taklif: yuqori
@@ -291,6 +328,8 @@ Tizim Chrome extension orqali ruxsat berilgan tab va mikrofon audiosini yozishi,
 
 ### FR-CAP-006 — Rozilik va yozib olish holati
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Rozilik dalili, rozilikni qaytarib olish va kech qo'shilganlar qoidalari yo'q (DEC-005).
+
 **Ishtirokchi** — Vakolatli yozuvchi va ta'sirlangan ishtirokchilar  
 **Manba** — OnMeeting kengaytmasi  
 **Ustuvorlik** — Taklif: yuqori
@@ -302,6 +341,8 @@ Tizim tasdiqlangan rozilik qoidalarini qo'llashi, yozish holati va uzilishlarni 
 ### FR-CAP-007 — Yagona qabul qilish oqimi
 
 > **Yangilangan (2026-11-27).** Phase A'dagi yozib olish usullari: brauzer mikrofoni (`FR-CAP-001`), yuklash (`FR-CAP-002`) va tashqi meeting bot (`FR-CAP-004`). LiveKit orqali yozish (`FR-CAP-003`) Phase B'da qo'shiladi. Chrome extension (`FR-CAP-005`) olib tashlangan. Quyidagi "barcha besh usul" endi faol usullarni bildiradi.
+>
+> **Amalga oshirilgan (2026-12-01).** Bot, mikrofon va fayl yuklash bitta Meeting Intelligence graph'idan o'tadi.
 
 **Ishtirokchi** — Vakolatli yozuvchi, yuklovchi yoki integratsiya xizmati  
 **Manba** — OnMeeting kengaytmasi  
@@ -312,6 +353,8 @@ Tizim barcha besh yozib olish usulidan kelgan yozuvlarni bir xil media qayta ish
 **Qabul mezonlari** — Har bir usuldan muvaffaqiyatli test yozuvi manbasi, ruxsat berilgan workspace'i, qayta ishlash holati va tayyor bo'lganda qayta ishlangan materiallarga kirish bilan yozuv yaratadi.
 
 ### FR-CAP-008 — Yozib oluvchi botni oshkor qilish
+
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Bot meeting'ga "OnMeeting yozuvchi" nomi bilan kiradi. Chatga ogohlantirish yuborish va boshqa oshkor qilish choralari yo'q.
 
 **Ishtirokchi** — Yozib olishni so'rashga vakolatli foydalanuvchi va uchrashuv ishtirokchilari
 **Manba** — OnMeeting kengaytmasi (2026-11-27 da qo'shilgan, ADR-0007)
@@ -325,6 +368,8 @@ Tizim meeting botni yozib oluvchi sifatida aniq tanib bo'ladigan qilishi kerak: 
 
 ### FR-MED-001 — Mediani tekshirish va audioni tayyorlash
 
+> **Amalga oshirilgan (2026-12-01).** ffmpeg bilan mono 16 kHz MP3'ga normallashtirish, video oqimini aniqlash.
+
 **Ishtirokchi** — Vakolatli yuklovchi yoki yozib olish xizmati  
 **Manba** — Asl topshiriq (§§ 2.1, 5, 6)  
 **Ustuvorlik** — Majburiy asos
@@ -334,6 +379,8 @@ Tizim kiruvchi mediani tekshirishi, videodan audioni ajratib olishi, audioni nut
 **Qabul mezonlari** — To'g'ri video qayta ishlasa bo'ladigan audio beradi va asl video sifatida mavjud bo'lib qoladi. Buzilgan yoki qo'llab-quvvatlanmaydigan kontent "muvaffaqiyatli" holatsiz, nima qilish kerakligini aytadigan xato beradi.
 
 ### FR-MED-002 — Uzun yozuvlarni bo'laklash va vaqtni moslashtirish
+
+> **Amalga oshirilgan (2026-12-01).** Yozuv ~2 daqiqalik bo'laklarga pauzalardan bo'linadi, bo'laklar 4 tadan parallel transkript qilinadi, vaqt belgilari umumiy vaqtga qaytariladi.
 
 **Ishtirokchi** — Vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 2.1, 5)  
@@ -345,6 +392,8 @@ Tizim ko'p soatlik yozuvlarni worker resurslari va nutq provayderi so'rov chegar
 
 ### FR-MED-003 — Asinxron job'lar va xatolar haqida xabar
 
+> **Amalga oshirilgan (2026-12-01).** Celery job'lari. Meeting holati, xato sababi va graph'ning joriy qadami UI'da ko'rinadi.
+
 **Ishtirokchi** — Vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 2.1, 5)  
 **Ustuvorlik** — Majburiy asos
@@ -354,6 +403,8 @@ Tizim yozuvlarni asinxron qayta ishlashi va navbatda, qayta ishlanmoqda, tugadi 
 **Qabul mezonlari** — Uzun yozuvni yuborish qayta ishlash tugashidan oldin javob qaytaradi. Foydalanuvchi uning jarayon holatini, muvaffaqiyatli natijani yoki ataylab xato kiritilgandan keyin xato holatini ko'ra oladi.
 
 ### FR-MED-004 — Qayta urinish va idempotent qayta ishlash
+
+> **Amalga oshirilgan (2026-12-01).** LangGraph checkpoint xato bergan qadamdan davom ettiradi. Bajarilgan qadamlar takrorlanmaydi. Qotib qolgan meeting 15 daqiqadan keyin qayta navbatga qo'yiladi.
 
 **Ishtirokchi** — Vakolatli foydalanuvchi yoki qayta ishlash xizmati  
 **Manba** — Asl topshiriq (§§ 5, 6)  
@@ -367,6 +418,8 @@ Tizim xatolardan yoki prompt, model va spiker o'zgarishlaridan keyin qayta urini
 
 ### FR-STT-001 — Oqimli (streaming) va yakuniy transkriptlar
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Oqimli va qisman transkript yo'q, transkript yozuv tugagach tayyorlanadi.
+
 **Ishtirokchi** — Jonli yozayotgan vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 1, 2.1)  
 **Ustuvorlik** — Majburiy asos
@@ -377,6 +430,8 @@ Tizim brauzerda yozish davomida bo'lak-bo'lak qisman (partial) transkriptlarni k
 
 ### FR-STT-002 — Vaqt belgili paketli (batch) transkripsiya
 
+> **Amalga oshirilgan (2026-12-01).** Kompaniya serverining `zehn-whisper` modeli, segment va so'z vaqtlari bilan ([ADR-0012](../adr/0012-company-ai-server-provider.md)).
+
 **Ishtirokchi** — Vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 1, 2.1, 2.2)  
 **Ustuvorlik** — Majburiy asos
@@ -386,6 +441,8 @@ Tizim yozuvlarni fonda transkripsiya qilishi va media vaqt chizig'ida tartiblang
 **Qabul mezonlari** — Oldindan yozilgan test fayli to'g'ri boshlanish va tugash vaqtiga ega yakuniy segmentlar beradi va ular, bo'lak chegaralaridan keyin ham, tegishli audioga to'g'ri keladi.
 
 ### FR-STT-003 — Transkripsiya xatosidan tiklanish
+
+> **Amalga oshirilgan (2026-12-01).** 429, 503 va 504 javoblarida qayta urinish, STT so'roviga 180 soniya chegarasi, xato bo'lsa "Qayta ishlash" tugmasi.
 
 **Ishtirokchi** — Vakolatli foydalanuvchi yoki qayta ishlash xizmati  
 **Manba** — Asl topshiriq (§§ 2.1, 5, 6)  
@@ -399,6 +456,8 @@ Tizim transkripsiya xatolarini ko'rsatishi va tiklasa bo'ladigan qayta ishlashni
 
 ### FR-SPK-001 — Diarization va noma'lum spikerlar
 
+> **Amalga oshirilgan (2026-12-01).** Har bir so'z o'sha paytda gapirgan odamga beriladi: bot meeting'larida platforma hodisalaridan yoki ishtirokchilarning alohida ovozidan, mikrofon yozuvlarida butun yozuv bo'yicha diarizatsiyadan (Speaker 1, 2…).
+
 **Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi  
 **Manba** — Asl topshiriq (§§ 1, 2.2)  
 **Ustuvorlik** — Majburiy asos
@@ -410,6 +469,8 @@ Tizim spikerlarning navbatlarini ajratishi, transkript segmentlariga nom (label)
 ### FR-SPK-002 — Ovozni ro'yxatdan o'tkazish va moslashtirish
 
 > **Yangilangan (2026-11-27).** Ro'yxatdan o'tkazish imkoniyat sifatida majburiy bo'lib qoladi. Bot orqali yozilgan uchrashuvlar uchun u ixtiyoriy, chunki platformadagi ishtirokchi ismlari tekshirilmagan nom sifatida ishlatilishi mumkin (`FR-SPK-004`).
+>
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Ovoz namunasi va moslashtirish yo'q. Kompaniya serveri `speaker_embeddings` va `speaker_profiles` ni qo'llaydi.
 
 **Ishtirokchi** — Ovozini ro'yxatdan o'tkazayotgan foydalanuvchi va vakolatli moslashtirish xizmati  
 **Manba** — Asl topshiriq (§§ 1, 2.2, 5)  
@@ -421,6 +482,8 @@ Tizim ixtiyoriy ovoz ro'yxatdan o'tkazishni taklif qilishi, namunaning davomiyli
 
 ### FR-SPK-003 — Spikerni qayta nomlash va birlashtirish
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Speakerni qayta nomlash va birlashtirish yo'q.
+
 **Ishtirokchi** — Transkriptni tahrirlashga vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 1, 2.2)  
 **Ustuvorlik** — Majburiy asos
@@ -430,6 +493,8 @@ Tizim spikerlarni qo'lda qayta nomlash va birlashtirishga ruxsat berishi hamda o
 **Qabul mezonlari** — Spikerlar qayta nomlangan yoki birlashtirilgandan keyin tegishli transkript segmentlari yangi nomni ko'rsatadi va qayta ishlash tugagach, spiker bo'yicha qidiruv o'zgarishni aks ettiradi.
 
 ### FR-SPK-004 — Meeting platformasidagi ishtirokchi ismlari
+
+> **Amalga oshirilgan (2026-12-01).** Ismlar Attendee'ning ishtirokchilar va hodisalar API'sidan olinadi. Qatnashchilar ro'yxati ham saqlanadi (`meeting_participants`, [ADR-0013](../adr/0013-attendee-integration-in-practice.md)).
 
 **Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi va qayta ishlash xizmati
 **Manba** — OnMeeting kengaytmasi (2026-11-27 da qo'shilgan, ADR-0007)
@@ -452,6 +517,8 @@ Ismlarni diarization navbatlari bilan moslashtirish sifati tekshirilmagan va o'l
 
 ### FR-TRN-001 — Sinxron waveform va ijro
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Maxsus audio va video pleyer bor, qaror yoki vazifadan transkriptdagi joyga o'tish mumkin. Transkript qatoriga bosib ijroni o'sha joyga o'tkazish va waveform yo'q.
+
 **Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi  
 **Manba** — Asl topshiriq (§ 1)  
 **Ustuvorlik** — Majburiy asos
@@ -462,6 +529,8 @@ Tizim spiker nomlari bilan transkript yonida waveform va sinxron media pleyerni 
 
 ### FR-TRN-002 — Transkriptni tuzatish
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Transkriptni tahrirlash yo'q.
+
 **Ishtirokchi** — Transkriptni tahrirlashga vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§ 1)  
 **Ustuvorlik** — Majburiy asos
@@ -471,6 +540,8 @@ Tizim transkript qatorlarini tuzatishga ruxsat berishi va ularning asl mediaga b
 **Qabul mezonlari** — Ruxsat bilan qilingan tahrir transkript qayta ochilganda ko'rinadi va baribir asl joyga o'tkazadi. Faqat o'qish huquqi bor foydalanuvchi tahrirlay olmaydi.
 
 ### FR-TRN-003 — Transkript versiyasi va keyingi ma'lumotlarning mosligi
+
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Transkript versiyalari yo'q.
 
 **Ishtirokchi** — Transkriptni tahrirlashga vakolatli foydalanuvchi va qayta ishlash xizmati  
 **Manba** — OnMeeting kengaytmasi  
@@ -484,6 +555,8 @@ Tizim transkript tuzatishlari va spiker o'zgarishlarini tegishli qidiruv indeksl
 
 ### FR-INT-001 — Tuzilgan uchrashuv topilmalari
 
+> **Qisman amalga oshirilgan (2026-12-01).** Xulosa, qarorlar va mas'uli bilan vazifalar ajratiladi. Kelishmovchiliklar, xavflar va ochiq savollar hali ajratilmaydi. Ustuvorlik o'zgarmagan.
+
 **Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi  
 **Manba** — Asl topshiriq (§§ 1, 2.3)  
 **Ustuvorlik** — Majburiy asos
@@ -494,6 +567,8 @@ Tizim, dalil yetarli bo'lsa, qisqa umumiy xulosa (executive summary), qarorlar, 
 
 ### FR-INT-002 — Tasdiqlashdan oldin dalilni tekshirish
 
+> **Qisman amalga oshirilgan (2026-12-01).** Har bir qaror va vazifaning iqtibosi transkriptda so'zma-so'z qidiriladi. Topilmasa, model qayta so'raladi (ko'pi bilan 2 urinish), keyin topilma "tekshirilmagan" deb saqlanadi. Ma'no tekshiruvi yo'q. Ustuvorlik o'zgarmagan.
+
 **Ishtirokchi** — Vakolatli tekshiruvchi va tekshiruv workflow'i  
 **Manba** — Asl topshiriq (§§ 1, 2.3, 5)  
 **Ustuvorlik** — Majburiy asos
@@ -503,6 +578,8 @@ Tasdiqlashdan oldin tizim ikki narsani tekshirishi kerak: tasdiqlovchi iqtibos r
 **Qabul mezonlari** — Tasdiqlangan topilmalar spiker, vaqt belgisi va so'zma-so'z yoki normallashtirilgan iqtibosni ko'rsatadi. To'qib chiqarilgan, ruxsatsiz yoki ma'no jihatidan yetarli bo'lmagan dalil topilmani tasdiqlanmagan holda qoldiradi. Haqiqiy “Mayadan so'rashim mumkin” iqtibosi vazifa Mayaga tegishli ekanini tasdiqlay olmaydi, “balki juma” esa juma kuni muddatini tasdiqlay olmaydi.
 
 ### FR-INT-003 — Muddatlarni ajratib olish
+
+> **Hali amalga oshirilmagan (2026-12-01).** Muddatlar alohida ajratilmaydi.
 
 **Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi  
 **Manba** — OnMeeting kengaytmasi  
@@ -590,6 +667,8 @@ Tizim mavjud bo'lmagan yoki eskirgan tashqi vazifa ma'lumotlarini aniqlashi va u
 
 ### FR-DOC-001 — Hujjat yuklash va indekslash
 
+> **Amalga oshirilgan (2026-12-01).** PDF, DOCX, TXT va Markdown, 25 MB gacha. MinIO'da saqlanadi va `zehn-embed` bilan indekslanadi.
+
 **Ishtirokchi** — Hujjat qo'shishga vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 1, 2.4)  
 **Ustuvorlik** — Majburiy asos
@@ -599,6 +678,8 @@ Tizim yuklangan PDF, DOCX, TXT va Markdown hujjatlarini object storage'da saqlas
 **Qabul mezonlari** — Har bir formatdagi to'g'ri test fayli saqlanadi va qabul qilingandan keyin manba havolasi bilan qidiruvda topiladi. Ruxsatsiz foydalanuvchilar uning mazmunini ola olmaydi.
 
 ### FR-DOC-002 — Hujjatni qabul qilish holati va manbalarni boshqarish
+
+> **Amalga oshirilgan (2026-12-01).** Holatlar: navbatda, qayta ishlanmoqda, tayyor, xato (sababi bilan). Qayta ishlash va o'chirish bor, o'chirilgan hujjat qidiruvdan darhol chiqadi.
 
 **Ishtirokchi** — Hujjat qo'shishga yoki boshqarishga vakolatli foydalanuvchi  
 **Manba** — OnMeeting kengaytmasi  
@@ -612,6 +693,8 @@ Tizim hujjatlarni asinxron qabul qilishi, manba va qayta ishlash holatini ko'rsa
 
 ### FR-RAG-001 — Gibrid qidiruv va reranking
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Vektor qidiruv (pgvector, 30 nomzod) va `zehn-rerank` (eng yaxshi 5 tasi) ishlaydi. Kalit so'z (full-text) qidiruvi qoldirilgan.
+
 **Ishtirokchi** — Qidiruv yoki yordamchidan foydalanuvchi vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§ 2.4)  
 **Ustuvorlik** — Majburiy asos
@@ -621,6 +704,8 @@ Tizim tugallangan uchrashuv transkriptlari va loyiha hujjatlari bo'ylab kalit so
 **Qabul mezonlari** — Nazorat qilinadigan test ikkala manba turi bo'yicha ham aniq so'z, ham ma'no bo'yicha mos natijalarni beradi va qaytgan natijalar sozlangan reranking'ni aks ettiradi.
 
 ### FR-RAG-002 — Metama'lumot bo'yicha filtrlash
+
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Sana, speaker, teg va manba turi filtrlari yo'q.
 
 **Ishtirokchi** — Qidiruv yoki yordamchidan foydalanuvchi vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§ 2.4)  
@@ -632,6 +717,8 @@ Tizim qidiruvni sana oralig'i, spiker, uchrashuv tegi yoki loyiha va manba turi 
 
 ### FR-RAG-003 — Ruxsatni hisobga oladigan qidiruv
 
+> **Amalga oshirilgan (2026-12-01).** Qidiruv faqat foydalanuvchining workspace'i ichida bajariladi.
+
 **Ishtirokchi** — Qidiruv yoki yordamchidan foydalanuvchi vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 2.4, 5)  
 **Ustuvorlik** — Majburiy asos
@@ -641,6 +728,8 @@ Tizim qidiruv va dalil yetkazishni so'rovchi kirish huquqiga ega manbalar bilan 
 **Qabul mezonlari** — So'rovga juda mos kelsa ham, cheklangan hujjat na mazmun, na havola, na parcha beradi. Ruxsat berilgan test fayllari qaytishi mumkin, manbaga ruxsat bekor qilinsa, keyingi qidiruvda u chiqmaydi.
 
 ### FR-RAG-004 — Bosiladigan manba havolalari
+
+> **Qisman amalga oshirilgan (2026-12-01).** Manba meeting yoki hujjatlar sahifasini ochadi. Transkriptdagi aniq vaqtga yoki audio parchaga o'tish yo'q.
 
 **Ishtirokchi** — Qidiruv yoki yordamchidan foydalanuvchi vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 1, 2.4)  
@@ -655,6 +744,8 @@ Tizim javoblarga havolalar (citation) biriktirishi kerak. Havola joriy ruxsat te
 ### FR-AST-001 — Uchrashuvlar bo'ylab matnli va jonli ovozli Q&A
 
 > **Ovozli qismi hozirgi doiradan olib tashlangan (2026-11-28, DEC-016 yopilgan).** Oldingi izoh, 2026-11-27: manbali **matnli** Q&A doirada qoladi (P0). Jonli **ovozli** qism keyinga qoldirilgan: bu original-task §2.4 va §8.6 dan og'ish, mentorning yozma roziligi kutilmoqda (DEC-016, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).
+>
+> **Amalga oshirilgan (2026-12-01).** Matnli qismi: chat, manbali javoblar, Markdown, sanani tushunish (bugungi sana va oxirgi meeting'lar kontekstda).
 
 **Ishtirokchi** — Vakolatli workspace foydalanuvchisi  
 **Manba** — Asl topshiriq (§§ 1, 2.4)  
@@ -680,6 +771,8 @@ Tizim jonli ovozli Q&A paytida javobni bo'lib qo'yishni (barge-in) qo'llab-quvva
 
 ### FR-AST-003 — So'rov doirasi: uchrashuv yoki workspace
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Chat doim butun workspace bo'yicha qidiradi, bitta meeting doirasi yo'q.
+
 **Ishtirokchi** — Yordamchidan foydalanuvchi vakolatli foydalanuvchi  
 **Manba** — OnMeeting kengaytmasi  
 **Ustuvorlik** — Taklif: yuqori
@@ -702,6 +795,8 @@ Tizim doirasi cheklangan tool'lar orqali joriy ruxsat berilgan vazifa ma'lumotla
 
 ### FR-AST-005 — Shaxsiy suhbatlar tarixi
 
+> **Amalga oshirilgan (2026-12-01).** Har bir foydalanuvchining chatlari alohida saqlanadi, "Yangi chat" va o'chirish bor. Chatda oldingi savollar hisobga olinadi.
+
 **Ishtirokchi** — Yordamchidan foydalanuvchi vakolatli foydalanuvchi  
 **Manba** — OnMeeting kengaytmasi  
 **Ustuvorlik** — Taklif: o'rta
@@ -712,6 +807,8 @@ Tizim foydalanuvchilarga joriy manba ruxsatlari doirasida o'zlarining shaxsiy su
 
 ### FR-AST-006 — Dalilga asoslanish va noaniqlik
 
+> **Amalga oshirilgan (2026-12-01).** Model faqat raqamlangan manbalardan javob beradi. Manba topilmasa, "yetarli ma'lumot topilmadi" deydi.
+
 **Ishtirokchi** — Matnli yoki ovozli yordamchidan foydalanuvchi vakolatli foydalanuvchi  
 **Manba** — Asl topshiriq (§§ 1, 2.4)  
 **Ustuvorlik** — Majburiy asos
@@ -721,6 +818,8 @@ Tizim faktik javoblarni ruxsat berilgan manba havolalariga asoslashi va mavjud d
 **Qabul mezonlari** — Dalili bor savolga bosiladigan dalil bilan javob qaytadi. Dalil yetarli bo'lmasa yoki qarama-qarshi bo'lsa, javob bo'shliqni ko'rsatadi va asossiz xulosani fakt sifatida aytmaydi.
 
 ### FR-AST-007 — Javoblarni ovozda o'qib berish
+
+> **Amalga oshirilgan (2026-12-01).** "Eshitish" tugmasi javobni kompaniya serverining TTS'i bilan o'qiydi, Markdown belgilari o'qilmaydi.
 
 **Ishtirokchi** — Yordamchidan foydalanuvchi vakolatli foydalanuvchi
 **Manba** — Asl topshiriq (§ 2.4, text-to-speech qismi) va OnMeeting kengaytmasi. 2026-11-28 da qo'shilgan.
@@ -772,6 +871,8 @@ Tizim umumiy og'zaki javoblarga qidiruv va ijrodan oldin so'rovchi va mo'ljallan
 
 ### FR-APR-001 — Ko'rib chiqish va qaror qabul qilish
 
+> **Olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).** Recap email olib tashlangani uchun tasdiqlanadigan tashqi amal qolmadi. Quyidagi matn kuzatuvchanlik uchun saqlangan.
+
 **Ishtirokchi** — Vakolatli so'rovchi va tayinlangan inson-tasdiqlovchi  
 **Manba** — Asl topshiriq (§§ 1, 2.3, 5)  
 **Ustuvorlik** — Majburiy asos
@@ -782,6 +883,8 @@ Tizim taklif qilingan tashqi yoki side-effect amallarni dalili va manzili bilan 
 
 ### FR-APR-002 — Saqlanadigan tasdiq holati
 
+> **Olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).** Quyidagi matn kuzatuvchanlik uchun saqlangan.
+
 **Ishtirokchi** — Tayinlangan inson-tasdiqlovchi va bajaruvchi xizmat  
 **Manba** — Asl topshiriq (§ 5)  
 **Ustuvorlik** — Majburiy asos
@@ -791,6 +894,8 @@ Tizim tasdiq kutish holatlari va qarorlarni server va worker qayta ishga tushgan
 **Qabul mezonlari** — Taklif kutilayotgan paytda xizmatlarni qayta ishga tushirish uni bajarmasdan tiklaydi. Qarorni yozib, qayta ishga tushirish shu qaror va unga bog'liq amalni saqlab qoladi.
 
 ### FR-APR-003 — Tuzatishlar, ruxsat va ikki marta bajarilishning oldini olish
+
+> **Olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).** Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
 **Ishtirokchi** — Vakolatli so'rovchi, tayinlangan tasdiqlovchi va bajaruvchi xizmat  
 **Manba** — OnMeeting kengaytmasi  
@@ -806,6 +911,8 @@ Tizim takliflarga ruxsat berilgan tuzatishlarni kiritishga imkon berishi, tasdiq
 
 ### FR-OUT-001 — Transkript fayli
 
+> **Amalga oshirilgan (2026-12-01).** `GET .../meetings/{id}/transcript.json`: meeting ma'lumoti va segmentlar (speaker, vaqt, matn).
+
 **Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi
 **Manba** — OnMeeting kengaytmasi
 **Ustuvorlik** — Phase A
@@ -815,6 +922,8 @@ Tizim har bir transkript versiyasi uchun JSON transkript fayli yaratishi kerak. 
 **Qabul mezonlari** — Qayta ishlangan test hujjatlashtirilgan sxemaga mos keladigan va ekrandagi transkript bilan bir xil JSON fayl beradi. Transkript tuzatilgandan keyin yangi versiya uchun yangi fayl yaratiladi, eski fayl esa o'z versiyasiga bog'langanicha qoladi.
 
 ### FR-OUT-002 — Xulosa audio fayli
+
+> **Amalga oshirilgan (2026-12-01).** Xulosa, qarorlar va vazifalar `omnivoice` TTS bilan MP3 qilinadi va maxsus pleyerda tinglanadi.
 
 **Ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi va qayta ishlash xizmati
 **Manba** — OnMeeting kengaytmasi
@@ -828,6 +937,8 @@ Qo'llab-quvvatlanadigan tillar: o'zbek, rus va ingliz (DEC-015).
 
 ### FR-OUT-003 — Natijalarni platformada ko'rish
 
+> **Amalga oshirilgan (2026-12-01).** Meeting sahifasi: xulosa, tekshirilgan topilmalar, transkript, qatnashchilar, asl yozuv (yoki video), yuklab olish.
+
 **Ishtirokchi** — Uchrashuvni ko'rishga vakolatli foydalanuvchi
 **Manba** — OnMeeting kengaytmasi
 **Ustuvorlik** — Phase A
@@ -837,6 +948,8 @@ Tizim uchrashuv sahifasida spiker nomlari bilan transkript, xulosa, topilmalar v
 **Qabul mezonlari** — Vakolatli ko'ruvchi natijalarni o'qiy, tinglay va yuklab ola oladi. Uchrashuvga kirish huquqi yo'q foydalanuvchi na kontent, na fayl, na havola oladi. Yuklab olish havolalari qisqa muddatli va hech qanday saqlash yo'li yoki kalitini ko'rsatmaydi.
 
 ### FR-OUT-004 — Tasdiqlangan recap emailni yetkazish
+
+> **Olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).** Recap email yuborilmaydi. Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
 **Ishtirokchi** — Vakolatli so'rovchi va tasdiqlovchi sifatida workspace Owner'i (DEC-008, 2026-11-28)
 **Manba** — Asl topshiriq (§ 2.3, "recap xulosalarini yuborish") va OnMeeting kengaytmasi. `FR-TSK-003` o'rnini egallaydi.

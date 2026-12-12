@@ -3,6 +3,7 @@
 - **Holat** — Qabul qilingan (dasturchi qarori)
 - **Sana** — 2026-11-28
 - **Doira** — Workspace modeli, rollar va loyiha doirasi
+- **O'zgartirilgan (2026-12-01)** — [ADR-0011](0011-remove-recap-email-and-approval.md): recap email olib tashlangani uchun Owner'ning recap tasdiqlash vakolati endi qo'llanmaydi. Owner a'zolarni boshqaradi va istalgan meeting yoki hujjatni o'chira oladi.
 
 ## Kontekst
 

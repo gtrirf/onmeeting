@@ -1,8 +1,69 @@
 # OnMeeting tizim arxitekturasi yo'nalishi
 
-Arxitektura yo'nalishi · 2-bosqich uchun kirish ma'lumoti
+Arxitektura yo'nalishi · 2-bosqich uchun kirish ma'lumoti, 2026-12-01 da amaldagi holat qo'shilgan
 
 Bu hujjat [ADR-0001](../adr/0001-modular-monolith-architecture.md), [ADR-0002](../adr/0002-hybrid-ai-provider-architecture.md), [ADR-0003](../adr/0003-livekit-plane-and-recall-integrations.md), [ADR-0004](../adr/0004-native-tasks-module.md), [ADR-0005](../adr/0005-core-technology-stack.md) va [ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)dagi qabul qilingan yo'nalishni batafsil ochib beradi. Modul nomlari, jarayon nomlari, navbat nomlari va Compose tuzilishi — 2-bosqichda ko'rib chiqish uchun **takliflar**. Bu hujjat talab qilinadigan C4, sequence, ER va LangGraph dizayn to'plamining o'rnini bosmaydi ([asl topshiriq](../requirements/original-task.md) § 3). Diagramma tushuntirish uchun.
+
+## 0. Amalda ishlayotgan arxitektura (2026-12-01)
+
+Birinchi ishlaydigan versiya quyidagi bo'limlardagi takliflardan soddaroq qurilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)). 1–8-bo'limlar dastlabki taklif sifatida saqlangan.
+
+### Jarayonlar
+
+| Jarayon (Compose servisi) | Nima ishlaydi | Mas'uliyati |
+| --- | --- | --- |
+| `web` | React build + nginx (3000-port) | Brauzer ilovasi. Faqat statik fayllar beriladi. |
+| `api` | FastAPI, uvicorn (8080-port) | REST, JWT, ruxsat, fayl yuklash, imzolangan media havolalari va Range bilan oqim (`/api/media/...`), Attendee webhook'lari, ishtirokchilar ovozi websocket'i (`/ws/attendee/audio/{id}`). Ishga tushganda migratsiyalarni qo'llaydi. |
+| `worker` | Celery worker (barcha vazifalar) | Meeting Intelligence graph'i, hujjatlarni indekslash, bot polling vazifasi. |
+| `beat` | Celery beat | Har 20 soniyada faol botlarni tekshirish va qotib qolgan meeting'larni qayta navbatga qo'yish. |
+| `db` | PostgreSQL 17 + pgvector | Ilova jadvallari, vektorlar, LangGraph checkpoint'lari. |
+| `redis` | Redis | Celery broker, graph'ning joriy qadami (UI uchun). |
+| `minio` | MinIO (`latest`, qotirilmagan) | Yozuvlar, ishtirokchilar ovozi bo'laklari, hujjatlar, ovozli xulosalar. |
+| Attendee | Kompaniya joylashtirgan nusxa (`attendee.i37.uz`) | Meeting botlari ([ADR-0013](../adr/0013-attendee-integration-in-practice.md)). |
+| Kompaniya AI serveri | `api.zehnmind.com` | STT, diarizatsiya, TTS, LLM, embedding, rerank ([ADR-0012](../adr/0012-company-ai-server-provider.md)). |
+
+Taklifdan farqlar:
+- `proxy`, `realtime`, `worker-media/ai/integrations` va lokal inference konteynerlari **yo'q**;
+- websocket va media oqimi `api` ichida;
+- barcha fon ishlari bitta `worker` da.
+
+### Kod paketlari
+
+| Paket | Taklif qilingan modul (3-bo'lim) |
+| --- | --- |
+| `api/auth.py`, `api/workspaces.py`, `api/deps.py`, `core/security.py` | Identifikatsiya, workspace'lar, ruxsat |
+| `api/meetings.py`, `services/meetings.py`, `services/participant_audio.py`, `api/streams.py` | Uchrashuvlar va yozib olish |
+| `services/audio.py` | Media qayta ishlash |
+| `services/speakers.py` | Transkriptlar va spikerlar |
+| `services/findings.py`, `graphs/meeting.py` | Uchrashuv tahlili |
+| `api/media.py`, `core/storage.py` | Natijalar va yetkazish (faqat platforma ichida) |
+| `api/documents.py`, `services/documents.py`, `services/knowledge.py` | Bilimlar va qidiruv |
+| `api/chat.py`, `graphs/assistant.py`, `services/chat.py` | Yordamchi |
+| `integrations/zehn.py` | AI provider gateway (bitta provayder) |
+| `integrations/attendee.py`, `api/webhooks.py` | Integratsiyalar |
+| `worker.py` | Fon vazifalari va jadval |
+
+"Tasdiqlar va amallar" moduli yo'q ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md)). Tranzaksion outbox ishlatilmagan: vazifalar commit'dan keyin to'g'ridan-to'g'ri Celery'ga yuboriladi. Takroriy yuborish xavfini graph'ning idempotent qadamlari va shartli UPDATE kamaytiradi.
+
+### Topologiya
+
+```mermaid
+flowchart LR
+    Browser["Brauzer"] --> Web["web: nginx + React"]
+    Browser --> API["api: FastAPI"]
+    API --> PG[("db: PostgreSQL + pgvector")]
+    API --> RD[("redis")]
+    API --> S3[("minio")]
+    RD --> Worker["worker: Celery + LangGraph"]
+    Beat["beat"] --> RD
+    Worker --> PG
+    Worker --> S3
+    Worker --> Attendee["Attendee (attendee.i37.uz)"]
+    Worker --> AI["Kompaniya AI serveri"]
+    API --> Attendee
+    API --> AI
+    Attendee -.->|"ishtirokchilar ovozi (wss, ngrok)"| API
+```
 
 ## 1. Arxitektura qisqacha
 
@@ -12,7 +73,7 @@ Bu hujjat [ADR-0001](../adr/0001-modular-monolith-architecture.md), [ADR-0002](.
 | Alohida worker jarayonlari | Xuddi shu kod bazasi batch, integratsiya va rejalashtirilgan ishlar uchun qo'shimcha kirish nuqtalarini ishga tushiradi, har biri o'z navbatlarini o'qiydi. |
 | Mustaqil AI inference | Lokal modellar alohida konteynerlarda ishlaydi va har bir imkoniyat uchun konfiguratsiya bilan tanlanadi. Bulut provayderlariga xuddi shu port'lar orqali murojaat qilinadi. |
 | Mustaqil tashqi xizmatlar | LiveKit (server va Egress) o'zining joylashtirishi sifatida ishlaydi. Attendee mustaqil joylashtirilgan, o'zimiz joylashtirgan meeting bot xizmati sifatida ishlaydi ([ADR-0006](../adr/0006-attendee-meeting-bot-provider.md)). |
-| Vazifalarni boshqarish | **Olib tashlangan (2026-11-27, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).** ADR-0004 almashtirilgan. Tekshirilgan vazifalar tasdiqlangan recap email ichida yetkaziladi. |
+| Vazifalarni boshqarish | **Olib tashlangan (2026-11-27, [ADR-0007](../adr/0007-phase-a-scope-refocus.md)).** ADR-0004 almashtirilgan. Tekshirilgan vazifalar meeting sahifasida ko'rsatiladi (recap email 2026-12-01 da olib tashlangan, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)). |
 | Phase A va Phase B | Phase A tashqi meeting bot orqali yozib olish, jonli mikrofon, yuklash, tekshirilgan tahlil, natija fayllari va yetkazishni beradi. LiveKit orqali o'zimizning uchrashuvlar Phase B, Phase A ularga to'sqinlik qilmasligi kerak. |
 | Bitta repozitoriy, Docker Compose | Uch haftalik yetkazish uchun bitta repozitoriyda ilova kodi, konfiguratsiya va Compose fayllari. |
 | Muddatidan oldin mikroservislar yo'q | Ajratib olish uchun yangi ADR'da yozilgan operatsion sabab kerak. |
@@ -49,9 +110,9 @@ Bu hujjat [ADR-0001](../adr/0001-modular-monolith-architecture.md), [ADR-0002](.
 | Media qayta ishlash | Media fayllar, qayta ishlash job'lari, segmentlar, moslashtirish ma'lumotlari | Job yuborish va holati |
 | Transkriptlar va spikerlar | Transkript versiyalari, segmentlar, spiker nomlari, ovoz profillari | Versiyani o'qish, tahrirlash buyruqlari, spikerlarni moslashtirish |
 | Uchrashuv tahlili | Topilmalar to'plamlari, topilmalar, tekshiruv yozuvlari | Versiya bo'yicha topilmalar, eskirganlik yangilanishlari |
-| Tasdiqlar va amallar | Tasdiq so'rovlari, qarorlar, bajarish daftari, audit hodisalari | Taklif yaratish, qarorni yozish, bajarish holati |
+| Tasdiqlar va amallar | **Olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).** | — |
 | Tasks | **Olib tashlangan (2026-11-27).** | — |
-| Natijalar va yetkazish | Transkript fayllari, xulosa audiosi, recap email so'rovlari | Natijalarni yaratish va ruxsatli yuklab olish, tasdiqqa bog'langan email yuborish ([ADR-0008](../adr/0008-meeting-output-files.md), [ADR-0009](../adr/0009-output-delivery.md)) |
+| Natijalar va yetkazish | Transkript fayllari, xulosa audiosi | Natijalarni yaratish va ruxsatli yuklab olish ([ADR-0008](../adr/0008-meeting-output-files.md)). Recap email olib tashlangan ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md)). |
 | Bilimlar va qidiruv | Hujjatlar, chunk'lar, indeks avlodlari | Havolalar bilan ruxsatli gibrid qidiruv |
 | Yordamchi | Suhbatlar va navbatlar. Ovozli sessiya holati keyinga qoldirilgan. | Navbatni bajarish va oqim bilan uzatish |
 | AI provider gateway | Provayderlar reyestri, siyosatlar, foydalanish yozuvlari | Imkoniyat port'lari (ADR-0002) |
@@ -125,7 +186,7 @@ flowchart LR
 - Backend, frontend, joylashtirish va hujjatlarni saqlaydigan bitta repozitoriy. Backend ichida 3-bo'limdagi modul chegaralari yuqori darajadagi paketlarga mos keladi.
 - Asosiy stack uchun bitta asosiy Compose fayli: `web`, `proxy`, `api`, `realtime`, worker'lar, `scheduler`, `postgres`, `redis` va `object-storage`.
 - Ixtiyoriy guruhlar uchun **Compose profillari**: masalan, inference konteynerlari uchun `local-ai`, LiveKit server va Egress uchun `livekit`, Phase B meeting agent uchun `agent`. Shunda har bir yetkazish rejimi faqat o'ziga keraklisini ishga tushiradi.
-- **Email** development'da konteyner talab qilmaydi: mock yuboruvchi ishlatiladi. Haqiqiy provayder ochiq (DEC-014).
+- **Email** — olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).
 - **Attendee** o'z PostgreSQL va Redis'i bilan, alohida resurs havzasida o'zining development Compose loyihasidan ishlaydi. Uning standart Celery rejimi qayta ishga tushganda botlarni o'chiradi va bitta worker'dagi botlar orasida audioni aralashtirishi mumkin, shuning uchun development har worker'da bitta bot bilan ishlaydi. Webhook'lar `https://` URL talab qiladi, shuning uchun lokal development'ga tunnel yoki lokal ishonchli TLS, yoki yozib olingan hodisalarni qayta ijro qilish kerak. Avtomatik testlar mock provayderdan foydalanadi (`NFR-TEST-001`). Qarang: [Attendee meeting bot integratsiyasi](03-attendee-meeting-bot-integration.md).
 
 ## 7. Kelajakda ajratib olish yo'llari
@@ -152,13 +213,13 @@ Kuchli sabab paydo bo'lmasa, quyidagilar monolitda qolishi kerak: identifikatsiy
 | Integratsiyalar va natijalar | `FR-MTG-001` (Phase B), `FR-CAP-003` (Phase B), `FR-CAP-004`, `FR-CAP-008`, `FR-OUT-001`–`FR-OUT-004`, `NFR-INT-001`, `NFR-INT-002`, `NFR-SEC-005` |
 | Izchillik va xavfsizlik | `NFR-CONS-003`, `NFR-DUR-002`, `NFR-SEC-002`, `NFR-SEC-006` |
 
-Ochiq masalalar:
+Ochiq masalalar (2026-12-01 holati qavs ichida):
 
-- `api` va `realtime` birga yoki alohida boshlanadimi (DEC-011).
-- MinIO image manbasi va qotirilgan versiya ([ADR-0005](../adr/0005-core-technology-stack.md): MinIO 2026-11-28 da hal qilingan).
+- `api` va `realtime` birga yoki alohida boshlanadimi (DEC-011). (Hozir bitta `api` jarayoni, alohida realtime yo'q.)
+- MinIO image manbasi va qotirilgan versiya ([ADR-0005](../adr/0005-core-technology-stack.md): MinIO 2026-11-28 da hal qilingan). (Hali `latest`, qotirilmagan.)
 - LiveKit Egress'dan lokal MinIO'ga TLS yo'li (DEC-006).
 - Apparat va GPU mavjudligi (DEC-011).
 - Meeting agent LiveKit Agents'dan foydalanadimi yoki o'zimizning ishtirokchimi (DEC-002).
-- Attendee tekshiruv vazifalari ([Attendee meeting bot integratsiyasi](03-attendee-meeting-bot-integration.md) § 12).
+- Attendee tekshiruv vazifalari ([Attendee meeting bot integratsiyasi](03-attendee-meeting-bot-integration.md) § 12). (Meet va Teams tasdiqlangan, Zoom kutilmoqda, [ADR-0013](../adr/0013-attendee-integration-in-practice.md).)
 
-[LangGraph va AI workflow'lar tadqiqoti](../research/06-langgraph-and-ai-workflows.md) taklif qilingan uchta graph qayerda ishlashini tasvirlaydi. [MVP qarorlar reyestri](../requirements/06-mvp-and-stretch-goals.md).
+[LangGraph va AI workflow'lar tadqiqoti](../research/06-langgraph-and-ai-workflows.md) taklif qilingan uchta graph qayerda ishlashini tasvirlaydi. Amalda ikkita graph bor ([LangGraph diagrammalari](../diagrams/07-langgraph-diagrams.md)). [MVP qarorlar reyestri](../requirements/06-mvp-and-stretch-goals.md).

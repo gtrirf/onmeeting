@@ -3,6 +3,7 @@
 - **Holat** — Qabul qilingan (dasturchi qarori)
 - **Sana** — 2026-11-27
 - **Doira** — 2-bosqichdagi container ko'rinishi va implementatsiya uchun texnologiya nomlari
+- **O'zgartirilgan (2026-12-01)** — [ADR-0011](0011-remove-recap-email-and-approval.md): recap email va Action Approval graph'i olib tashlandi. [ADR-0012](0012-company-ai-server-provider.md): AI provayderi tanlandi. [ADR-0014](0014-phase-a-implementation-baseline.md): ikkita graph, bitta worker, MinIO hali `latest`.
 
 ## Kontekst
 

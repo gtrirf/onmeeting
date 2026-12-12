@@ -1,0 +1,64 @@
+# The whole stack in Docker (stop the locally running API, worker and beat first):
+#   docker compose up -d --build
+# Web app: http://localhost:3000   API: http://localhost:8080/docs
+# Attendee and the company AI server are remote (see .env); keys come from .env.
+
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+asyncpg://onmeeting:onmeeting@db:5432/onmeeting
+    REDIS_URL: redis://redis:6379/0
+    S3_ENDPOINT: minio:9000
+    CORS_ORIGINS: '["http://localhost:3000","http://localhost:5173"]'
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+    minio:
+      condition: service_started
+
+services:
+  db:
+    extends:
+      file: docker-compose.dev.yml
+      service: db
+  redis:
+    extends:
+      file: docker-compose.dev.yml
+      service: redis
+  minio:
+    extends:
+      file: docker-compose.dev.yml
+      service: minio
+
+  api:
+    <<: *backend
+    command: sh -c "alembic upgrade head && uvicorn onmeeting.main:app --host 0.0.0.0 --port 8080"
+    ports:
+      - "8080:8080"
+
+  worker:
+    <<: *backend
+    command: celery -A onmeeting.worker worker --loglevel=INFO --concurrency=2
+
+  beat:
+    <<: *backend
+    command: celery -A onmeeting.worker beat --loglevel=INFO
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8080
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  miniodata:

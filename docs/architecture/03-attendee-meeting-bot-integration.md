@@ -1,10 +1,31 @@
 # Attendee meeting bot integratsiyasi
 
-Arxitektura yo'nalishi · 2-bosqich uchun kirish ma'lumoti
+Arxitektura yo'nalishi · 2-bosqich uchun kirish ma'lumoti, 2026-12-01 da amaldagi holat qo'shilgan
 
-Bu hujjat [ADR-0006](../adr/0006-attendee-meeting-bot-provider.md) uchun integratsiya talablarini belgilaydi. 2026-11-27 dan Attendee orqali yozib olish — **Phase A asosiy oqimi** ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)), botni oshkor qilish esa `FR-CAP-008` bo'yicha majburiy. Attendee — dasturchi tasdiqlagan asosiy tashqi meeting bot provayderi, **amaliy integratsiya tekshiruvi kutilmoqda**.
+Bu hujjat [ADR-0006](../adr/0006-attendee-meeting-bot-provider.md) uchun integratsiya talablarini belgilaydi. 2026-11-27 dan Attendee orqali yozib olish — **Phase A asosiy oqimi** ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)), botni oshkor qilish esa `FR-CAP-008` bo'yicha majburiy. Attendee — dasturchi tasdiqlagan asosiy tashqi meeting bot provayderi. **Amaliy tekshiruv 2026-11-30 va 2026-12-01 da o'tkazildi ([ADR-0013](../adr/0013-attendee-integration-in-practice.md)).**
 
 Attendee haqidagi faktlar uning [repozitoriysi](https://github.com/attendee-labs/attendee) va [hujjatlari](https://docs.attendee.dev/)dan 2026-11-27 da olingan. OnMeeting holat nomlari, jadval nomlari va oqimlari — **takliflar**. Hujjatlashtirilgan Attendee imkoniyati har bir meeting platformasida yoki har bir joylashtirish rejimida bir xil ishlaydi deb faraz qilinmaydi. 12-bo'lim nimalar tekshirilishi kerakligini sanab o'tadi.
+
+## 0. Amalda (2026-12-01)
+
+Batafsil: [ADR-0013](../adr/0013-attendee-integration-in-practice.md). Qisqacha:
+
+- **Joylashuv.** Kompaniya joylashtirgan nusxa `https://attendee.i37.uz`. Yozuvlar uning o'z S3'ida (`s3.attendee.i37.uz`), OnMeeting ularni meeting tugagach o'z MinIO'siga ko'chiradi.
+- **Klient.** `backend/src/onmeeting/integrations/attendee.py` (HTTPX). Alohida `MeetingBotProvider` port interfeysi yo'q.
+- **Bot sozlamalari:**
+  - `recording_settings.format = "mp3"` va `record_participant_speech_start_stop_events = true`;
+  - `transcription_settings.enabled = false`;
+  - `deduplication_key = onmeeting-meeting-<id>`;
+  - `metadata` da meeting va workspace ID'lari.
+- **Holat kuzatuvi:**
+  - asosiysi polling: beat har 20 soniyada, meeting sahifasi ochiq bo'lsa har 3 soniyada;
+  - webhook faqat `PUBLIC_BASE_URL` va `ATTENDEE_WEBHOOK_SECRET` berilganda; webhook kelganda ham bot holati `GET /bots/{id}` dan qayta o'qiladi.
+- **Ishtirokchilar ovozi.** `PUBLIC_BASE_URL` `https://` bo'lsa, `websocket_settings.per_participant_audio` → `wss://.../ws/attendee/audio/{id}?token=...`. Ovoz bo'laklari `meetings/{id}/participants/` ga saqlanadi.
+- **Ismlar va qatnashchilar.** `GET /participants` va `GET /participant_events` dan olinadi va `meeting_participants` jadvaliga yoziladi.
+- **O'chirish.** Meeting o'chirilganda `POST /delete_data` chaqiriladi.
+- **Video yozish** ko'rib chiqildi va rad etildi (2026-12-01): faqat audio.
+
+Quyidagi 1–13-bo'limlar dastlabki integratsiya talablari sifatida saqlangan. 8-bo'limdagi rozilik keyinga qoldirilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).
 
 ## 1. Chegaralar
 
@@ -194,19 +215,19 @@ Import manbasi `external_bot` bo'lgan, yozib olish so'rovi, workspace va rozilik
 | Litsenziya | Baholash uchun foydalanish | Production yoki tijoriy foydalanishdan oldin ELv2 huquqiy ko'rib chiqish kerak |
 | Ochiqlik | Attendee admin UI va API faqat ichki tarmoqda | Xuddi shunday. API kalit va webhook siri boshqariladigan sirlar sifatida. |
 
-## 12. Tekshiruv vazifalari (kutilmoqda)
+## 12. Tekshiruv vazifalari
 
-| Vazifa | Bog'liq qaror |
-| --- | --- |
-| Attendee'ni lokal ishga tushirib, test uchrashuvlarida Zoom, Google Meet va Teams'ga qo'shilishni bajarish. Har bir platforma uchun kiritish xatti-harakati, kutish zali, yozish ruxsati va holatlar ketma-ketligini yozish. | DEC-006 |
-| Haqiqiy yetkazishlarga nisbatan webhook imzosi kanonikligi, qayta urinishlar, takroriy yetkazishlar va hodisalar tartibini tekshirish | DEC-006 |
-| `deduplication_key` rad etish javobi, metadata bo'yicha ro'yxatni filtrlash va yakuniy holatlardan keyingi xatti-harakatni tasdiqlash | DEC-006 |
-| Yozuv URL'i muddati, `start_timestamp_ms` ma'nosi, mp4 va mp3 chiqishi hamda xatolardan keyingi qisman yozuvlarni tasdiqlash | DEC-006, DEC-011 |
-| Attendee tomonidagi transkripsiyasiz (Deepgram kalitisiz) yozishni tekshirish yoki talabni hujjatlashtirish | DEC-005, DEC-010 |
-| S3-mos saqlash konfiguratsiyasi va `delete_data`'ni sinash | DEC-005, DEC-012 |
-| Har bir bot uchun CPU, xotira va diskni va xavfsiz parallellik chegarasini o'lchash | DEC-011 |
-| OnMeeting'ning mo'ljallangan foydalanishi uchun Elastic License 2.0'ni huquqiy ko'rib chiqish | DEC-013 |
-| Mock regressiyadan alohida, ruxsat berilgan test uchrashuvlari bilan haqiqiy provayder qabul sinovi | DEC-013, `NFR-TEST-002` |
+| Vazifa | Bog'liq qaror | Natija (2026-12-01) |
+| --- | --- | --- |
+| Attendee'ni lokal ishga tushirib, test uchrashuvlarida Zoom, Google Meet va Teams'ga qo'shilishni bajarish. Har bir platforma uchun kiritish xatti-harakati, kutish zali, yozish ruxsati va holatlar ketma-ketligini yozish. | DEC-006 | ✅ Google Meet va Teams: bot kirdi, yozdi, holatlar `joining → joined_recording → post_processing → ended`. ⏳ Zoom: Zoom ilova kalitlari kerak. |
+| Haqiqiy yetkazishlarga nisbatan webhook imzosi kanonikligi, qayta urinishlar, takroriy yetkazishlar va hodisalar tartibini tekshirish | DEC-006 | ⏳ Imzo tekshiruvi kodda va unit testda bor. Haqiqiy webhook sinalmagan: polling ishlatiladi. |
+| `deduplication_key` rad etish javobi, metadata bo'yicha ro'yxatni filtrlash va yakuniy holatlardan keyingi xatti-harakatni tasdiqlash | DEC-006 | ⏳ Kalit har bir botga beriladi, rad etish javobi sinalmagan. Botni chiqarish faqat ruxsat etilgan holatlarda yuboriladi. |
+| Yozuv URL'i muddati, `start_timestamp_ms` ma'nosi, mp4 va mp3 chiqishi hamda xatolardan keyingi qisman yozuvlarni tasdiqlash | DEC-006, DEC-011 | ✅ URL 1800 soniya amal qiladi. `start_timestamp_ms` ishtirokchilar ovozi va gapirish hodisalarini yozuvga moslashda ishlatiladi. mp3 va mp4 ikkalasi kuzatildi. ⏳ Qisman yozuvlar sinalmagan. |
+| Attendee tomonidagi transkripsiyasiz (Deepgram kalitisiz) yozishni tekshirish yoki talabni hujjatlashtirish | DEC-005, DEC-010 | ✅ `transcription_settings.enabled = false` bilan yozish ishlaydi. |
+| S3-mos saqlash konfiguratsiyasi va `delete_data`'ni sinash | DEC-005, DEC-012 | ✅ Kompaniya nusxasi o'z S3'idan foydalanadi. ⏳ `delete_data` kodda chaqiriladi, natijasi alohida tekshirilmagan. |
+| Har bir bot uchun CPU, xotira va diskni va xavfsiz parallellik chegarasini o'lchash | DEC-011 | ⏳ O'lchanmagan (Attendee kompaniya serverida). |
+| OnMeeting'ning mo'ljallangan foydalanishi uchun Elastic License 2.0'ni huquqiy ko'rib chiqish | DEC-013 | ✅ Shu loyiha doirasi uchun ko'rib chiqilgan (DEC-013). |
+| Mock regressiyadan alohida, ruxsat berilgan test uchrashuvlari bilan haqiqiy provayder qabul sinovi | DEC-013, `NFR-TEST-002` | ✅ Qo'lda: Google Meet (bir va to'rt ishtirokchi, ikki akkaunt bilan ishtirokchilar ovozi) va Teams. ⏳ Avtomatik qabul testi yo'q. |
 
 ## 13. Kuzatuvchanlik
 

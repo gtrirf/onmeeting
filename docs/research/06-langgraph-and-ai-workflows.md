@@ -6,6 +6,12 @@
 > - **Assistant Turn** manbali matnli Q&A'ga xizmat qiladi. Vazifa hisobotlari va yo'q jamoa a'zolari bilan ishlash olib tashlangan, ovozli bo'lib qo'yish keyinga qoldirilgan (DEC-016).
 >
 > Quyidagi topilmalar tadqiqot tarixi sifatida saqlangan.
+>
+> **Amalga oshirish (2026-12-01).** Quyidagi tadqiqot tarixiy yozuv sifatida saqlangan. Amalda tanlangan va qilingan narsalar:
+> - Ikkita graph: Meeting Intelligence va Assistant. Action Approval olib tashlangan ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).
+> - Meeting Intelligence'da media qadamlari ham bor. Holat `AsyncPostgresSaver` bilan saqlanadi, xatodan keyin o'sha qadamdan davom etadi. Topilmagan iqtiboslar bilan qayta so'rash ko'pi bilan 2 marta.
+> - Assistant graph'ida checkpointer yo'q: tarix OnMeeting jadvallarida.
+> - Batafsil: [LangGraph diagrammalari](../diagrams/07-langgraph-diagrams.md), [ADR-0014](../adr/0014-phase-a-implementation-baseline.md).
 
 06-texnik tadqiqot vazifasi · Workflow orkestratsiyasi, ishonchli saqlanish va inson tasdig'i
 

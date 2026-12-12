@@ -3,6 +3,7 @@
 - **Holat** — Qabul qilingan (dasturchi bergan arxitektura yo'nalishi)
 - **Sana** — 2026-11-27
 - **Doira** — Tizimni bo'laklarga ajratish, jarayonlar modeli, repozitoriy va dastlabki joylashtirish
+- **O'zgartirilgan (2026-12-01)** — [ADR-0014](0014-phase-a-implementation-baseline.md): amalda bitta API jarayoni (REST, websocket va media oqimi), bitta Celery worker va beat ishlaydi. Realtime Gateway va reverse proxy yo'q. Modulli monolit tamoyili saqlanadi.
 
 Quyida **taklif** deb belgilangan tafsilotlar 2-bosqichda ko'rib chiqish uchun kengaytirishlar, qabul qilingan yo'nalishning bir qismi emas.
 

@@ -3,6 +3,7 @@
 - **Holat** — Qabul qilingan (dasturchi bergan arxitektura yo'nalishi)
 - **Sana** — 2026-11-27
 - **Doira** — AI imkoniyatlariga qanday murojaat qilinadi, ular qanday tanlanadi, ajratiladi va test qilinadi
+- **O'zgartirilgan (2026-12-01)** — [ADR-0012](0012-company-ai-server-provider.md): hozir barcha AI qobiliyatlari uchun bitta provayder — kompaniya AI serveri. Port interfeyslari, fallback va ma'lumot toifasi siyosati kelajak tamoyili bo'lib qoladi, kodda hozir bitta klient (`integrations/zehn.py`) bor.
 
 Aniq provayderlar, modellar, zaxira (fallback) zanjirlari va raqamli chegaralar bu ADR'da **tanlanmaydi**. Ular DEC-010 va DEC-011 ostida qoladi.
 

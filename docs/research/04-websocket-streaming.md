@@ -1,6 +1,11 @@
 # WebSocket oqimi va yozuvni tiklash
 
 > **Doiradagi o'zgarish (2026-11-27).** Loyiha doirasi qayta jamlandi ([ADR-0007](../adr/0007-phase-a-scope-refocus.md)). WebSocket orqali brauzerdan jonli yozish P0 bo'lib qoladi. Mustaqil ovozli yordamchi WebSocket yo'li keyinga qoldirilgan (DEC-016), LiveKit orqali o'zimizning uchrashuvlar Phase B'ga o'tdi. Quyidagi topilmalar tadqiqot tarixi sifatida saqlangan.
+>
+> **Amalga oshirish (2026-12-01).** Quyidagi tadqiqot tarixiy yozuv sifatida saqlangan. Amalda tanlangan va qilingan narsalar:
+> - Brauzerdan WebSocket orqali jonli yozish keyinga qoldirilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)). Mikrofon yozuvi tugagach yuklanadi.
+> - Koddagi yagona websocket — Attendee'dan ishtirokchilar ovozini qabul qiluvchi `wss://.../ws/attendee/audio/{id}` (meeting uchun HMAC token bilan, [ADR-0013](../adr/0013-attendee-integration-in-practice.md)).
+> - UI holatni polling bilan oladi: meeting sahifasi har 3–4 soniyada.
 
 04-texnik tadqiqot vazifasi · Protokol va tiklash nomzodlari
 

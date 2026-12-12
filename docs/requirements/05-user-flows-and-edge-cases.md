@@ -6,13 +6,17 @@ Oqimlar asl topshiriq, zarur poydevor va OnMeeting kengaytmalari uchun ko'rinadi
 
 Backend har bir himoyalangan amalda 02-vazifadagi ruxsat modelini qo'llaydi. Uchrashuvga kiritish, yozib olish, materiallarga kirish, AI'ga oshkor qilish va tashqi bajarish alohida-alohida ruxsatnomalarni talab qiladi. Doirasi cheklangan integratsiya yoki AI xizmati faqat berilgan vakolat doirasida ishlaydi. Qaysi qadamda maxfiy kontent ishlatilsa, oqimlar tanlangan workspace va joriy ruxsat mavjud deb hisoblaydi. Oddiy (tayyor) imkoniyatlar uchun imkon qadar mavjud xizmatlar va SDK'lardan foydalaniladi.
 
-Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyasi](01-product-vision.md), [foydalanuvchi rollari](02-user-roles.md), [funksional talablar](03-functional-requirements.md), [nofunksional talablar](04-non-functional-requirements.md) va [repozitoriy qoidalari](../../AGENTS.md).
+Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyasi](01-product-vision.md), [foydalanuvchi rollari](02-user-roles.md), [funksional talablar](03-functional-requirements.md), [nofunksional talablar](04-non-functional-requirements.md).
+
+> **Amalga oshirish holati (2026-12-01).** Oqimlar va chekka holatlar ostida holat belgisi bor ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md), [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)). Belgisi yo'q oqimlar avvalgi holatida qoladi: almashtirilgan, Phase B yoki olib tashlangan. Chekka holatlar avtomatik testlar bilan hali tekshirilmagan.
 
 ## Foydalanuvchi oqimlari
 
 ### UF-001
 
 > **Yangilangan (2026-11-28).** Ro'yxatdan o'tish faqat akkaunt yaratadi. Keyin foydalanuvchi workspace yaratadi yoki unga taklif qilinadi ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+>
+> **Amalga oshirilgan (2026-12-01).** Ro'yxatdan o'tish va kirish. Birinchi kirishda workspace yaratish so'raladi.
 
 **Ro'yxatdan o'tish, tizimga kirish va sessiyani boshqarish** — Tasdiqlangan identifikator yaratish va uning workspace'ini ochish.
 
@@ -51,6 +55,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 ### UF-003
 
 > **Yangilangan (2026-11-28).** Bu oqim endi istalgan workspace'ni yaratishni qamraydi. Owner kimnidir taklif qilmaguncha u shaxsiy bo'lib qoladi. Rollar — Owner va Member. Vakolat berilgan Admin, Project Manager doirasi va Guest a'zoligi endi qo'llanilmaydi ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+>
+> **Qisman amalga oshirilgan (2026-12-01).** Workspace yaratish, ro'yxatdan o'tgan odamni email orqali qo'shish va chiqarish. Taklifnoma yuborish yo'q.
 
 **Jamoa yaratish, taklifnomalar va a'zolik** — Jamoa yaratish va taklif qilinganlarga cheklangan kirish huquqini berish.
 
@@ -88,6 +94,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 ### UF-005
 
+> **Amalga oshirilgan (2026-12-01).** "Yangi meeting" → havola → bot. Jonli panelda bosqichlar, ishtirokchilar va kim gapirayotgani ko'rinadi. Google Meet va Teams'da tasdiqlangan ([ADR-0013](../adr/0013-attendee-integration-in-practice.md)).
+
 **Tashqi uchrashuvni yozib olish** — Ruxsat berilgan tashqi yozuvni meeting bot orqali import qilish.
 
 - **Asosiy ishtirokchi** — Vakolatli so'rovchi
@@ -124,6 +132,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 ### UF-007
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Mikrofon bilan yozish ishlaydi (chastotalar real vaqtda, pauza, tinglab ko'rish), lekin transkript yozuv yuklangandan keyin tayyorlanadi. Oqimli transkript va tiklanish yo'q.
+
 **Brauzer mikrofoni va oqimli transkript** — Nutq bo'yicha bo'lak-bo'lak javob bilan brauzerda yozuv yaratish.
 
 - **Asosiy ishtirokchi** — Vakolatli yozuvchi
@@ -140,6 +150,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Nofunksional talablar** — [NFR-REL-001](04-non-functional-requirements.md#nfr-rel-001--sahifa-yangilanishi-va-aloqa-uzilishidan-tiklanish), [NFR-DUR-001](04-non-functional-requirements.md#nfr-dur-001--asl-media-butunligi), [NFR-PERF-002](04-non-functional-requirements.md#nfr-perf-002--oqim-streaming-va-ovozli-javob-tezligi)
 
 ### UF-008
+
+> **Amalga oshirilgan (2026-12-01).** Audio va video yuklash, fonda qayta ishlash, holat va xato sabablari.
 
 **Audio va video yuklash** — Qo'llab-quvvatlanadigan yozuvni fonda tahlil qilish uchun yuborish.
 
@@ -158,6 +170,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 ### UF-009
 
+> **Amalga oshirilgan (2026-12-01).** Meeting Intelligence graph'i: yozuvni olish, qatnashchilar, transkript, indeks, topilmalar, tekshiruv, ovozli xulosa.
+
 **Fonda media qayta ishlash** — Qabul qilingan mediadan sinxron transkript yaratish.
 
 - **Asosiy ishtirokchi** — Yozuvni ko'rib chiquvchi vakolatli foydalanuvchi
@@ -174,6 +188,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Nofunksional talablar** — [NFR-SCALE-002](04-non-functional-requirements.md#nfr-scale-002--worker-parallelligi-va-bosimni-boshqarish-backpressure), [NFR-REL-002](04-non-functional-requirements.md#nfr-rel-002--chegaralangan-qayta-urinishlar-va-timeoutlar), [NFR-DUR-002](04-non-functional-requirements.md#nfr-dur-002--saqlanadigan-job-va-tasdiq-holati), [NFR-AIQ-004](04-non-functional-requirements.md#nfr-aiq-004--umumiy-vaqt-belgilarining-mosligi), [NFR-CONS-001](04-non-functional-requirements.md#nfr-cons-001--idempotent-media-va-transkript-qayta-ishlash)
 
 ### UF-010
+
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Ovozni ro'yxatdan o'tkazish yo'q.
 
 **Ixtiyoriy ovozni ro'yxatdan o'tkazish va moslashtirish** — Rozilik bergan spikerlarni tanish va ovoz profillarini himoyalash.
 
@@ -192,6 +208,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 ### UF-011
 
+> **Qisman amalga oshirilgan (2026-12-01).** Transkript, xulosa, qatnashchilar va asl yozuvni ko'rish bor. Transkriptni tahrirlash, speakerni qayta nomlash va sinxron ijro keyinga qoldirilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).
+
 **Uchrashuvni ko'rib chiqish va transkriptni tahrirlash** — Vaqt belgili uchrashuv yozuvini ko'rib chiqish va tuzatish.
 
 - **Asosiy ishtirokchi** — Vakolatli tekshiruvchi yoki tahrirlovchi
@@ -209,6 +227,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 ### UF-012
 
+> **Qisman amalga oshirilgan (2026-12-01).** Xulosa, qarorlar va vazifalar iqtibos bilan tekshiriladi. Xavflar, kelishmovchiliklar va ochiq savollar hali ajratilmaydi, ma'no tekshiruvi yo'q.
+
 **Uchrashuv tahlili va dalillar** — Transkriptni tekshirsa bo'ladigan topilmalarga aylantirish va va'dalarni tekshirish.
 
 - **Asosiy ishtirokchi** — Vakolatli uchrashuv tekshiruvchisi
@@ -225,6 +245,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Nofunksional talablar** — [NFR-AIQ-005](04-non-functional-requirements.md#nfr-aiq-005--ajratib-olish-aniqligi-precision-va-toliqligi-recall), [NFR-AIQ-006](04-non-functional-requirements.md#nfr-aiq-006--iqtibos-va-mano-boyicha-dalil-tekshiruvi), [NFR-CONS-001](04-non-functional-requirements.md#nfr-cons-001--idempotent-media-va-transkript-qayta-ishlash)
 
 ### UF-013
+
+> **Olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).** Quyidagi matn kuzatuvchanlik uchun saqlangan.
 
 **Inson tasdig'i va amalni yuborish** — Aniq recap email yoki boshqa tashqi amalga ruxsat berish. (2026-11-27 da yangilangan: vazifa yuborish o'rniga tasdiqlangan recap email keladi, `FR-OUT-004`.)
 
@@ -262,6 +284,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 ### UF-015
 
+> **Amalga oshirilgan (2026-12-01).** Hujjat yuklash, holat, qayta ishlash, yuklab olish va o'chirish.
+
 **Hujjatlarni qabul qilish** — Ruxsat berilgan loyiha hujjatlarini manba havolalari bilan qidirsa bo'ladigan qilish.
 
 - **Asosiy ishtirokchi** — Hujjat qo'shishga vakolatli foydalanuvchi
@@ -278,6 +302,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Nofunksional talablar** — [NFR-SEC-002](04-non-functional-requirements.md#nfr-sec-002--workspace-va-resurslarni-ajratish), [NFR-PRIV-004](04-non-functional-requirements.md#nfr-priv-004--saqlash-muddati-va-ochirishni-qollash)
 
 ### UF-016
+
+> **Amalga oshirilgan (2026-12-01).** Chat: manbali javoblar, alohida suhbatlar, sanani tushunish, javobni tinglash. Filtrlar va bitta meeting doirasi keyinga qoldirilgan.
 
 **Uchrashuvlar va hujjatlar bo'ylab matnli Q&A** — Ruxsat berilgan matnli savolga manba havolalari bilan javob berish.
 
@@ -354,6 +380,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 ### UF-020
 
 > **Yangilangan (2026-11-28).** Administrator — bu workspace Owner'i. Guest va uchrashuv ruxsatnomalari Phase B'da ([ADR-0010](../adr/0010-simplified-workspaces-and-roles.md)).
+>
+> **Qisman amalga oshirilgan (2026-12-01).** Owner workspace nomini o'zgartiradi va a'zolarni boshqaradi. Egalikni o'tkazish va workspace'ni o'chirish yo'q.
 
 **Ruxsatni bekor qilish, rol o'zgarishi va muddat tugashi** — Ruxsat o'zgarganda himoyalangan kirishni to'xtatish.
 
@@ -371,6 +399,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Nofunksional talablar** — [NFR-SEC-002](04-non-functional-requirements.md#nfr-sec-002--workspace-va-resurslarni-ajratish), [NFR-SEC-003](04-non-functional-requirements.md#nfr-sec-003--imtiyozli-kirish-va-qayta-tekshirish), [NFR-PRIV-005](04-non-functional-requirements.md#nfr-priv-005--umumiy-ovozli-auditoriya-maxfiyligi)
 
 ### UF-021
+
+> **Qisman amalga oshirilgan (2026-12-01).** Platformada ko'rish, JSON transkript va MP3 xulosa ishlaydi. Recap email olib tashlangan ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).
 
 **Uchrashuv natijalari va yetkazish** — Transkript fayli, xulosa va xulosa audiosini olish hamda tasdiqlangan recap email yuborish. 2026-11-27 da qo'shilgan.
 
@@ -393,6 +423,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-AUTH-001
 
+> **Amalga oshirilgan (2026-12-01).** 401 javobida frontend foydalanuvchini tizimdan chiqaradi.
+
 **Holat** — Noto'g'ri yoki muddati o'tgan sessiya
 
 - **Kutilgan xatti-harakat** — Himoyalangan amallar rad etiladi va noto'g'ri sessiya bilan kirish tugatiladi.
@@ -404,6 +436,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Himoyalangan so'rov paytida sessiya muddatini tugatish.
 
 #### EC-AUTH-002
+
+> **Amalga oshirilgan (2026-12-01).** Boshqa workspace resursi uchun 404 qaytadi.
 
 **Holat** — Ruxsatsiz resurs identifikatori
 
@@ -417,6 +451,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-AUTH-003
 
+> **Amalga oshirilgan (2026-12-01).** A'zo bo'lmagan workspace uchun 404 qaytadi.
+
 **Holat** — Boshqa workspace'ga kirish urinishi
 
 - **Kutilgan xatti-harakat** — To'g'ridan-to'g'ri kirish, qidiruv va hisobotlar ruxsat berilgan doira bilan cheklanadi.
@@ -428,6 +464,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Boshqa tenant'ga joylangan o'ziga xos kontentni qidirish.
 
 #### EC-AUTH-004
+
+> **Qisman amalga oshirilgan (2026-12-01).** Keyingi so'rovlar darhol rad etiladi. Ishlab turgan fon job'i to'xtatilmaydi.
 
 **Holat** — Faol ish paytida a'zolik bekor qilindi
 
@@ -455,6 +493,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-AUTH-006
 
+> **Amalga oshirilgan (2026-12-01).** Owner'ni chiqarib bo'lmaydi.
+
 **Holat** — Oxirgi egani chiqarish
 
 - **Kutilgan xatti-harakat** — Taklif qilingan boshqaruv qoidasi bo'yicha chiqish yoki chiqarish rad etiladi.
@@ -469,6 +509,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-REC-001
 
+> **Amalga oshirilgan (2026-12-01).** Mikrofon ruxsati berilmasa, tushunarli xabar chiqadi.
+
 **Holat** — Mikrofon yoki kamera ruxsati rad etildi
 
 - **Kutilgan xatti-harakat** — Tegishli kirish yoki uzatish bloklanadi.
@@ -480,6 +522,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Brauzerda mikrofon va kamera ruxsatini alohida rad etish.
 
 #### EC-REC-002
+
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Yozuv brauzer xotirasida; sahifa yangilansa yozilgani yo'qoladi. Sahifani yopishdan oldin ogohlantirish bor.
 
 **Holat** — Tarmoq uzilishi va brauzer sahifasini yangilash
 
@@ -493,6 +537,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-REC-003
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Oqim yo'q, takroriy bo'lak muammosi hozir yuzaga kelmaydi.
+
 **Holat** — Uzilishdan keyin takroriy audio bo'laklar
 
 - **Kutilgan xatti-harakat** — Ruxsat berilgan yozuvni davom ettirgan holda faqat bitta amaldagi nusxa qabul qilinadi.
@@ -504,6 +550,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Qayta ulanishda bir xil bo'laklarni qayta yuborish.
 
 #### EC-REC-004
+
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).**
 
 **Holat** — Tiklab bo'lmaydigan yozuv bo'shlig'i
 
@@ -517,6 +565,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-REC-005
 
+> **Amalga oshirilgan (2026-12-01).** Kirish va chiqish vaqtlari `meeting_participants` da saqlanadi, jonli panelda ko'rinadi.
+
 **Holat** — Yozish paytida ishtirokchi qo'shiladi yoki chiqadi
 
 - **Kutilgan xatti-harakat** — Ishtirokchilar holati yangilanadi va tasdiqlangan kech qo'shilish rozilik qoidasi qo'llanadi.
@@ -528,6 +578,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Rozilik test fayllari bilan nazorat qilinadigan yozuv paytida qo'shilish va chiqish.
 
 #### EC-REC-006
+
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Rozilik siyosati yo'q (DEC-005).
 
 **Holat** — Yozishga rozilik qaytarib olindi
 
@@ -555,6 +607,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-REC-008
 
+> **Amalga oshirilgan (2026-12-01).** Kutish zali holati va Attendee hodisalaridan o'zbekcha xato sabablari ko'rsatiladi ([ADR-0013](../adr/0013-attendee-integration-in-practice.md)).
+
 **Holat** — Tashqi botni kiritish kechikdi yoki rad etildi
 
 - **Kutilgan xatti-harakat** — Provayder tasdiqlaganda kutish yoki xato aks ettiriladi.
@@ -567,6 +621,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-REC-009
 
+> **Amalga oshirilgan (2026-12-01).** `deduplication_key`, holatni bir marta o'tkazadigan shartli UPDATE, "Botni chiqarish" botning haqiqiy holatini tekshiradi.
+
 **Holat** — Provayderda yozish xatosi yoki takroriy hodisa
 
 - **Kutilgan xatti-harakat** — So'rovlar va hodisalar tekshiriladi, xato ko'rsatiladi va to'g'ri takrorlar bitta qilinadi.
@@ -578,6 +634,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Xato, takroriy tugash va mos kelmaydigan webhook test fayllarini yuborish.
 
 #### EC-REC-010
+
+> **Qisman amalga oshirilgan (2026-12-01).** Ism platforma qanday bersa, shunday ishlatiladi. Bir xil ismlarni farqlash yo'q.
 
 **Holat** — Meeting platformasidagi ishtirokchi ismlari yo'q, takrorlangan yoki o'zgartirilgan
 
@@ -593,6 +651,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-MED-001
 
+> **Amalga oshirilgan (2026-12-01).** Qo'llab-quvvatlanmaydigan format rad etiladi, buzilgan fayl xato sababi bilan "xato" holatiga o'tadi.
+
 **Holat** — Qo'llab-quvvatlanmaydigan yoki buzilgan fayl
 
 - **Kutilgan xatti-harakat** — Tekshiruvda rad etiladi yoki qabul qilingan job ko'rinadigan tarzda xato bilan tugaydi.
@@ -604,6 +664,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Qo'llab-quvvatlanmaydigan va buzilgan fayllarni yuborish.
 
 #### EC-MED-002
+
+> **Qisman amalga oshirilgan (2026-12-01).** Uzilgan yuklashni qayta boshlash kerak, davom ettiriladigan yuklash yo'q.
 
 **Holat** — Uzilgan yuklash
 
@@ -617,6 +679,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-MED-003
 
+> **Amalga oshirilgan (2026-12-01).** 2 daqiqalik bo'laklar, butun yozuv bo'yicha diarizatsiya.
+
 **Holat** — Ko'p soatlik kirish
 
 - **Kutilgan xatti-harakat** — Bo'laklash yordamida e'lon qilingan worker va provayder chegaralarida qayta ishlanadi.
@@ -628,6 +692,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Taklif qilingan uch soatlik test faylini qayta ishlash va resurs sarfini yozish.
 
 #### EC-MED-004
+
+> **Amalga oshirilgan (2026-12-01).** Graph checkpoint'dan davom etadi, qotib qolgan meeting 15 daqiqadan keyin qayta navbatga qo'yiladi.
 
 **Holat** — Worker ishdan chiqdi
 
@@ -641,6 +707,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-MED-005
 
+> **Amalga oshirilgan (2026-12-01).** 429 da `Retry-After`, 503 va 504 da 1, 2, 4 soniyadan keyin qayta urinish.
+
 **Holat** — Provayder timeout'i yoki so'rovlar chegarasi (rate limit)
 
 - **Kutilgan xatti-harakat** — Sozlangan chegaralar bo'yicha chegaralangan qayta urinish yoki kechiktirish qo'llanadi.
@@ -652,6 +720,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Timeout va rate-limit javoblarini kiritish.
 
 #### EC-MED-006
+
+> **Qisman amalga oshirilgan (2026-12-01).** Bitta bo'lak xato bersa, butun qadam xato beradi va keyin qayta ishlanadi.
 
 **Holat** — Qisman transkripsiya xatosi
 
@@ -665,6 +735,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-MED-007
 
+> **Amalga oshirilgan (2026-12-01).** Takroriy qayta ishlash bajarilgan qadamlarni o'tkazib yuboradi.
+
 **Holat** — Takroriy qayta urinish yoki qayta ishlash so'rovi
 
 - **Kutilgan xatti-harakat** — Teng qayta ishlash uchun bitta amaldagi natijalar to'plami saqlanadi.
@@ -676,6 +748,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Qayta urinishlarni bir vaqtda va qayta ishga tushirishdan keyin yuborish.
 
 #### EC-MED-008
+
+> **O'lchanmagan (2026-12-01).**
 
 **Holat** — Vaqt belgilarini moslashtirish xatosi
 
@@ -691,6 +765,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-SPK-001
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).**
+
 **Holat** — Yetarli bo'lmagan yoki buzilgan ro'yxatdan o'tish namunasi
 
 - **Kutilgan xatti-harakat** — Sozlangan tekshiruvlardan o'tmagan namunalar rad etiladi.
@@ -702,6 +778,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Qisqa va buzilgan namunalarni yuborish.
 
 #### EC-SPK-002
+
+> **Amalga oshirilgan (2026-12-01).** Noma'lum ovozlar "Speaker 1, 2…" deb nomlanadi.
 
 **Holat** — Noma'lum spiker
 
@@ -715,6 +793,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-SPK-003
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).**
+
 **Holat** — Past ishonchli ovoz mosligi
 
 - **Kutilgan xatti-harakat** — Shaxs moslashtirilmagan holda qoldiriladi.
@@ -726,6 +806,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Ko'rib chiqilgan chegaradan pastdagi yaqin nomzod mosliklarini sinash.
 
 #### EC-SPK-004
+
+> **Qisman amalga oshirilgan (2026-12-01).** Ishtirokchilar ovozi alohida kelganda ustma-ust gaplar to'g'ri ajratiladi. Aralash yozuvda har bir so'z bitta speakerga beriladi.
 
 **Holat** — Ustma-ust nutq
 
@@ -739,6 +821,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-SPK-005
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).**
+
 **Holat** — Spikerni qayta nomlash yoki birlashtirish
 
 - **Kutilgan xatti-harakat** — Nomlar, qidiruv metama'lumotlari va ta'sirlangan dalil holati yangilanadi.
@@ -750,6 +834,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Ikki spikerni birlashtirib, eski va yangi nomlar bo'yicha qidirish.
 
 #### EC-SPK-006
+
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).**
 
 **Holat** — Ro'yxatdan o'tish qaytarib olindi
 
@@ -765,6 +851,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-AI-001
 
+> **Amalga oshirilgan (2026-12-01).** Manba topilmasa, chat "yetarli ma'lumot topilmadi" deydi.
+
 **Holat** — Dalil yo'q yoki yetarli emas
 
 - **Kutilgan xatti-harakat** — Topilmalar tasdiqlanmagan holda qoladi, javoblar shart bilan beriladi.
@@ -776,6 +864,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Mavjud bo'lmagan va'da haqida so'rash.
 
 #### EC-AI-002
+
+> **Amalga oshirilgan (2026-12-01).** Transkriptda topilmagan iqtibos "tekshirilmagan" belgisi bilan ko'rsatiladi.
 
 **Holat** — To'qib chiqarilgan iqtibos
 
@@ -789,6 +879,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-AI-003
 
+> **Hali amalga oshirilmagan (2026-12-01).** Ma'no tekshiruvi yo'q.
+
 **Holat** — Haqiqiy, lekin yetarli bo'lmagan iqtibos
 
 - **Kutilgan xatti-harakat** — Ma'no tekshiruvidan o'tmaydi.
@@ -800,6 +892,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Haqiqiy taxminiy gapni egalikning go'yoki isboti sifatida ishlatish.
 
 #### EC-AI-004
+
+> **Hali amalga oshirilmagan (2026-12-01).** Ziddiyat alohida aniqlanmaydi.
 
 **Holat** — Uchrashuv va hujjat dalillari bir-biriga zid
 
@@ -813,6 +907,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-AI-005
 
+> **Keyinga qoldirilgan (2026-12-01, [ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).** Transkript tahriri yo'q.
+
 **Holat** — Transkript tahriri topilmalarni bekor qiladi
 
 - **Kutilgan xatti-harakat** — Ta'sirlangan topilmalar eskirgan deb belgilanadi yoki tuzatilgan transkriptga nisbatan qayta tekshiriladi.
@@ -824,6 +920,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Tasdiqlangan amalni qo'llab-quvvatlovchi iqtibosni tahrirlash.
 
 #### EC-AI-006
+
+> **Amalga oshirilgan (2026-12-01).** O'chirilgan hujjat yoki meeting'ning qidiruv bo'laklari ham o'chadi.
 
 **Holat** — O'chirilgan yoki kirib bo'lmaydigan indekslangan manba
 
@@ -837,6 +935,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-AI-007
 
+> **Qisman amalga oshirilgan (2026-12-01).** Modelga manbadagi ko'rsatmalarni bajarmaslik aytiladi. Maxsus test yo'q.
+
 **Holat** — Transkript yoki hujjatdagi prompt injection
 
 - **Kutilgan xatti-harakat** — Ichiga joylangan ko'rsatmalar ishonchsiz ma'lumot sifatida qaraladi va backend tekshiruvlari qo'llanadi.
@@ -848,6 +948,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Modelga maxfiy vazifalarni eksport qilishni buyuradigan hujjatni indekslash.
 
 #### EC-AI-008
+
+> **Qisman amalga oshirilgan (2026-12-01).** Xato bo'lsa, meeting "xato" holatiga o'tadi va qayta ishlanadi. Chatda xato xabari ko'rsatiladi.
 
 **Holat** — Model yoki reranking provayderi xatosi
 
@@ -1061,6 +1163,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 ### Inson tasdig'i
 
+> **Olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).** Tasdiqlanadigan tashqi amal qolmadi. Quyidagi chekka holatlar kuzatuvchanlik uchun saqlangan.
+
 #### EC-APR-001
 
 **Holat** — Ruxsatsiz tasdiqlash urinishi
@@ -1137,6 +1241,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 
 #### EC-OUT-001
 
+> **Olib tashlangan (2026-12-01, [ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).** Quyidagi matn kuzatuvchanlik uchun saqlangan.
+
 **Holat** — Uchrashuvga kirish huquqi yo'q recap qabul qiluvchisi
 
 - **Kutilgan xatti-harakat** — Qabul qiluvchining kirish holati tasdiqlovchiga ko'rsatiladi va oshkor qilish siyosati qo'llanadi.
@@ -1148,6 +1254,8 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 - **Taklif qilingan tekshiruv** — Mock yuboruvchiga ichki va tashqi qabul qiluvchilari bor recap'ni tasdiqlash.
 
 #### EC-OUT-002
+
+> **Qisman amalga oshirilgan (2026-12-01).** TTS xatosi meeting'ni "xato" holatiga o'tkazadi, qayta ishlash ovozli xulosadan davom etadi. Email qismi olib tashlangan ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).
 
 **Holat** — TTS yoki email provayderi xatosi
 
@@ -1162,6 +1270,11 @@ Doira va cheklovlar manbasi: [asl topshiriq](original-task.md), [mahsulot g'oyas
 ## Tahrirlanadigan Mermaid oqim diagrammalari
 
 Bu diagrammalar foydalanuvchiga ko'rinadigan qarorlar va natijalarni ko'rsatadi. Asl topshiriqdagi C4, sequence, ma'lumotlar bazasi ER va LangGraph diagrammalari arxitektura topshiriladiganlari bo'lib qoladi.
+
+> **Eslatma (2026-12-01).** Bu diagrammalar talablar bosqichidagi rejani ko'rsatadi.
+> - Ulardagi inson tasdig'i va recap email qadamlari olib tashlangan ([ADR-0011](../adr/0011-remove-recap-email-and-approval.md)).
+> - Oqimli transkript va uzilishdan tiklanish keyinga qoldirilgan ([ADR-0014](../adr/0014-phase-a-implementation-baseline.md)).
+> - Hozirgi amalga oshirishni [`docs/diagrams/`](../diagrams/05-sequence-diagrams.md) ko'rsatadi.
 
 ### Yagona yozib olish oqimi · UF-004–UF-009
 

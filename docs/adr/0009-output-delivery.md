@@ -1,6 +1,6 @@
 # ADR-0009: Natijalarni yetkazish — platformada va tasdiqlangan email orqali
 
-- **Holat** — Qabul qilingan (dasturchi qarori). Email provayderi ochiq.
+- **Holat** — **Qisman o'rni egallangan (2026-12-01).** Email qismi [ADR-0011](0011-remove-recap-email-and-approval.md) bilan olib tashlangan. Platforma ichida yetkazish (`FR-OUT-003`) amalda ishlaydi. Quyidagi matn tarixiy yozuv sifatida saqlanadi.
 - **Sana** — 2026-11-27
 - **Doira** — Foydalanuvchilar transkriptlar, xulosalar va xulosa audiosini qanday oladi (`FR-OUT-003`, `FR-OUT-004`)
 
